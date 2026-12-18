@@ -1,0 +1,223 @@
+{
+  "eyebrow": "Catalogue",
+  "title": "Products",
+  "description": "Every steel product you issue passports for: grades, route, CN code and the data set each passport follows.",
+  "actions": {
+    "new": "New product",
+    "cancel": "Cancel",
+    "back": "Back",
+    "next": "Continue",
+    "edit": "Edit",
+    "save": "Save changes"
+  },
+  "limit": {
+    "cta": "Unlock full platform",
+    "usage": "{used} of {limit} products on the free trial",
+    "title": "You've used all {limit} trial products",
+    "body": "The full platform has an unlimited catalogue, custom data sets and ERP connectors."
+  },
+  "empty": {
+    "title": "Start your catalogue",
+    "body": "Add the first product you want to issue passports for. A route template can draft its process map for you.",
+    "filteredTitle": "No products match these filters",
+    "filteredBody": "Try another family, route or status."
+  },
+  "filters": { "family": "Family", "route": "Route", "status": "Status", "all": "All", "clear": "Clear filters" },
+  "status": { "active": "Active", "archived": "Archived", "draft": "Draft" },
+  "view": { "grid": "Cards", "table": "Table" },
+  "table": {
+    "product": "Product",
+    "grades": "Grade EN / GB",
+    "passports": "Passports",
+    "admins": "Product admins",
+    "suppliers": "Suppliers",
+    "pcf": "Ref. PCF"
+  },
+  "card": {
+    "passports": "Passports",
+    "suppliers": "Suppliers",
+    "pcf": "Ref. PCF",
+    "admins": "Product admins",
+    "noAdmin": "Not assigned"
+  },
+  "fields": {
+    "family": "Product family",
+    "familyName": "Family name",
+    "familyNameZh": "Family name (Chinese)",
+    "form": "Product form",
+    "name": "Product name",
+    "nameZh": "Product name (Chinese)",
+    "gradeEn": "Grade (EN)",
+    "gradeGb": "Grade (GB)",
+    "standard": "Product standard",
+    "cnCode": "CN code",
+    "gtin": "GTIN",
+    "description": "Description",
+    "descriptionZh": "Description (Chinese)",
+    "route": "Process route",
+    "referencePcf": "Reference carbon footprint",
+    "dataSet": "Data set"
+  },
+  "placeholders": {
+    "familyName": "Hot-rolled coil",
+    "familyNameZh": "热轧卷板",
+    "name": "Hot-rolled coil S355JR",
+    "nameZh": "热轧卷板 Q355B"
+  },
+  "hints": {
+    "gradeEn": "EN 10027 designation, e.g. S355JR or DX51D+Z.",
+    "gradeGb": "GB/T designation, e.g. Q355B or HRB400E.",
+    "cnCode": "4 to 8 digits, e.g. 7208 or 72083900.",
+    "gtin": "Optional. 8 to 14 digits.",
+    "referencePcf": "Model-level cradle-to-gate value from your LCA or EPD. Passports use batch values where available."
+  },
+  "forms": {
+    "hrc": "Hot-rolled coil",
+    "crc": "Cold-rolled coil",
+    "hdg": "Galvanised coil",
+    "plate": "Plate",
+    "rebar": "Rebar",
+    "wire_rod": "Wire rod",
+    "section": "Section"
+  },
+  "routeHints": {
+    "bf_bof": "Ore and coke via blast furnace",
+    "dri_eaf": "Pellets via direct reduction",
+    "scrap_eaf": "Scrap melted in an electric furnace"
+  },
+  "wizard": {
+    "title": "New product",
+    "description": "Add a product to the catalogue and choose the data set its passports will follow.",
+    "steps": { "product": "Product", "route": "Route & data set", "review": "Review" },
+    "family": { "existing": "Existing family", "new": "New family" },
+    "created": "Product created",
+    "create": "Create product",
+    "recommended": "Recommended for EU buyers",
+    "dataSetIntro": "Each version adds to the one before. Published passports keep the version they were issued with.",
+    "createMap": "Create the process map from the route template",
+    "createMapHint": "Adds the standard steps for this route, each with the attributes it supplies. You can customise it afterwards.",
+    "processMap": "Process map",
+    "mapSteps": "{n} steps from the route template",
+    "mapLater": "Set up later"
+  },
+  "dataSet": {
+    "badge": "Data set {v}",
+    "attributesCount": "{n} attributes",
+    "mandatoryCount": "{n} mandatory",
+    "addedCount": "+{n} new",
+    "current": "Current",
+    "switchTo": "Switch to {v}",
+    "confirmTitle": "Change the default data set?",
+    "confirmBody": "New passports for this product will use the new version.",
+    "confirm": "Change data set",
+    "keepVersions": "Passports already issued keep their data-set version. A revision or data-set upgrade on a passport creates a new version.",
+    "switched": "Default data set is now {v}",
+    "title": "Default data set",
+    "body": "The data set decides which attributes each passport for this product must carry.",
+    "attributesTitle": "Attributes in data set {v}",
+    "attributesBody": "Grouped by section, with who can see each field and the process step that normally supplies it.",
+    "col": { "attribute": "Attribute", "tier": "Access", "necessity": "Requirement", "unit": "Unit", "step": "Source" },
+    "evidence": "Evidence file expected",
+    "new": "New",
+    "productLevel": "Product record"
+  },
+  "tiers": { "public": "Public", "legitimate": "Legitimate interest", "authority": "Authority" },
+  "necessity": { "mandatory": "Mandatory", "conditional": "Conditional", "optional": "Optional" },
+  "errors": {
+    "forbidden": "You don't have permission to manage this product.",
+    "limit": "Your free trial includes {limit} products. Unlock the full platform to add more.",
+    "cnCode": "Enter 4 to 8 digits.",
+    "gtin": "Enter 8 to 14 digits.",
+    "pcf": "Enter a number between 0 and 50.",
+    "required": "This field is required.",
+    "invalid": "Please check the highlighted fields.",
+    "notFound": "Product not found.",
+    "pickMember": "Choose a team member.",
+    "notMember": "That person isn't an internal member of your organisation.",
+    "email": "Enter a valid email address."
+  },
+  "edit": {
+    "title": "Edit product",
+    "description": "Changes apply to new passports. Published passports are not changed.",
+    "saved": "Product updated"
+  },
+  "detail": {
+    "tabs": {
+      "overview": "Overview",
+      "dataset": "Data set",
+      "admins": "Product admins",
+      "process": "Process map",
+      "suppliers": "Suppliers",
+      "passports": "Passports"
+    },
+    "tabsLabel": "Product sections",
+    "openProcess": "Process map",
+    "spec": "Specification",
+    "class": "Class {cls}",
+    "classHint": "Indicative class under the draft ESPR thresholds for hot-rolled flat steel",
+    "coverageTitle": "Attribute coverage",
+    "coverageBody": "Mandatory attributes in data set {v}: what the product record already answers, and what each batch must supply.",
+    "viewAttributes": "View all attributes",
+    "identifiers": "Identifiers",
+    "dataSetCard": "Data set"
+  },
+  "coverage": {
+    "product": "Product level",
+    "productHint": "Answered by the product record or product data",
+    "batch": "Per batch",
+    "batchHint": "Collected for each heat or coil",
+    "collect": "To collect",
+    "collectHint": "Declarations still to request",
+    "collectList": "Still to collect"
+  },
+  "ids": { "productId": "Product ID", "operatorUscc": "Operator USCC", "operatorBpnl": "Operator BPNL" },
+  "admins": {
+    "add": "Add product admin",
+    "emptyTitle": "No product admin yet",
+    "emptyBody": "A product admin owns this product's process map, data tasks and passports.",
+    "intro": "Product admins manage the process map, data tasks and passports for this product only.",
+    "since": "Since {date}",
+    "remove": "Remove {name}",
+    "sheetTitle": "Add a product admin",
+    "sheetBody": "Give a colleague responsibility for this product. They will only see this product's map, tasks and passports.",
+    "mode": { "existing": "Team member", "invite": "Invite by email" },
+    "noMembers": "Everyone on your team is already a product admin here. Invite someone new instead.",
+    "member": "Team member",
+    "pickMember": "Choose a person…",
+    "assign": "Assign as product admin",
+    "inviteName": "Full name",
+    "inviteEmail": "Work email",
+    "sendInvite": "Create invitation",
+    "inviteLink": "Invitation link: share it with them",
+    "alreadyAdmin": "Already a product admin",
+    "assigned": "Product admin assigned",
+    "invited": "Invitation created",
+    "removed": "Product admin removed"
+  },
+  "process": {
+    "title": "Process map",
+    "summary": "{n} steps · version {version} · {route}",
+    "open": "Open process map",
+    "attrs": "{n} attributes",
+    "unassigned": "No owner",
+    "emptyTitle": "No process map yet",
+    "emptyBody": "Start from a route template, then assign each step to a colleague, supplier or lab."
+  },
+  "cadence": { "per_heat": "Per heat", "monthly": "Monthly", "annual": "Annual", "once": "Once" },
+  "suppliersTab": {
+    "emptyTitle": "No suppliers linked yet",
+    "emptyBody": "Suppliers appear here when you assign them to a step in the process map.",
+    "tier": "Tier {n}",
+    "materials": "Supplies"
+  },
+  "passportsTab": {
+    "emptyTitle": "No passports for this product yet",
+    "emptyBody": "Create a passport for a heat or coil once its data is collected.",
+    "create": "Create passport",
+    "upi": "UPI",
+    "heat": "Heat no.",
+    "state": "Status",
+    "version": "Version",
+    "updated": "Updated"
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "eyebrow": "产品目录",
+  "title": "产品",
+  "description": "所有需要签发产品数字护照的钢材产品：牌号、工艺路线、CN 编码，以及每份护照所遵循的数据集。",
+  "actions": {
+    "new": "新建产品",
+    "cancel": "取消",
+    "back": "上一步",
+    "next": "继续",
+    "edit": "编辑",
+    "save": "保存修改"
+  },
+  "limit": {
+    "cta": "解锁完整平台",
+    "usage": "免费试用已用 {used}/{limit} 个产品",
+    "title": "试用版 {limit} 个产品名额已用完",
+    "body": "完整平台提供不限数量的产品目录、自定义数据集及 ERP 系统对接。"
+  },
+  "empty": {
+    "title": "开始建立产品目录",
+    "body": "添加第一个需要签发护照的产品。系统可根据工艺路线模板自动生成工艺流程草稿。",
+    "filteredTitle": "没有符合筛选条件的产品",
+    "filteredBody": "请尝试其他产品系列、工艺路线或状态。"
+  },
+  "filters": { "family": "产品系列", "route": "工艺路线", "status": "状态", "all": "全部", "clear": "清除筛选" },
+  "status": { "active": "启用", "archived": "已归档", "draft": "草稿" },
+  "view": { "grid": "卡片", "table": "表格" },
+  "table": {
+    "product": "产品",
+    "grades": "牌号 EN / GB",
+    "passports": "护照",
+    "admins": "产品管理员",
+    "suppliers": "供应商",
+    "pcf": "参考碳足迹"
+  },
+  "card": {
+    "passports": "护照",
+    "suppliers": "供应商",
+    "pcf": "参考碳足迹",
+    "admins": "产品管理员",
+    "noAdmin": "未指定"
+  },
+  "fields": {
+    "family": "产品系列",
+    "familyName": "系列名称（英文）",
+    "familyNameZh": "系列名称（中文）",
+    "form": "产品形态",
+    "name": "产品名称（英文）",
+    "nameZh": "产品名称（中文）",
+    "gradeEn": "欧标牌号",
+    "gradeGb": "国标牌号",
+    "standard": "产品标准",
+    "cnCode": "CN 编码",
+    "gtin": "GTIN 商品条码",
+    "description": "产品说明（英文）",
+    "descriptionZh": "产品说明（中文）",
+    "route": "工艺路线",
+    "referencePcf": "参考碳足迹",
+    "dataSet": "数据集"
+  },
+  "placeholders": {
+    "familyName": "Hot-rolled coil",
+    "familyNameZh": "热轧卷板",
+    "name": "Hot-rolled coil S355JR",
+    "nameZh": "热轧卷板 Q355B"
+  },
+  "hints": {
+    "gradeEn": "EN 10027 牌号，如 S355JR 或 DX51D+Z。",
+    "gradeGb": "GB/T 牌号，如 Q355B 或 HRB400E。",
+    "cnCode": "4–8 位数字，如 7208 或 72083900。",
+    "gtin": "选填，8–14 位数字。",
+    "referencePcf": "来自 LCA 或 EPD 的型号级“摇篮到大门”数值。护照优先采用批次实测值。"
+  },
+  "forms": {
+    "hrc": "热轧卷",
+    "crc": "冷轧卷",
+    "hdg": "镀锌卷",
+    "plate": "中厚板",
+    "rebar": "螺纹钢",
+    "wire_rod": "线材",
+    "section": "型钢"
+  },
+  "routeHints": {
+    "bf_bof": "铁矿石与焦炭经高炉冶炼",
+    "dri_eaf": "球团经直接还原冶炼",
+    "scrap_eaf": "废钢经电炉熔炼"
+  },
+  "wizard": {
+    "title": "新建产品",
+    "description": "将产品加入目录，并选择其护照所遵循的数据集。",
+    "steps": { "product": "产品信息", "route": "工艺路线与数据集", "review": "确认" },
+    "family": { "existing": "现有系列", "new": "新建系列" },
+    "created": "产品已创建",
+    "create": "创建产品",
+    "recommended": "推荐用于欧盟客户",
+    "dataSetIntro": "每个版本均在前一版本基础上扩充。已发布的护照保留签发时的版本。",
+    "createMap": "按工艺路线模板创建工艺流程",
+    "createMapHint": "自动添加该路线的标准工序，并为每道工序配置其需提供的数据属性，之后可自行调整。",
+    "processMap": "工艺流程",
+    "mapSteps": "按模板生成 {n} 道工序",
+    "mapLater": "稍后设置"
+  },
+  "dataSet": {
+    "badge": "数据集 {v}",
+    "attributesCount": "{n} 项属性",
+    "mandatoryCount": "{n} 项必填",
+    "addedCount": "新增 {n} 项",
+    "current": "当前",
+    "switchTo": "切换至 {v}",
+    "confirmTitle": "确认更改默认数据集？",
+    "confirmBody": "此产品今后新建的护照将采用新版本。",
+    "confirm": "更改数据集",
+    "keepVersions": "已签发的护照保留原数据集版本。对护照进行修订或数据集升级时，将生成新的护照版本。",
+    "switched": "默认数据集已改为 {v}",
+    "title": "默认数据集",
+    "body": "数据集决定此产品的每份护照必须包含哪些属性。",
+    "attributesTitle": "数据集 {v} 的属性",
+    "attributesBody": "按章节分组，列明每项属性的可见范围及通常提供该数据的工序。",
+    "col": { "attribute": "属性", "tier": "访问级别", "necessity": "要求", "unit": "单位", "step": "数据来源" },
+    "evidence": "需上传证明文件",
+    "new": "新增",
+    "productLevel": "产品档案"
+  },
+  "tiers": { "public": "公开", "legitimate": "合法利益方", "authority": "监管机构" },
+  "necessity": { "mandatory": "必填", "conditional": "条件必填", "optional": "选填" },
+  "errors": {
+    "forbidden": "您没有管理此产品的权限。",
+    "limit": "免费试用最多可建 {limit} 个产品。解锁完整平台即可继续添加。",
+    "cnCode": "请输入 4–8 位数字。",
+    "gtin": "请输入 8–14 位数字。",
+    "pcf": "请输入 0 至 50 之间的数值。",
+    "required": "此项为必填。",
+    "invalid": "请检查标出的字段。",
+    "notFound": "未找到该产品。",
+    "pickMember": "请选择团队成员。",
+    "notMember": "此人不是贵组织的内部成员。",
+    "email": "请输入有效的电子邮箱。"
+  },
+  "edit": { "title": "编辑产品", "description": "修改将应用于新建护照，已发布的护照不受影响。", "saved": "产品已更新" },
+  "detail": {
+    "tabs": {
+      "overview": "概览",
+      "dataset": "数据集",
+      "admins": "产品管理员",
+      "process": "工艺流程",
+      "suppliers": "供应商",
+      "passports": "护照"
+    },
+    "tabsLabel": "产品分区",
+    "openProcess": "工艺流程",
+    "spec": "产品规格",
+    "class": "{cls} 级",
+    "classHint": "依据 ESPR 草案中热轧板材阈值的参考等级",
+    "coverageTitle": "属性覆盖情况",
+    "coverageBody": "数据集 {v} 的必填属性：哪些已由产品档案提供，哪些需按批次提供。",
+    "viewAttributes": "查看全部属性",
+    "identifiers": "标识信息",
+    "dataSetCard": "数据集"
+  },
+  "coverage": {
+    "product": "产品级",
+    "productHint": "已由产品档案或产品数据提供",
+    "batch": "按批次",
+    "batchHint": "按炉号或卷号逐批采集",
+    "collect": "待采集",
+    "collectHint": "尚需向相关方征集的声明",
+    "collectList": "待采集项"
+  },
+  "ids": { "productId": "产品 ID", "operatorUscc": "经营者统一社会信用代码", "operatorBpnl": "经营者 BPNL" },
+  "admins": {
+    "add": "添加产品管理员",
+    "emptyTitle": "尚未指定产品管理员",
+    "emptyBody": "产品管理员负责此产品的工艺流程、数据任务及护照。",
+    "intro": "产品管理员仅负责管理此产品的工艺流程、数据任务及护照。",
+    "since": "自 {date} 起",
+    "remove": "移除 {name}",
+    "sheetTitle": "添加产品管理员",
+    "sheetBody": "将此产品交由同事负责。对方仅能查看此产品的工艺流程、任务和护照。",
+    "mode": { "existing": "团队成员", "invite": "邮件邀请" },
+    "noMembers": "团队成员均已是此产品的管理员，请改为邀请新成员。",
+    "member": "团队成员",
+    "pickMember": "请选择人员…",
+    "assign": "设为产品管理员",
+    "inviteName": "姓名",
+    "inviteEmail": "工作邮箱",
+    "sendInvite": "生成邀请",
+    "inviteLink": "邀请链接：请发送给对方",
+    "alreadyAdmin": "已是产品管理员",
+    "assigned": "已指定产品管理员",
+    "invited": "邀请已生成",
+    "removed": "已移除产品管理员"
+  },
+  "process": {
+    "title": "工艺流程",
+    "summary": "{n} 道工序 · 第 {version} 版 · {route}",
+    "open": "打开工艺流程",
+    "attrs": "{n} 项属性",
+    "unassigned": "未指定负责人",
+    "emptyTitle": "尚未建立工艺流程",
+    "emptyBody": "从工艺路线模板开始，再将每道工序指派给同事、供应商或实验室。"
+  },
+  "cadence": { "per_heat": "每炉", "monthly": "每月", "annual": "每年", "once": "一次性" },
+  "suppliersTab": {
+    "emptyTitle": "尚未关联供应商",
+    "emptyBody": "在工艺流程中将工序指派给供应商后，供应商会显示在这里。",
+    "tier": "{n} 级",
+    "materials": "供应物料"
+  },
+  "passportsTab": {
+    "emptyTitle": "此产品尚无护照",
+    "emptyBody": "某一炉号或卷号的数据采集完成后，即可为其创建护照。",
+    "create": "创建护照",
+    "upi": "UPI",
+    "heat": "炉号",
+    "state": "状态",
+    "version": "版本",
+    "updated": "更新时间"
+  }
+}
