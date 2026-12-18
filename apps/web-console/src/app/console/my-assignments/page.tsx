@@ -1,7 +1,6 @@
 import Link from 'next/link'
-import { ClipboardList, FileText, Lock } from 'lucide-react'
+import { Inbox, Lock } from 'lucide-react'
 
-import { Badge } from '@dpp/ui'
 import { currentUser } from '@/lib/auth'
 import { fetchAssignmentInbox } from '@/lib/draft-api'
 import { AssignmentSubmitter } from './AssignmentSubmitter'
@@ -18,33 +17,35 @@ export default async function MyAssignmentsPage() {
   const revoked = assignments.filter((a) => a.status === 'revoked')
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-7 py-8">
-      <header className="mb-7">
-        <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--color-accent)]">
-          External Assignments
+    <div className="page">
+      <header className="mb-6">
+        <p className="page-eyebrow">External assignments</p>
+        <h1 className="page-title mt-1">My assignments</h1>
+        <p className="page-lede">
+          Attributes other tenants have asked you to supply for their digital product passports.
+          You can only see and submit values for the items below; every other tenant surface is
+          locked.
         </p>
-        <h1 className="mt-1 text-[26px] font-semibold leading-tight text-[var(--fg-default)]">
-          My Assignments
-        </h1>
-        <p className="mt-1 max-w-2xl text-[14px] leading-6 text-[var(--fg-muted)]">
-          Attributes that other tenants have asked you to supply for their digital product
-          passports. You can only see and submit values for the items below · every other tenant
-          surface is locked.
-        </p>
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--surface-hover)] px-2.5 py-1 text-[11px] text-[var(--fg-muted)]">
+        <p className="mt-3 inline-flex items-center gap-1.5 text-[12px] text-[var(--fg-subtle)]">
           <Lock className="h-3 w-3" />
-          Filtered by {user.email}
+          Showing assignments for <span className="font-medium text-[var(--fg-muted)]">{user.email}</span>
         </p>
       </header>
 
       <Section title="Awaiting your input" count={pending.length}>
         {pending.length === 0 ? (
-          <Empty label="Nothing pending. Great · go enjoy your day." />
+          <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
+            <Inbox className="h-5 w-5 text-[var(--fg-faint)]" aria-hidden />
+            <p className="text-[13px] font-medium text-[var(--fg-default)]">Nothing waiting on you</p>
+            <p className="max-w-sm text-[12px] text-[var(--fg-subtle)]">
+              When another tenant delegates a passport attribute to {user.email}, it appears here.
+            </p>
+          </div>
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y divide-[var(--surface-divider)]">
             {pending.map((a) => (
               <li key={a.id}>
-                <AssignmentCard assignment={a} canSubmit />
+                <AssignmentRow assignment={a} canSubmit />
               </li>
             ))}
           </ul>
@@ -53,10 +54,10 @@ export default async function MyAssignmentsPage() {
 
       {completed.length > 0 && (
         <Section title="Submitted" count={completed.length}>
-          <ul className="space-y-2">
+          <ul className="divide-y divide-[var(--surface-divider)]">
             {completed.map((a) => (
               <li key={a.id}>
-                <AssignmentCard assignment={a} canSubmit={false} />
+                <AssignmentRow assignment={a} canSubmit={false} />
               </li>
             ))}
           </ul>
@@ -65,10 +66,10 @@ export default async function MyAssignmentsPage() {
 
       {revoked.length > 0 && (
         <Section title="Revoked" count={revoked.length}>
-          <ul className="space-y-2">
+          <ul className="divide-y divide-[var(--surface-divider)]">
             {revoked.map((a) => (
               <li key={a.id}>
-                <AssignmentCard assignment={a} canSubmit={false} />
+                <AssignmentRow assignment={a} canSubmit={false} />
               </li>
             ))}
           </ul>
@@ -88,28 +89,19 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <section className="mb-8">
-      <div className="mb-3 flex items-center gap-2">
-        <ClipboardList className="h-4 w-4 text-[var(--fg-subtle)]" />
-        <h2 className="text-[14px] font-semibold text-[var(--fg-default)]">{title}</h2>
-        <span className="rounded-[var(--radius-pill)] bg-[var(--surface-hover)] px-2 py-0.5 font-mono text-[10px] text-[var(--fg-subtle)]">
-          {count}
-        </span>
+    <section className="panel mb-6">
+      <div className="panel-head !items-center">
+        <h2 className="panel-title">
+          {title}
+          <span className="tabular ml-2 font-normal text-[var(--fg-subtle)]">{count}</span>
+        </h2>
       </div>
       {children}
     </section>
   )
 }
 
-function Empty({ label }: { label: string }) {
-  return (
-    <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--surface-border)] bg-[var(--color-fog)] p-6 text-center text-[12px] text-[var(--fg-muted)]">
-      {label}
-    </div>
-  )
-}
-
-function AssignmentCard({
+function AssignmentRow({
   assignment,
   canSubmit,
 }: {
@@ -117,43 +109,42 @@ function AssignmentCard({
   canSubmit: boolean
 }) {
   return (
-    <div className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-white p-5">
+    <div className="px-[18px] py-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-[var(--fg-subtle)]" />
-            <p className="text-[13px] font-semibold text-[var(--fg-default)]">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-[14px] font-medium text-[var(--fg-default)]">
               {assignment.manifestAttr.label}
             </p>
             {assignment.manifestAttr.necessity === 'mandatory' && (
-              <span className="rounded-[var(--radius-pill)] bg-[#FEF3C7] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#92400E]">
-                Required
+              <span className="chip chip-warn chip-plain">Required</span>
+            )}
+            {assignment.manifestAttr.regulatoryAnchor && (
+              <span className="chip chip-neutral chip-plain">
+                {assignment.manifestAttr.regulatoryAnchor}
               </span>
             )}
           </div>
-          <p className="mt-1 break-all font-mono text-[11px] text-[var(--fg-subtle)]">
+          <p className="mt-1 break-all font-mono text-[12px] text-[var(--fg-subtle)]">
             {assignment.manifestAttr.attributePath}
           </p>
-          <p className="mt-2 text-[11px] text-[var(--fg-muted)]">
-            For <strong>{assignment.draft.productName}</strong> · cast{' '}
-            <strong>{assignment.draft.castNumber}</strong> · DPP {assignment.manifestAttr.version}
+          <p className="mt-1.5 text-[13px] text-[var(--fg-muted)]">
+            For <span className="font-medium text-[var(--fg-default)]">{assignment.draft.productName}</span>{' '}
+            · cast <span className="font-mono text-[12px] text-[var(--fg-default)]">{assignment.draft.castNumber}</span>{' '}
+            · DPP {assignment.manifestAttr.version}
           </p>
           {assignment.note && (
-            <p className="mt-2 rounded-[var(--radius-sm)] bg-[var(--color-fog)] p-2 text-[11px] text-[var(--fg-muted)]">
-              <strong>Note from requester:</strong> {assignment.note}
-            </p>
-          )}
-          {assignment.manifestAttr.regulatoryAnchor && (
-            <p className="mt-2 inline-block rounded-[var(--radius-pill)] bg-[var(--surface-hover)] px-2 py-0.5 text-[10px] text-[var(--fg-muted)]">
-              {assignment.manifestAttr.regulatoryAnchor}
+            <p className="mt-2 border-l-2 border-[var(--surface-border-strong)] pl-3 text-[13px] text-[var(--fg-muted)]">
+              <span className="text-[var(--fg-subtle)]">Note from requester · </span>
+              {assignment.note}
             </p>
           )}
         </div>
-        <Badge tone={badgeTone(assignment.status)}>{assignment.status}</Badge>
+        <StatusChip status={assignment.status} />
       </div>
 
       {canSubmit && assignment.accessToken && (
-        <div className="mt-4 border-t border-[var(--surface-border)] pt-4">
+        <div className="mt-3 max-w-xl">
           <AssignmentSubmitter accessToken={assignment.accessToken} />
         </div>
       )}
@@ -161,17 +152,13 @@ function AssignmentCard({
   )
 }
 
-function badgeTone(status: string): 'neutral' | 'info' | 'success' | 'warning' | 'critical' {
-  switch (status) {
-    case 'submitted':
-      return 'success'
-    case 'pending':
-      return 'warning'
-    case 'accepted':
-      return 'info'
-    case 'revoked':
-      return 'critical'
-    default:
-      return 'neutral'
+function StatusChip({ status }: { status: string }) {
+  const map: Record<string, { label: string; cls: string }> = {
+    submitted: { label: 'Submitted', cls: 'chip-success' },
+    pending: { label: 'Pending', cls: 'chip-warn' },
+    accepted: { label: 'Accepted', cls: 'chip-info' },
+    revoked: { label: 'Revoked', cls: 'chip-danger' },
   }
+  const s = map[status] ?? { label: status, cls: 'chip-neutral' }
+  return <span className={`chip ${s.cls}`}>{s.label}</span>
 }

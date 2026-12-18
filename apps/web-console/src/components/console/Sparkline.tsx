@@ -19,7 +19,7 @@ export function Sparkline({
   width = 120,
   height = 32,
   stroke = 'var(--color-accent)',
-  fill = 'var(--color-accent-soft, rgba(15, 76, 129, 0.15))',
+  fill = 'var(--color-accent-soft)',
   className,
   showAxis = false,
   ariaLabel,

@@ -15,9 +15,9 @@ export function AssignmentSubmitter({ accessToken }: { accessToken: string }) {
 
   if (done) {
     return (
-      <p className="flex items-center gap-2 text-[12px] text-[#166534]">
+      <p className="flex items-center gap-2 text-[13px] text-[var(--status-success-fg)]">
         <CheckCircle2 className="h-3.5 w-3.5" />
-        Submitted. Thank you · the requester has been notified.
+        Submitted. The requester has been notified.
       </p>
     )
   }
@@ -37,29 +37,34 @@ export function AssignmentSubmitter({ accessToken }: { accessToken: string }) {
           }
         })
       }}
-      className="space-y-2"
+      className="space-y-1.5"
     >
-      <label className="block">
-        <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
-          Enter value
-        </span>
+      <label htmlFor={`assign-${accessToken}`} className="block text-[13px] font-medium text-[var(--fg-default)]">
+        Value
+      </label>
+      <div className="flex flex-wrap gap-2">
         <input
+          id={`assign-${accessToken}`}
           type="text"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Type the value (numbers, true/false, JSON, or text)"
-          className="h-9 w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-white px-3 text-[13px]"
+          placeholder="e.g. 0.95, true, or text"
+          aria-describedby={`assign-${accessToken}-hint`}
+          className="h-9 min-w-0 flex-1 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)] px-3 text-[13px] text-[var(--fg-default)] outline-none transition-colors placeholder:text-[var(--fg-faint)] hover:border-[var(--surface-border-strong)] focus-visible:border-[var(--color-accent)] focus-visible:[box-shadow:var(--shadow-focus)]"
         />
-      </label>
-      {err && <p className="text-[11px] text-[#991B1B]">{err}</p>}
-      <button
-        type="submit"
-        disabled={pending || !text.trim()}
-        className="flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-4 text-[12px] font-medium text-white disabled:opacity-30"
-      >
-        {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-        Submit value
-      </button>
+        <button type="submit" disabled={pending || !text.trim()} className="btn-primary !h-9">
+          {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+          Submit value
+        </button>
+      </div>
+      <p id={`assign-${accessToken}-hint`} className="text-[12px] text-[var(--fg-subtle)]">
+        Numbers, true/false and JSON are parsed; anything else is stored as text.
+      </p>
+      {err && (
+        <p role="alert" className="text-[12px] text-[var(--status-danger-fg)]">
+          {err}
+        </p>
+      )}
     </form>
   )
 }

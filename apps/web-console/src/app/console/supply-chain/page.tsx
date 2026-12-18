@@ -1,4 +1,6 @@
-import { Badge } from '@dpp/ui'
+import type { Route } from 'next'
+import Link from 'next/link'
+import { Search } from 'lucide-react'
 
 export const revalidate = 30
 
@@ -205,14 +207,20 @@ const PARTNERS = [
 ]
 
 type PartnerType = 'All' | 'Supplier' | 'Recycler' | 'Auditor'
+type Partner = (typeof PARTNERS)[number]
+
+const TYPES: PartnerType[] = ['All', 'Supplier', 'Recycler', 'Auditor']
 
 interface PageProps {
-  searchParams: Promise<{ type?: string }>
+  searchParams: Promise<{ type?: string; q?: string }>
 }
 
 export default async function SupplyChainPage({ searchParams }: PageProps) {
   const params = await searchParams
-  const filterType = (params.type ?? 'All') as PartnerType
+  const filterType = (TYPES as string[]).includes(params.type ?? '')
+    ? (params.type as PartnerType)
+    : 'All'
+  const query = (params.q ?? '').trim().toLowerCase()
 
   const activePartners = PARTNERS.filter((p) => p.status === 'active')
   const avgCoverage =
@@ -222,187 +230,248 @@ export default async function SupplyChainPage({ searchParams }: PageProps) {
   const openGaps = PARTNERS.filter((p) => p.status === 'active' && p.coverage < 100).length
   const totalPassports = activePartners.reduce((s, p) => s + p.passportsCovered, 0)
 
-  const filtered = filterType === 'All' ? PARTNERS : PARTNERS.filter((p) => p.type === filterType)
+  const byType = filterType === 'All' ? PARTNERS : PARTNERS.filter((p) => p.type === filterType)
+  const filtered = query
+    ? byType.filter((p) =>
+        [p.name, p.domain, ...p.tags].some((v) => v.toLowerCase().includes(query)),
+      )
+    : byType
+
+  const typeHref = (t: PartnerType) => {
+    const q = new URLSearchParams()
+    if (t !== 'All') q.set('type', t)
+    if (query) q.set('q', params.q ?? '')
+    return q.toString() ? `/console/supply-chain?${q.toString()}` : '/console/supply-chain'
+  }
 
   return (
-    <div className="px-8 py-8">
-      <header className="mb-6 flex items-baseline justify-between gap-6">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--color-accent)]">
-            Value chain traceability
-          </p>
-          <h1 className="mt-1 text-[28px] font-semibold leading-tight text-[var(--fg-default)]">
-            Supply Chain
-          </h1>
-          <p className="mt-1 text-[14px] text-[var(--fg-muted)]">
-            Upstream suppliers, end-of-life recyclers, and conformity auditors.
+    <div className="page">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="page-eyebrow">Value chain traceability</p>
+          <h1 className="page-title mt-1">Supply chain</h1>
+          <p className="page-lede">
+            Upstream mines and smelters, end-of-life recyclers and conformity auditors that feed
+            data into HZL passports.
           </p>
         </div>
         <div className="flex gap-2">
-          <button className="h-8 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-4 text-[12px] font-medium text-[var(--fg-default)] hover:bg-[var(--surface-hover)]">
+          <button type="button" className="btn-ghost">
             Refresh
           </button>
-          <button className="h-8 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-4 text-[12px] font-medium text-white hover:opacity-90">
-            + Invite Partner
+          <button type="button" className="btn-primary">
+            Invite partner
           </button>
         </div>
       </header>
 
-      {/* ── KPI cards ──────────────────────────────────────────────────── */}
-      <section className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <KpiCard
-          label="Active Partners"
-          value={activePartners.length}
-          sub={`of ${PARTNERS.length} total`}
-          tone="accent"
+      {/* ── KPIs ───────────────────────────────────────────────────────── */}
+      <section
+        className="kpi-strip mb-6 max-md:!grid-flow-row max-md:grid-cols-2"
+        aria-label="Partner summary"
+      >
+        <Kpi
+          label="Active partners"
+          value={String(activePartners.length)}
+          meta={`of ${PARTNERS.length} in the registry`}
         />
-        <KpiCard
-          label="Avg Data Coverage"
-          value={`${avgCoverage}%`}
-          sub="across active partners"
-          tone="green"
+        <Kpi
+          label="Average data coverage"
+          value={String(avgCoverage)}
+          unit="%"
+          meta="Across active partners"
         />
-        <KpiCard
-          label="Open Data Gaps"
-          value={openGaps}
-          sub="partners with missing EU data"
-          tone={openGaps > 0 ? 'amber' : 'green'}
+        <Kpi
+          label="Open data gaps"
+          value={String(openGaps)}
+          meta={openGaps > 0 ? 'Active partners below 100% coverage' : 'Every active partner complete'}
+          tone={openGaps > 0 ? 'warn' : 'good'}
         />
-        <KpiCard
-          label="Passports Covered"
-          value={totalPassports}
-          sub="with partner data"
-          tone="green"
+        <Kpi
+          label="Passports covered"
+          value={String(totalPassports)}
+          meta="Summed across active partners"
         />
       </section>
 
-      {/* ── Filters ────────────────────────────────────────────────────── */}
-      <div className="mb-6 flex flex-wrap items-center gap-3">
-        {(['All', 'Supplier', 'Recycler', 'Auditor'] as PartnerType[]).map((t) => (
-          <a
-            key={t}
-            href={t === 'All' ? '/console/supply-chain' : `/console/supply-chain?type=${t}`}
-            className={`rounded-[var(--radius-pill)] px-4 py-1.5 text-[12px] font-medium transition-colors ${
-              filterType === t
-                ? 'bg-[var(--color-accent)] text-white'
-                : 'border border-[var(--surface-border)] text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg-default)]'
-            }`}
-          >
-            {t === 'All' ? 'All' : `${t}s`}
-          </a>
-        ))}
-        <div className="ml-auto flex h-8 items-center rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-recessed)] px-3 text-[12px] text-[var(--fg-subtle)]">
-          Search by name, domain, or category…
+      {/* ── Partner table ──────────────────────────────────────────────── */}
+      <section className="panel" aria-labelledby="sc-partners">
+        <div className="panel-head !items-center max-md:flex-col max-md:!items-start">
+          <div className="seg max-w-full overflow-x-auto" role="group" aria-label="Partner type">
+            {TYPES.map((t) => (
+              <Link
+                key={t}
+                href={typeHref(t) as Route}
+                className="seg-item"
+                aria-current={filterType === t ? 'page' : undefined}
+              >
+                {t === 'All' ? 'All' : `${t}s`}
+                <span className="seg-count">
+                  {t === 'All' ? PARTNERS.length : PARTNERS.filter((p) => p.type === t).length}
+                </span>
+              </Link>
+            ))}
+          </div>
+          <form action="/console/supply-chain" method="get" className="relative w-full md:w-72">
+            {filterType !== 'All' ? <input type="hidden" name="type" value={filterType} /> : null}
+            <label htmlFor="sc-q" className="sr-only">
+              Search partners
+            </label>
+            <Search
+              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--fg-faint)]"
+              aria-hidden
+            />
+            <input
+              id="sc-q"
+              name="q"
+              type="search"
+              defaultValue={params.q ?? ''}
+              placeholder="Search name, domain or tag"
+              className="h-[34px] w-full rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)] pl-8 pr-3 text-[13px] text-[var(--fg-default)] outline-none transition-colors placeholder:text-[var(--fg-faint)] hover:border-[var(--surface-border-strong)] focus-visible:border-[var(--color-accent)] focus-visible:[box-shadow:var(--shadow-focus)]"
+            />
+          </form>
         </div>
-      </div>
+        <h2 id="sc-partners" className="sr-only">
+          Partners
+        </h2>
 
-      {/* ── Partner list ───────────────────────────────────────────────── */}
-      <ul className="space-y-3">
-        {filtered.map((p) => (
-          <li
-            key={p.id}
-            className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-5 py-4"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <div className="flex items-center gap-3">
-                  <span className="text-[14px] font-semibold text-[var(--fg-default)]">
-                    {p.name}
-                  </span>
-                  <Badge tone="neutral">{p.type}</Badge>
-                </div>
-                <p className="mt-1 flex items-center gap-2 text-[12px] text-[var(--fg-muted)]">
-                  <span>{p.domain}</span>
-                </p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {p.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-[var(--radius-pill)] bg-[var(--surface-hover)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--fg-muted)]"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="flex items-center gap-4 text-right">
-                <Badge
-                  tone={
-                    p.status === 'active'
-                      ? 'success'
-                      : p.status === 'configuring'
-                        ? 'warning'
-                        : 'neutral'
-                  }
-                >
-                  {p.status}
-                </Badge>
-                <div className="min-w-[120px]">
-                  <div className="flex items-center gap-2">
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--surface-hover)]">
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{
-                          width: `${p.coverage}%`,
-                          background:
-                            p.coverage === 100
-                              ? 'var(--color-green, #16a34a)'
-                              : p.coverage > 50
-                                ? 'var(--color-amber, #d97706)'
-                                : 'var(--color-red, #dc2626)',
-                        }}
-                      />
-                    </div>
-                    <span className="font-mono text-[11px] text-[var(--fg-muted)]">
-                      {p.coverage}%
-                    </span>
-                  </div>
-                  <p className="mt-0.5 font-mono text-[10px] text-[var(--fg-subtle)]">
-                    {p.passportsCovered} passports
-                  </p>
-                </div>
-              </div>
-            </div>
-            <p className="mt-2 font-mono text-[10px] text-[var(--fg-subtle)]">
-              Last updated: {p.lastUpdated}
-            </p>
-          </li>
-        ))}
-      </ul>
+        <div className="overflow-x-auto">
+          <table className="data-table min-w-[860px]">
+            <thead>
+              <tr>
+                <th>Partner</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th className="w-[200px]">Data coverage</th>
+                <th className="!text-right">Passports</th>
+                <th className="!text-right">Updated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="!h-28 text-center !text-[var(--fg-subtle)]">
+                    No partners match{query ? ` “${params.q ?? ''}”` : ' this filter'}.{' '}
+                    <Link href="/console/supply-chain" className="text-[var(--color-accent)] hover:underline">
+                      Clear filters
+                    </Link>
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((p) => (
+                  <tr key={p.id}>
+                    <td className="max-w-[420px]">
+                      <p className="truncate font-medium text-[var(--fg-default)]">{p.name}</p>
+                      <p className="truncate text-[12px] text-[var(--fg-subtle)]" title={p.tags.join(' · ')}>
+                        {p.domain} · {p.tags.join(' · ')}
+                      </p>
+                    </td>
+                    <td className="whitespace-nowrap">{p.type}</td>
+                    <td>
+                      <StatusChip status={p.status} />
+                    </td>
+                    <td>
+                      <Coverage partner={p} />
+                    </td>
+                    <td className="tabular text-right">
+                      {p.passportsCovered > 0 ? (
+                        <span className="text-[var(--fg-default)]">{p.passportsCovered}</span>
+                      ) : (
+                        <span className="text-[var(--fg-faint)]">—</span>
+                      )}
+                    </td>
+                    <td className="tabular whitespace-nowrap text-right !text-[var(--fg-subtle)]">
+                      {formatDate(p.lastUpdated)}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   )
 }
 
 /* ── Building blocks ──────────────────────────────────────────────────── */
 
-function KpiCard({
+function Kpi({
   label,
   value,
-  sub,
+  unit,
+  meta,
   tone,
 }: {
   label: string
-  value: string | number
-  sub: string
-  tone: 'accent' | 'green' | 'amber' | 'red'
+  value: string
+  unit?: string
+  meta?: string
+  tone?: 'good' | 'warn'
 }) {
-  const color =
-    tone === 'accent'
-      ? 'var(--color-accent)'
-      : tone === 'green'
-        ? 'var(--color-green, #16a34a)'
-        : tone === 'amber'
-          ? 'var(--color-amber, #d97706)'
-          : 'var(--color-red, #dc2626)'
   return (
-    <article className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-4">
-      <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-        {label}
-      </p>
-      <p className="mt-2 font-mono text-[28px] font-semibold leading-none" style={{ color }}>
+    <div className="kpi">
+      <p className="kpi-label">{label}</p>
+      <p className="kpi-value">
         {value}
+        {unit ? <span className="kpi-unit">{unit}</span> : null}
       </p>
-      <p className="mt-1 text-[11px] text-[var(--fg-muted)]">{sub}</p>
-    </article>
+      {meta ? (
+        <p
+          className={`kpi-meta ${
+            tone === 'good'
+              ? '!text-[var(--status-success-fg)]'
+              : tone === 'warn'
+                ? '!text-[var(--status-warn-fg)]'
+                : ''
+          }`}
+        >
+          {meta}
+        </p>
+      ) : null}
+    </div>
   )
+}
+
+function StatusChip({ status }: { status: Partner['status'] }) {
+  const map = {
+    active: { label: 'Active', cls: 'chip-success' },
+    configuring: { label: 'Configuring', cls: 'chip-warn' },
+    pending: { label: 'Pending', cls: 'chip-neutral' },
+  } as const
+  const s = map[status]
+  return <span className={`chip ${s.cls}`}>{s.label}</span>
+}
+
+function Coverage({ partner: p }: { partner: Partner }) {
+  if (p.status !== 'active' && p.coverage === 0) {
+    return <span className="text-[12px] text-[var(--fg-subtle)]">Not connected</span>
+  }
+  const color =
+    p.coverage === 100
+      ? 'var(--color-accent)'
+      : p.coverage > 50
+        ? 'var(--color-trail-amber)'
+        : 'var(--status-danger-fg)'
+  return (
+    <div className="flex items-center gap-2.5">
+      <div
+        className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--obsidian-3)]"
+        role="meter"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={p.coverage}
+        aria-label={`${p.name} data coverage`}
+      >
+        <div className="h-full rounded-full" style={{ width: `${p.coverage}%`, background: color }} />
+      </div>
+      <span className="tabular w-9 text-right text-[12px] text-[var(--fg-default)]">{p.coverage}%</span>
+    </div>
+  )
+}
+
+function formatDate(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`)
+  if (Number.isNaN(d.valueOf())) return iso
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
 }

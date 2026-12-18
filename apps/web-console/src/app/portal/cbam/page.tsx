@@ -1,8 +1,16 @@
-import Link from 'next/link'
-import { ArrowLeft, Download, ExternalLink, FileText, Globe } from 'lucide-react'
+import { ArrowUpRight, Download } from 'lucide-react'
 
-import { Badge } from '@dpp/ui'
-
+import {
+  Callout,
+  FIELD_CLS,
+  FIELD_LABEL_CLS,
+  Kpi,
+  KpiStrip,
+  PageHeader,
+  Panel,
+  TableEmpty,
+  TableScroll,
+} from '@/components/portal/PageParts'
 import { listCustomerDpps } from '@/lib/customer-api'
 
 export const dynamic = 'force-dynamic'
@@ -31,8 +39,10 @@ export default async function CbamPage({ searchParams }: PageProps) {
   const now = new Date()
   const quarterStart = new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3, 1)
   const quarterEnd = new Date(quarterStart.getFullYear(), quarterStart.getMonth() + 3, 0)
-  const periodFrom = params.from || quarterStart.toISOString().slice(0, 10)
-  const periodTo = params.to || quarterEnd.toISOString().slice(0, 10)
+  // Format in local time · toISOString() would shift the quarter edges by the
+  // UTC offset (e.g. 1 Oct IST → 30 Sep).
+  const periodFrom = params.from || localIsoDate(quarterStart)
+  const periodTo = params.to || localIsoDate(quarterEnd)
 
   const list = await listCustomerDpps({ limit: 1000 })
 
@@ -109,163 +119,131 @@ export default async function CbamPage({ searchParams }: PageProps) {
     totalIndirect,
   })
 
-  return (
-    <div className="px-10 py-10">
-      <div className="mb-4">
-        <Link
-          href="/portal"
-          className="inline-flex items-center gap-1 text-[12px] text-[var(--fg-muted)] hover:text-[var(--fg-default)]"
-        >
-          <ArrowLeft className="h-3 w-3" /> Portal
-        </Link>
-      </div>
+  const downloadHref = `data:application/json;charset=utf-8,${encodeURIComponent(declarationXml)}`
+  const downloadName = `cbam-${periodFrom}-to-${periodTo}.json`
 
-      <header className="mb-8">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--fg-subtle)]">
-          CBAM declaration
-        </p>
-        <h1 className="font-display mt-2 text-[36px] font-semibold leading-tight text-[var(--fg-default)]">
-          Quarterly CBAM submission, ready to file.
-        </h1>
-        <p className="mt-2 max-w-2xl text-[14px] text-[var(--fg-muted)]">
-          Aggregates the embedded direct + indirect CO₂e emissions for every DPP received in the
-          reporting window, grouped by CN code per Annex I of Regulation (EU) 2023/956. The
-          resulting JSON-LD payload is structured for the EU CBAM Registry Transitional Registry ·
-          copy or download for filing.{' '}
-          <a
-            href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en"
-            target="_blank"
-            rel="noreferrer"
-            className="text-[var(--color-accent)] hover:underline"
-          >
-            EU CBAM portal ↗
+  return (
+    <div className="page">
+      <PageHeader
+        title="CBAM declaration"
+        lede={
+          <>
+            Embedded direct and indirect emissions for every passport received in the reporting
+            window, grouped by CN code per Annex I of Regulation (EU) 2023/956 and structured for
+            the EU CBAM Transitional Registry.{' '}
+            <a
+              href="https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-0.5 font-medium text-[var(--color-accent)] hover:underline"
+            >
+              EU CBAM portal <ArrowUpRight className="h-3 w-3" />
+            </a>
+          </>
+        }
+        actions={
+          <a href={downloadHref} download={downloadName} className="btn-ghost">
+            <Download className="h-3.5 w-3.5" /> Download JSON
           </a>
-        </p>
-      </header>
+        }
+      />
 
       {/* Period selector */}
-      <form
-        method="GET"
-        className="mb-8 flex flex-wrap items-end gap-4 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-recessed)] p-4"
-      >
+      <form method="GET" className="mb-6 flex flex-wrap items-end gap-3">
         <div>
-          <label className="block font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
+          <label htmlFor="cbam-from" className={FIELD_LABEL_CLS}>
             Period from
           </label>
           <input
+            id="cbam-from"
             type="date"
             name="from"
             defaultValue={periodFrom}
-            className="mt-1 h-9 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 font-mono text-[12px]"
+            className={`${FIELD_CLS} tabular !w-[160px]`}
           />
         </div>
         <div>
-          <label className="block font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
+          <label htmlFor="cbam-to" className={FIELD_LABEL_CLS}>
             Period to
           </label>
           <input
+            id="cbam-to"
             type="date"
             name="to"
             defaultValue={periodTo}
-            className="mt-1 h-9 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 font-mono text-[12px]"
+            className={`${FIELD_CLS} tabular !w-[160px]`}
           />
         </div>
-        <button
-          type="submit"
-          className="h-9 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--color-accent,#0F4C81)] px-4 text-[12px] font-medium text-white hover:opacity-90"
-        >
+        <button type="submit" className="btn-ghost">
           Recalculate
         </button>
-        <span className="ml-auto font-mono text-[10px] text-[var(--fg-subtle)]">
-          {inWindow.length} DPP{inWindow.length === 1 ? '' : 's'} in window
+        <span className="ml-auto self-center text-[13px] text-[var(--fg-subtle)]">
+          <span className="tabular font-medium text-[var(--fg-default)]">{inWindow.length}</span>{' '}
+          passport{inWindow.length === 1 ? '' : 's'} in window
         </span>
       </form>
 
-      {/* Summary band */}
-      <section className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Headline
-          label="Total mass declared"
-          value={`${totalMass.toFixed(1)}`}
-          unit="t Zn/Pb"
-          context="net mass in window"
-        />
-        <Headline
+      <KpiStrip label="CBAM summary">
+        <Kpi label="Net mass declared" value={totalMass.toFixed(1)} unit="t" meta="Zinc and lead in window" />
+        <Kpi
           label="Direct emissions"
-          value={`${totalDirect.toFixed(2)}`}
+          value={totalDirect.toFixed(2)}
           unit="t CO₂e"
-          context={`Annex IV §A · ${totalMass ? ((totalDirect / totalMass) * 1000).toFixed(0) : 0} kg/t`}
+          meta={`Annex IV §A · ${totalMass ? ((totalDirect / totalMass) * 1000).toFixed(0) : 0} kg/t`}
         />
-        <Headline
+        <Kpi
           label="Indirect emissions"
-          value={`${totalIndirect.toFixed(2)}`}
+          value={totalIndirect.toFixed(2)}
           unit="t CO₂e"
-          context={`Annex IV §B · electricity-attributed`}
+          meta="Annex IV §B · electricity"
         />
-        <Headline
-          label="Embedded emissions intensity"
-          value={`${(intensity * 1000).toFixed(0)}`}
-          unit="kg CO₂e/t"
-          context={`vs default 3.5 t/t (primary zinc, RLE)`}
+        <Kpi
+          label="Emissions intensity"
+          value={totalMass ? (intensity * 1000).toFixed(0) : '—'}
+          unit={totalMass ? 'kg CO₂e/t' : undefined}
+          meta="vs default 3.5 t/t (primary zinc, RLE)"
         />
-      </section>
+      </KpiStrip>
 
-      {/* Declaration table */}
-      <section className="mb-10">
-        <h2 className="font-display mb-3 flex items-center gap-2 text-[20px] font-semibold text-[var(--fg-default)]">
-          <FileText className="h-4 w-4" /> Goods declaration · Annex IV §A.4
-        </h2>
-        <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)]">
-          <table className="w-full text-[13px]">
-            <thead className="bg-[var(--surface-recessed)] text-[11px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
+      <Panel title="Goods declaration" sub="Annex IV §A.4 · one line per CN code and brand" flush className="mb-6">
+        <TableScroll>
+          <table className="data-table">
+            <thead>
               <tr>
-                <th className="px-5 py-3 text-left font-medium">CN code</th>
-                <th className="px-5 py-3 text-left font-medium">Description</th>
-                <th className="px-5 py-3 text-left font-medium">Origin</th>
-                <th className="px-5 py-3 text-right font-medium">Mass (t)</th>
-                <th className="px-5 py-3 text-right font-medium">Direct (t CO₂e)</th>
-                <th className="px-5 py-3 text-right font-medium">Indirect (t CO₂e)</th>
-                <th className="px-5 py-3 text-right font-medium">Total (t CO₂e)</th>
-                <th className="px-5 py-3 text-left font-medium">Verifier</th>
+                <th>CN code</th>
+                <th>Description</th>
+                <th>Origin</th>
+                <th className="!text-right">Mass (t)</th>
+                <th className="!text-right">Direct (t CO₂e)</th>
+                <th className="!text-right">Indirect (t CO₂e)</th>
+                <th className="!text-right">Total (t CO₂e)</th>
+                <th>Verifier</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--surface-divider)]">
+            <tbody className="tabular">
               {declarations.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={8}
-                    className="px-5 py-12 text-center text-[14px] text-[var(--fg-subtle)]"
-                  >
-                    No DPPs received in this window. Adjust the dates above.
-                  </td>
-                </tr>
+                <TableEmpty
+                  colSpan={8}
+                  title="No passports received in this window"
+                  hint="Widen the reporting period above, or wait for your next shipment."
+                />
               )}
               {declarations.map((d) => (
-                <tr key={d.cnCode + d.cnName} className="hover:bg-[var(--surface-hover)]">
-                  <td className="px-5 py-3 font-mono text-[12px] text-[var(--fg-default)]">
-                    {d.cnCode}
+                <tr key={d.cnCode + d.cnName}>
+                  <td>
+                    <span className="ident">{d.cnCode}</span>
                   </td>
-                  <td className="px-5 py-3 text-[var(--fg-default)]">{d.cnName}</td>
-                  <td className="px-5 py-3">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--fg-muted)]">
-                      <Globe className="h-3 w-3" />
-                      {d.countryOfOrigin}
-                    </span>
-                  </td>
-                  <td className="tabular px-5 py-3 text-right font-mono text-[12px] text-[var(--fg-default)]">
-                    {d.mass.toFixed(2)}
-                  </td>
-                  <td className="tabular px-5 py-3 text-right font-mono text-[12px] text-[var(--fg-default)]">
-                    {d.directEmissions.toFixed(3)}
-                  </td>
-                  <td className="tabular px-5 py-3 text-right font-mono text-[12px] text-[var(--fg-default)]">
-                    {d.indirectEmissions.toFixed(3)}
-                  </td>
-                  <td className="tabular px-5 py-3 text-right font-mono text-[12px] font-semibold text-[var(--fg-default)]">
+                  <td className="min-w-[220px] !text-[var(--fg-default)]">{d.cnName}</td>
+                  <td>{d.countryOfOrigin}</td>
+                  <td className="text-right">{d.mass.toFixed(2)}</td>
+                  <td className="text-right">{d.directEmissions.toFixed(3)}</td>
+                  <td className="text-right">{d.indirectEmissions.toFixed(3)}</td>
+                  <td className="text-right font-semibold !text-[var(--fg-default)]">
                     {d.totalEmissions.toFixed(3)}
                   </td>
-                  <td className="px-5 py-3 text-[12px] text-[var(--fg-muted)]">
+                  <td>
                     {d.verifierName ? (
-                      <Badge tone="success">{d.verifierName}</Badge>
+                      <span className="chip chip-success">{d.verifierName}</span>
                     ) : (
                       <span className="text-[var(--fg-subtle)]">—</span>
                     )}
@@ -274,74 +252,40 @@ export default async function CbamPage({ searchParams }: PageProps) {
               ))}
             </tbody>
           </table>
-        </div>
-      </section>
+        </TableScroll>
+      </Panel>
 
-      {/* Submission payload */}
-      <section className="mb-10">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-display text-[20px] font-semibold text-[var(--fg-default)]">
-            EU CBAM Registry submission payload
-          </h2>
-          <a
-            href={`data:application/json;charset=utf-8,${encodeURIComponent(declarationXml)}`}
-            download={`cbam-${periodFrom}-to-${periodTo}.json`}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-1.5 text-[12px] hover:bg-[var(--surface-hover)]"
-          >
-            <Download className="h-3 w-3" /> Download JSON
-          </a>
-        </div>
-        <pre className="max-h-96 overflow-auto rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-recessed)] p-4 font-mono text-[11px] leading-snug text-[var(--fg-default)]">
+      <Panel
+        title="Registry submission payload"
+        sub="JSON-LD aligned with the EU CBAM Transitional Registry schema"
+        flush
+        className="mb-6"
+      >
+        <pre className="max-h-80 font-mono overflow-auto bg-[var(--surface-recessed)] px-[18px] py-4 text-[12px] leading-relaxed !text-[var(--fg-default)]">
           {declarationXml}
         </pre>
-        <p className="mt-2 text-[11px] text-[var(--fg-muted)]">
-          Format: JSON-LD aligned with the EU CBAM Transitional Registry schema. For the operational
-          ingestion (XML SOAP), use the Registry's conversion endpoint or the official XSD released
-          for ITSM-3 v3.4.
+        <p className="border-t border-[var(--surface-divider)] px-[18px] py-2.5 text-[12px] text-[var(--fg-subtle)]">
+          For operational XML/SOAP ingestion, use the Registry&apos;s conversion endpoint or the
+          official XSD released for ITSM-3 v3.4.
         </p>
-      </section>
+      </Panel>
 
-      {/* Caveat */}
-      <section className="border-[var(--color-amber,#d97706)]/30 rounded-[var(--radius-md)] border bg-[#FEF3C7] p-4">
-        <p className="text-[12px] text-[#78350F]">
-          <strong>Methodology note:</strong> direct vs indirect split is approximated 45/55 from the
-          DPP's carbon decomposition (RLE-led zinc smelting is electricity-heavy). For the
-          definitive submission, request the full Annex IV-aligned breakdown from HZL (the verifier
-          statement carries it via{' '}
-          <code className="font-mono">carbon.decomposition.electricity</code>). The mass-balance
-          method, methodology version, and verifier attestation are all included in each DPP's
-          signed envelope.
-        </p>
-      </section>
+      <Callout tone="warn" title="Methodology note">
+        The direct/indirect split is approximated 45/55 from each passport&apos;s carbon
+        decomposition (RLE zinc smelting is electricity-heavy). For the definitive submission,
+        request the full Annex IV breakdown from Hindustan Zinc — the verifier statement carries it
+        via <code className="ident">carbon.decomposition.electricity</code>. The mass-balance
+        method, methodology version and verifier attestation are included in each passport&apos;s
+        signed envelope.
+      </Callout>
     </div>
   )
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 
-function Headline({
-  label,
-  value,
-  unit,
-  context,
-}: {
-  label: string
-  value: string
-  unit: string
-  context: string
-}) {
-  return (
-    <article className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5">
-      <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-        {label}
-      </p>
-      <p className="tabular font-display mt-2 text-[28px] font-semibold leading-none text-[var(--fg-default)]">
-        {value}
-        <span className="ml-1 text-[14px] font-normal text-[var(--fg-muted)]">{unit}</span>
-      </p>
-      <p className="mt-2 text-[11px] text-[var(--fg-muted)]">{context}</p>
-    </article>
-  )
+function localIsoDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 interface DeclarationLine {

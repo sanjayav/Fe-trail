@@ -12,7 +12,7 @@ export function StubPage({ title, blurb, shipsIn, bullets = [] }: StubPageProps)
         <h1 className="text-[28px] font-semibold leading-tight text-[var(--fg-default)]">
           {title}
         </h1>
-        <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
+        <span className="label-caps text-[var(--fg-subtle)]">
           {shipsIn}
         </span>
       </header>

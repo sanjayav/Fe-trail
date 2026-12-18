@@ -1,75 +1,72 @@
+import { Download, FileUp, Upload } from 'lucide-react'
+
 export const revalidate = 30
 
 export default async function BatchImportPage() {
+  const requiredCount = FIELDS.filter((f) => f.required).length
   return (
-    <div className="px-8 py-8">
-      <header className="mb-6 flex items-baseline justify-between gap-6">
+    <div className="page">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold leading-tight text-[var(--fg-default)]">
-            Batch Import
-          </h1>
-          <p className="mt-1 text-[14px] text-[var(--fg-muted)]">
-            Bulk-import passport data from CSV, Excel, or SAP exports.
+          <h1 className="page-title">Batch import</h1>
+          <p className="page-lede">
+            Bulk-import passport data from CSV, Excel or SAP exports. Each row becomes one draft
+            passport.
           </p>
         </div>
+        <button type="button" className="btn-ghost">
+          <Download className="h-3.5 w-3.5" />
+          Download template
+        </button>
       </header>
 
       {/* ── Upload zone ────────────────────────────────────────────────── */}
-      <section className="mb-8">
-        <div className="rounded-[var(--radius-md)] border-2 border-dashed border-[var(--surface-border)] bg-[var(--surface-recessed)] px-8 py-16 text-center transition-colors hover:border-[var(--color-accent)]">
-          <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-[var(--surface-page)] text-[32px]">
-            📄
-          </div>
-          <p className="text-[16px] font-semibold text-[var(--fg-default)]">
-            Drop files here or click to browse
-          </p>
-          <p className="mt-2 text-[13px] text-[var(--fg-muted)]">
-            Supported formats: .csv, .xlsx, .json · Maximum 10,000 rows per file
-          </p>
-          <div className="mt-4 flex items-center justify-center gap-3">
-            <button className="h-10 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-5 text-[13px] font-medium text-white hover:opacity-90">
-              Upload File
-            </button>
-            <button className="h-10 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-5 text-[13px] font-medium text-[var(--fg-default)] hover:bg-[var(--surface-hover)]">
-              Download Template
-            </button>
-          </div>
+      <section className="mb-6 rounded-[var(--radius-lg)] border border-dashed border-[var(--surface-border-strong)] bg-[var(--surface-raised)] px-8 py-12 text-center transition-colors hover:border-[var(--color-accent)]">
+        <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-full bg-[var(--surface-recessed)] text-[var(--fg-subtle)]">
+          <FileUp className="h-5 w-5" />
         </div>
+        <p className="text-[14px] font-semibold text-[var(--fg-default)]">
+          Drop a file here, or browse
+        </p>
+        <p className="mt-1 text-[12px] text-[var(--fg-subtle)]">
+          .csv, .xlsx or .json · up to 10,000 rows per file
+        </p>
+        <button type="button" className="btn-primary mt-4">
+          <Upload className="h-3.5 w-3.5" />
+          Upload file
+        </button>
       </section>
 
       {/* ── Field mapping guide ────────────────────────────────────────── */}
-      <section className="mb-8">
-        <h2 className="mb-4 font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-          Required Fields
-        </h2>
-        <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)]">
-          <table className="w-full text-[13px]">
-            <thead className="bg-[var(--surface-recessed)] text-[11px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
+      <section className="panel mb-6">
+        <header className="panel-head">
+          <div>
+            <p className="panel-title">Column reference</p>
+            <p className="panel-sub">
+              {FIELDS.length} columns · {requiredCount} required. Header names must match exactly.
+            </p>
+          </div>
+        </header>
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
               <tr>
-                <th className="px-4 py-3 text-left font-medium">Column</th>
-                <th className="px-4 py-3 text-left font-medium">Type</th>
-                <th className="px-4 py-3 text-left font-medium">Example</th>
-                <th className="px-4 py-3 text-left font-medium">Required</th>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Example</th>
+                <th>Required</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--surface-divider)]">
+            <tbody>
               {FIELDS.map((f) => (
-                <tr key={f.column} className="hover:bg-[var(--surface-hover)]">
-                  <td className="px-4 py-3 font-mono text-[12px] text-[var(--fg-default)]">
-                    {f.column}
+                <tr key={f.column}>
+                  <td className="whitespace-nowrap">
+                    <span className="ident text-[var(--fg-default)]">{f.column}</span>
                   </td>
-                  <td className="px-4 py-3 text-[var(--fg-muted)]">{f.type}</td>
-                  <td className="px-4 py-3 font-mono text-[12px] text-[var(--fg-subtle)]">
-                    {f.example}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`rounded-[var(--radius-pill)] px-2 py-0.5 text-[10px] font-medium ${
-                        f.required
-                          ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
-                          : 'bg-[var(--surface-hover)] text-[var(--fg-subtle)]'
-                      }`}
-                    >
+                  <td className="whitespace-nowrap">{f.type}</td>
+                  <td className="whitespace-nowrap text-[var(--fg-subtle)]">{f.example}</td>
+                  <td>
+                    <span className={`chip ${f.required ? 'chip-info' : 'chip-neutral'}`}>
                       {f.required ? 'Required' : 'Optional'}
                     </span>
                   </td>
@@ -81,14 +78,14 @@ export default async function BatchImportPage() {
       </section>
 
       {/* ── Recent imports ──────────────────────────────────────────────── */}
-      <section>
-        <h2 className="mb-4 font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-          Recent Imports
-        </h2>
-        <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--surface-border)] bg-[var(--surface-recessed)] px-8 py-12 text-center">
-          <p className="text-[14px] text-[var(--fg-default)]">No imports yet</p>
-          <p className="mt-1 text-[12px] text-[var(--fg-muted)]">
-            Upload a file above to begin batch-importing zinc & lead passport data.
+      <section className="panel">
+        <header className="panel-head">
+          <p className="panel-title">Recent imports</p>
+        </header>
+        <div className="px-[18px] py-10 text-center">
+          <p className="text-[13px] font-medium text-[var(--fg-default)]">No imports yet</p>
+          <p className="mt-1 text-[12px] text-[var(--fg-subtle)]">
+            Uploaded files and their row-level results will be listed here.
           </p>
         </div>
       </section>

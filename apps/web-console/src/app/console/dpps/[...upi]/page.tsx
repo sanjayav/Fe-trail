@@ -13,9 +13,11 @@ import {
   Trash2,
 } from 'lucide-react'
 
-import { Badge, DppDocument, matchDemoPassport } from '@dpp/ui'
+import { DppDocument, matchDemoPassport } from '@dpp/ui'
 
+import { Chip } from '@/components/console/Chip'
 import { fetchDppFull } from '@/lib/api'
+import { exportUrl, viewerUrl } from '@/lib/viewer'
 
 /** Merge a (sparse) live DB body with a rich demo body so the document always
  * renders the full RecAL/JRC-aligned layout. Live values win over demo
@@ -71,161 +73,126 @@ export default async function DppDetailPage({ params }: PageProps) {
   const ident = (body.identification ?? {}) as Record<string, unknown>
   const meta = (body.meta ?? {}) as Record<string, unknown>
   const isPublished = dpp.state === 'published'
-  const score = (meta.complianceScore as number) ?? (isPublished ? 98 : 64)
+  // Only show a compliance score the passport actually carries.
+  const score = typeof meta.complianceScore === 'number' ? meta.complianceScore : null
+  const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 ? v : null)
+  const title =
+    str(ident.tradeName) ?? str(ident.brand) ?? str(ident.gradeCode) ?? str(ident.productName) ?? 'Passport'
+  const subtitle = [str(ident.gradeCode), str(ident.metal)].filter((v) => v && v !== title).join(' · ')
 
   return (
-    <div className="min-h-[calc(100vh-56px)] bg-[var(--surface-canvas)]">
-      <div className="mx-auto max-w-[1320px] px-7 py-6">
-        {/* Operator-side action bar · same actions as the public viewer's
-            ExportToolbar plus tenant-only controls (Edit, Recall). */}
-        <div className="mb-5 flex items-center gap-3">
-          <Link
-            href="/console/dpps"
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-2 py-1 text-[12px] font-medium text-[var(--fg-muted)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--fg-default)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Passports
-          </Link>
-          <span className="h-4 w-px bg-[var(--surface-border)]" aria-hidden />
-          <Badge tone={isPublished ? 'success' : 'neutral'}>{dpp.state}</Badge>
-          <span className="font-mono text-[11px] text-[var(--fg-subtle)]">
-            EU compliance · {score}%
-          </span>
+    <div className="page">
+      <Link
+        href="/console/dpps"
+        className="mb-3 inline-flex items-center gap-1.5 text-[13px] text-[var(--fg-subtle)] hover:text-[var(--fg-default)]"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+        Passports
+      </Link>
 
-          <div className="ml-auto flex flex-wrap items-center gap-1.5">
-            <a
-              href={`/dpp/${upi}`}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:opacity-92 inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-3 text-[12px] font-semibold text-white shadow-[0_1px_2px_rgba(15,76,129,0.2)] transition"
-            >
-              <ExternalLink className="h-3.5 w-3.5" /> View Public Passport
-            </a>
-            <Link
-              href="/console/create-passport"
-              className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-white px-3 text-[12px] font-medium text-[var(--fg-default)] transition hover:bg-[var(--surface-hover)]"
-            >
-              <Pencil className="h-3.5 w-3.5" /> Edit
-            </Link>
-            <ActionButton
-              href={`/api/demo-export/${upi}/dpp.json`}
-              icon={<FileJson className="h-3.5 w-3.5" />}
-              label="JSON"
-            />
-            <ActionButton
-              href={`/api/demo-export/${upi}/credential.vc.json`}
-              icon={<ShieldCheck className="h-3.5 w-3.5" />}
-              label="VC"
-            />
-            <ActionButton
-              href={`/api/demo-export/${upi}/qr.svg`}
-              icon={<QrCode className="h-3.5 w-3.5" />}
-              label="QR"
-            />
-            <ActionButton
-              href={`/api/demo-export/${upi}/report.pdf`}
-              icon={<Download className="h-3.5 w-3.5" />}
-              label="PDF"
-            />
-            <ActionButton href="#" icon={<Share2 className="h-3.5 w-3.5" />} label="Share" />
-            <Link
-              href="/console/eu-registry"
-              className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-white px-3 text-[12px] font-medium text-[var(--fg-default)] transition hover:bg-[var(--surface-hover)]"
-            >
-              <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-green,#16a34a)]" /> EU Check
-            </Link>
-            {isPublished && (
-              <Link
-                href="#"
-                className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[#FCA5A5] bg-[#FEF2F2] px-3 text-[12px] font-medium text-[#991B1B] transition hover:bg-[#FEE2E2]"
-              >
-                <Trash2 className="h-3.5 w-3.5" /> Recall
-              </Link>
-            )}
+      {/* Header · identity on the left, operator actions on the right. Same
+          actions as the public viewer's ExportToolbar plus tenant-only
+          controls (Edit, Recall). */}
+      <header className="mb-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="page-title">{title}</h1>
+            <Chip tone={isPublished ? 'success' : 'neutral'}>{dpp.state}</Chip>
+            {score !== null ? (
+              <Chip tone="neutral" plain>
+                EU compliance {score}%
+              </Chip>
+            ) : null}
           </div>
+          <p className="page-lede">
+            {subtitle ? `${subtitle} · ` : ''}DPP {(body.dppVersion as string) ?? '1.0'} · operator view
+          </p>
         </div>
+      </header>
 
-        {/* Provenance strip · UPI / SHA-256 / signature, monospace */}
-        <div className="mb-5 grid grid-cols-1 gap-3 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-white px-5 py-4 text-[11px] sm:grid-cols-2 lg:grid-cols-4">
-          <ProvenanceItem label="UPI" value={upi} />
-          <ProvenanceItem label="Issued" value={formatTimestamp(dpp.issuedAt)} />
-          <ProvenanceItem
-            label="Body SHA-256"
-            value={dpp.signatureRef?.bodySha256 ?? '—'}
-            truncate
-          />
-          <ProvenanceItem
-            label="Signature"
-            value={`${dpp.signatureRef?.algorithm ?? '—'}${dpp.signatureRef?.value ? ` · ${dpp.signatureRef.value.slice(0, 24)}…` : ''}`}
-            truncate
-          />
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/console/create-passport" className="btn-ghost">
+            <Pencil className="h-3.5 w-3.5" aria-hidden /> Edit
+          </Link>
+          <div
+            className="inline-flex h-[34px] items-stretch overflow-hidden rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)]"
+            role="group"
+            aria-label="Export"
+          >
+            <ExportLink href={exportUrl(upi, 'dpp.json')} icon={<FileJson className="h-3.5 w-3.5" />} label="JSON" />
+            <ExportLink href={exportUrl(upi, 'credential.vc.json')} icon={<ShieldCheck className="h-3.5 w-3.5" />} label="VC" />
+            <ExportLink href={exportUrl(upi, 'qr.svg')} icon={<QrCode className="h-3.5 w-3.5" />} label="QR" />
+            <ExportLink href={exportUrl(upi, 'report.pdf')} icon={<Download className="h-3.5 w-3.5" />} label="PDF" />
+          </div>
+          <a href="#" className="btn-ghost">
+            <Share2 className="h-3.5 w-3.5" aria-hidden /> Share
+          </a>
+          <Link href="/console/eu-registry" className="btn-ghost">
+            <CheckCircle2 className="h-3.5 w-3.5 text-[var(--status-success-fg)]" aria-hidden /> EU check
+          </Link>
         </div>
-
-        {/* The same DPP document the public viewer renders · single source of
-            truth for what a passport looks like, reused via @dpp/ui. */}
-        <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-white">
-          <DppDocument
-            dpp={{
-              dpp: body,
-              issuedAt: dpp.issuedAt,
-              isDemo: false,
-            }}
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          {isPublished && (
+            <Link
+              href="#"
+              className="btn-ghost !border-[var(--status-danger-bg)] !text-[var(--status-danger-fg)] hover:!bg-[var(--status-danger-bg)]"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden /> Recall
+            </Link>
+          )}
+          <a href={viewerUrl(upi)} target="_blank" rel="noreferrer" className="btn-primary">
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden /> View public passport
+          </a>
         </div>
+      </div>
 
-        {/* Brand identity hint at the very bottom */}
-        <p className="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--fg-subtle)]">
-          Operator view · {(ident.brand as string) ?? 'HZL'} · DPP{' '}
-          {(body.dppVersion as string) ?? '1.0'}
-        </p>
+      {/* Provenance strip · UPI / issued / SHA-256 / signature */}
+      <dl className="kpi-strip mb-6 max-lg:!grid-flow-row max-lg:grid-cols-2 max-sm:grid-cols-1">
+        <ProvenanceItem label="UPI" value={upi} mono />
+        <ProvenanceItem label="Issued" value={formatTimestamp(dpp.issuedAt)} />
+        <ProvenanceItem label="Body SHA-256" value={dpp.signatureRef?.bodySha256 ?? '—'} mono />
+        <ProvenanceItem
+          label="Signature"
+          value={`${dpp.signatureRef?.algorithm ?? '—'}${dpp.signatureRef?.value ? ` · ${dpp.signatureRef.value.slice(0, 24)}…` : ''}`}
+          mono
+        />
+      </dl>
+
+      {/* The same DPP document the public viewer renders · single source of
+          truth for what a passport looks like, reused via @dpp/ui. */}
+      <div className="panel overflow-hidden">
+        <DppDocument
+          dpp={{
+            dpp: body,
+            issuedAt: dpp.issuedAt,
+            isDemo: false,
+          }}
+        />
       </div>
     </div>
   )
 }
 
-function ActionButton({
-  href,
-  icon,
-  label,
-}: {
-  href: string
-  icon: React.ReactNode
-  label: string
-}) {
+function ExportLink({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) {
   return (
     <a
       href={href}
-      className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-white px-3 text-[12px] font-medium text-[var(--fg-default)] transition hover:bg-[var(--surface-hover)]"
+      className="inline-flex items-center gap-1.5 px-3 text-[13px] font-[550] text-[var(--fg-default)] transition-colors hover:bg-[var(--surface-hover)] [&+&]:border-l [&+&]:border-[var(--surface-border)]"
     >
-      {icon}
+      <span aria-hidden>{icon}</span>
       {label}
     </a>
   )
 }
 
-function ProvenanceItem({
-  label,
-  value,
-  truncate,
-}: {
-  label: string
-  value: string
-  truncate?: boolean
-}) {
+function ProvenanceItem({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div className="min-w-0">
-      <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-        {label}
-      </p>
-      <p
-        className={[
-          'mt-0.5 font-mono text-[12px] text-[var(--fg-default)]',
-          truncate ? 'truncate' : 'break-all',
-        ].join(' ')}
-        title={truncate ? value : undefined}
-      >
-        {value}
-      </p>
+    <div className="kpi min-w-0 !py-3">
+      <dt className="kpi-label">{label}</dt>
+      <dd className="mt-1 truncate text-[13px] text-[var(--fg-default)]" title={value}>
+        {mono ? <span className="ident !text-[var(--fg-default)]">{value}</span> : <span className="tabular">{value}</span>}
+      </dd>
     </div>
   )
 }

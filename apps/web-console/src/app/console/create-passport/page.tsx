@@ -1,7 +1,6 @@
 import Link from 'next/link'
-import { ArrowRight, FileText, Layers, Plus, Sparkles } from 'lucide-react'
+import { ArrowRight, FileText, Plus } from 'lucide-react'
 
-import { Badge } from '@dpp/ui'
 import { listDrafts } from '@/lib/draft-api'
 import { listProductPortfolio } from '@/lib/product-api'
 import type { ProductSummary } from '@/lib/product-api'
@@ -20,90 +19,57 @@ export default async function CreatePassportLandingPage() {
   const lockedCount = featured.filter((p) => p.dppConfigs.some((c) => c.state === 'locked')).length
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-7 py-8">
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-3">
+    <div className="page">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--color-accent)]">
-            Authoring
-          </p>
-          <h1 className="mt-1 text-[26px] font-semibold leading-tight text-[var(--fg-default)]">
-            Create Passport
-          </h1>
-          <p className="mt-1 max-w-2xl text-[14px] leading-6 text-[var(--fg-muted)]">
-            Author a digital product passport for one cast of a Hindustan Zinc product. Each
-            passport flows through five steps: pick the product, confirm the production chain,
-            choose the DPP version, review the parameter roster, and identify the cast.
+          <h1 className="page-title">Create passport</h1>
+          <p className="page-lede">
+            Author a passport for one cast of a Hindustan Zinc product in five steps: product,
+            production chain, DPP version, parameter roster and cast identity.
           </p>
         </div>
-        <Link
-          href="/console/create-passport/new"
-          className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-5 text-[13px] font-medium text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition hover:opacity-90"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          Start new passport
+        <Link href="/console/create-passport/new" className="btn-primary">
+          <Plus className="h-3.5 w-3.5" />
+          New passport
         </Link>
       </header>
 
-      <section className="mb-10 rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-white p-6">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-[var(--color-accent)]" />
-            <h2 className="text-[15px] font-semibold text-[var(--fg-default)]">HZL portfolio</h2>
+      <section className="panel mb-6 overflow-hidden">
+        <header className="panel-head">
+          <div>
+            <p className="panel-title">HZL portfolio</p>
+            <p className="panel-sub">Featured products and their locked DPP versions</p>
           </div>
-          <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-            {lockedCount}/{featured.length} ready
+          <span className="tabular text-[12px] text-[var(--fg-subtle)]">
+            {lockedCount} of {featured.length} ready
           </span>
-        </div>
+        </header>
 
         {featured.length === 0 ? (
-          <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--surface-border)] bg-[var(--color-fog)] p-5 text-[13px] text-[var(--fg-muted)]">
-            No featured products yet. Visit{' '}
-            <Link
-              href="/console/onboarding"
-              className="font-medium text-[var(--color-accent)] underline"
-            >
+          <p className="px-[18px] py-10 text-center text-[13px] text-[var(--fg-subtle)]">
+            No featured products yet. Lock a product and DPP version in{' '}
+            <Link href="/console/onboarding" className="font-medium text-[var(--color-accent)] hover:underline">
               Onboarding
             </Link>{' '}
-            to lock a (product, version) pair.
-          </div>
+            to start authoring.
+          </p>
         ) : (
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-px bg-[var(--surface-divider)] md:grid-cols-3">
             {featured.map((p) => {
               const locked = p.dppConfigs.filter((c) => c.state === 'locked')
               return (
-                <li
-                  key={p.id}
-                  className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-canvas)] p-4"
-                >
-                  <span
-                    className={[
-                      'inline-flex h-6 items-center rounded-[var(--radius-pill)] px-2 text-[9px] font-semibold uppercase tracking-wider',
-                      p.brand === 'EcoZen'
-                        ? 'bg-[#DCFCE7] text-[#166534]'
-                        : p.brand === 'CGG' || p.brand === 'CGG Jumbo'
-                          ? 'bg-[#FEF3C7] text-[#92400E]'
-                          : p.brand === 'Vedanta 99.99'
-                            ? 'bg-[#E0E7FF] text-[#3730A3]'
-                            : 'bg-white text-[var(--fg-default)]',
-                    ].join(' ')}
-                  >
-                    {p.brand}
-                  </span>
-                  <p className="mt-2 text-[13px] font-semibold text-[var(--fg-default)]">
+                <li key={p.id} className="flex flex-col gap-1 bg-[var(--surface-raised)] px-[18px] py-4">
+                  <span className="text-[12px] font-medium text-[var(--fg-subtle)]">{p.brand}</span>
+                  <p className="text-[13px] font-semibold leading-snug text-[var(--fg-default)]">
                     {p.name}
                   </p>
-                  <p className="mt-0.5 font-mono text-[10px] text-[var(--fg-subtle)]">
-                    {p.alloyFamily}
-                  </p>
-                  <p className="mt-3 flex flex-wrap gap-1 text-[10px]">
+                  <p className="text-[12px] text-[var(--fg-subtle)]">{p.alloyFamily}</p>
+                  <p className="mt-2 flex flex-wrap gap-1.5">
                     {locked.length === 0 ? (
-                      <span className="text-[var(--fg-subtle)]">No locked version</span>
+                      <span className="chip chip-neutral">No locked version</span>
                     ) : (
                       locked.map((c) => (
-                        <span
-                          key={c.version}
-                          className="rounded-[var(--radius-pill)] bg-[#DCFCE7] px-1.5 py-0.5 font-mono font-semibold text-[#166534]"
-                        >
+                        <span key={c.version} className="chip chip-success">
                           DPP v{c.version}
                         </span>
                       ))
@@ -116,52 +82,78 @@ export default async function CreatePassportLandingPage() {
         )}
       </section>
 
-      <section>
-        <div className="mb-3 flex items-center gap-2">
-          <FileText className="h-4 w-4 text-[var(--fg-subtle)]" />
-          <h2 className="text-[15px] font-semibold text-[var(--fg-default)]">In-progress drafts</h2>
-        </div>
+      <section className="panel">
+        <header className="panel-head">
+          <div>
+            <p className="panel-title">Drafts</p>
+            <p className="panel-sub">
+              {drafts.length === 0
+                ? 'Nothing in progress'
+                : `${drafts.length} draft${drafts.length === 1 ? '' : 's'}`}
+            </p>
+          </div>
+        </header>
 
         {drafts.length === 0 ? (
-          <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--surface-border)] bg-[var(--color-fog)] p-6 text-center text-[13px] text-[var(--fg-muted)]">
-            No drafts yet.{' '}
-            <Link
-              href="/console/create-passport/new"
-              className="inline-flex items-center gap-1 font-medium text-[var(--color-accent)] hover:underline"
-            >
-              <Plus className="h-3 w-3" />
-              Start a new passport
-            </Link>{' '}
-            to begin.
+          <div className="px-[18px] py-12 text-center">
+            <FileText className="mx-auto h-5 w-5 text-[var(--fg-faint)]" />
+            <p className="mt-2 text-[13px] font-medium text-[var(--fg-default)]">No drafts yet</p>
+            <p className="mt-1 text-[12px] text-[var(--fg-subtle)]">
+              Start a new passport to create the first draft.
+            </p>
+            <Link href="/console/create-passport/new" className="btn-ghost mt-4">
+              <Plus className="h-3.5 w-3.5" />
+              New passport
+            </Link>
           </div>
         ) : (
-          <ul className="space-y-1.5">
-            {drafts.map((d) => (
-              <li key={d.id}>
-                <Link
-                  href={`/console/create-passport/${d.id}`}
-                  className="group flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-white p-4 transition hover:border-[var(--color-accent)] hover:bg-[var(--color-fog)]"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <FileText className="h-4 w-4 shrink-0 text-[var(--fg-subtle)]" />
-                    <div className="min-w-0">
-                      <p className="text-[13px] font-medium text-[var(--fg-default)]">
-                        {d.productName ?? '—'} <span className="text-[var(--fg-subtle)]">·</span>{' '}
-                        Cast {d.castNumber}
-                      </p>
-                      <p className="text-[11px] text-[var(--fg-subtle)]">
-                        DPP {d.dppVersion} · created by {d.createdBy} · {fmt(d.updatedAt)}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <DraftStateBadge state={d.state} />
-                    <ArrowRight className="h-4 w-4 text-[var(--fg-subtle)] transition group-hover:translate-x-0.5 group-hover:text-[var(--color-accent)]" />
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Cast</th>
+                  <th>DPP</th>
+                  <th>Created by</th>
+                  <th>Updated</th>
+                  <th>State</th>
+                  <th aria-label="Open" />
+                </tr>
+              </thead>
+              <tbody>
+                {drafts.map((d) => (
+                  <tr key={d.id} className="group">
+                    <td className="max-w-[360px]">
+                      <Link
+                        href={`/console/create-passport/${d.id}`}
+                        className="block truncate font-medium text-[var(--fg-default)] hover:text-[var(--color-accent)]"
+                      >
+                        {d.productName ?? '—'}
+                      </Link>
+                    </td>
+                    <td className="whitespace-nowrap">
+                      <span className="ident">{d.castNumber}</span>
+                    </td>
+                    <td className="tabular whitespace-nowrap">{d.dppVersion}</td>
+                    <td className="max-w-[240px] truncate">{d.createdBy}</td>
+                    <td className="tabular whitespace-nowrap">{fmt(d.updatedAt)}</td>
+                    <td>
+                      <DraftStateBadge state={d.state} />
+                    </td>
+                    <td className="w-10 text-right">
+                      <Link
+                        href={`/console/create-passport/${d.id}`}
+                        aria-label={`Open draft ${d.castNumber}`}
+                        className="inline-grid h-7 w-7 place-items-center rounded-[var(--radius-md)] text-[var(--fg-subtle)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg-default)]"
+                      >
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </div>
@@ -169,14 +161,14 @@ export default async function CreatePassportLandingPage() {
 }
 
 function DraftStateBadge({ state }: { state: string }) {
-  const map: Record<string, { tone: 'neutral' | 'info' | 'success' | 'warning'; label: string }> = {
-    entry: { tone: 'info', label: 'Entry' },
-    disclosure: { tone: 'warning', label: 'Disclosure' },
-    published: { tone: 'success', label: 'Published' },
-    archived: { tone: 'neutral', label: 'Archived' },
+  const map: Record<string, { cls: string; label: string }> = {
+    entry: { cls: 'chip-info', label: 'Entry' },
+    disclosure: { cls: 'chip-warn', label: 'Disclosure' },
+    published: { cls: 'chip-success', label: 'Published' },
+    archived: { cls: 'chip-neutral', label: 'Archived' },
   }
-  const { tone, label } = map[state] ?? { tone: 'neutral', label: state }
-  return <Badge tone={tone}>{label}</Badge>
+  const { cls, label } = map[state] ?? { cls: 'chip-neutral', label: state }
+  return <span className={`chip ${cls}`}>{label}</span>
 }
 
 function fmt(iso: string): string {

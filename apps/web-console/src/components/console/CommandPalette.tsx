@@ -1,6 +1,6 @@
 'use client'
 
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { Route } from 'next'
 import { useRouter } from 'next/navigation'
 import {
@@ -113,6 +113,7 @@ export function useCommandPalette(): CommandPaletteContextValue {
 
 export function CommandPaletteProvider({ children }: { children: ReactNode }) {
   const router = useRouter()
+  const reduceMotion = useReducedMotion()
   const [isOpen, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
@@ -230,24 +231,24 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={close}
-            className="fixed inset-0 z-[900] bg-[rgba(15,23,42,0.36)] backdrop-blur-sm"
+            className="fixed inset-0 z-[900] bg-[var(--surface-overlay)] backdrop-blur-[2px]"
             aria-hidden
           />
         )}
         {isOpen && (
           <motion.div
             key="cp-panel"
-            initial={{ opacity: 0, y: -16, scale: 0.96 }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.97 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.99 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"
             onKeyDown={onListKeyDown}
-            className="fixed left-1/2 top-[14vh] z-[1000] w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-[16px] border border-[var(--surface-border)] bg-white/95 shadow-[0_28px_60px_-20px_rgba(15,23,42,0.50),0_8px_20px_-8px_rgba(15,23,42,0.18)] backdrop-blur-xl"
+            className="fixed left-1/2 top-[14vh] z-[1000] w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--surface-border-strong)] bg-[var(--glass-bg-strong)] shadow-[var(--shadow-overlay)] backdrop-blur-xl"
           >
-            <div className="flex items-center gap-3 border-b border-[var(--surface-border)] px-4 py-3">
+            <div className="flex items-center gap-3 border-b border-[var(--surface-divider)] px-4 py-3.5">
               <Search className="h-4 w-4 flex-shrink-0 text-[var(--fg-subtle)]" />
               <input
                 ref={inputRef}
@@ -255,12 +256,15 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search pages, products, casts, BPNs…"
-                className="min-w-0 flex-1 bg-transparent text-[14px] font-medium text-[var(--fg-default)] placeholder:text-[var(--fg-subtle)] focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-[var(--fg-default)] placeholder:text-[var(--fg-faint)] focus:outline-none"
                 autoComplete="off"
                 spellCheck={false}
                 aria-controls="cp-list"
+                /* The panel itself is the focus context; the global
+                   :focus-visible ring would draw a box inside the bar. */
+                style={{ outline: 'none' }}
               />
-              <kbd className="rounded-md border border-[var(--surface-border)] bg-[var(--surface-page)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--fg-subtle)]">
+              <kbd className="rounded-md border border-[var(--surface-border)] bg-[var(--obsidian-3)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--fg-subtle)]">
                 ESC
               </kbd>
             </div>
@@ -268,12 +272,12 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
             <div className="max-h-[60vh] overflow-y-auto" id="cp-list" ref={listRef as never}>
               {groups.length === 0 ? (
                 <div className="px-6 py-10 text-center">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
+                  <p className="label-caps text-[var(--fg-subtle)]">
                     No results
                   </p>
                   <p className="mt-2 text-[13px] text-[var(--fg-muted)]">
                     Try a different search · or press{' '}
-                    <kbd className="rounded border border-[var(--surface-border)] bg-[var(--surface-page)] px-1 py-0.5 font-mono text-[10px]">
+                    <kbd className="rounded border border-[var(--surface-border)] bg-[var(--obsidian-3)] px-1 py-0.5 font-mono text-[10px]">
                       ESC
                     </kbd>{' '}
                     to close.
@@ -283,7 +287,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
                 <ul className="py-2" role="listbox">
                   {groups.map((group) => (
                     <li key={group.key} className="mb-1.5 last:mb-0">
-                      <p className="px-4 py-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
+                      <p className="label-caps px-4 py-1.5 text-[var(--fg-subtle)]">
                         {group.label}
                       </p>
                       <ul>
@@ -298,9 +302,9 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
                                 onMouseEnter={() => setActiveIndex(idx)}
                                 onClick={() => runCommand(cmd)}
                                 className={[
-                                  'group flex w-full items-center gap-3 px-4 py-2 text-left transition',
+                                  'group mx-2 flex w-[calc(100%-1rem)] items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-left transition',
                                   isActive
-                                    ? 'bg-[var(--color-fog,rgba(15,76,129,0.06))]'
+                                    ? 'bg-[var(--surface-hover)]'
                                     : 'bg-transparent',
                                 ].join(' ')}
                               >
@@ -308,8 +312,8 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
                                   className={[
                                     'grid h-7 w-7 flex-shrink-0 place-items-center rounded-md transition',
                                     isActive
-                                      ? 'bg-[var(--color-accent,#0F4C81)] text-white shadow-[0_2px_8px_rgba(15,76,129,0.30)]'
-                                      : 'bg-[var(--surface-hover)] text-[var(--fg-muted)]',
+                                      ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
+                                      : 'bg-[var(--obsidian-2)] text-[var(--fg-subtle)]',
                                   ].join(' ')}
                                 >
                                   <cmd.icon className="h-3.5 w-3.5" />
@@ -325,7 +329,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
                                   )}
                                 </span>
                                 {cmd.shortcut && (
-                                  <kbd className="rounded-md border border-[var(--surface-border)] bg-[var(--surface-page)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--fg-subtle)]">
+                                  <kbd className="rounded-md border border-[var(--surface-border)] bg-[var(--obsidian-3)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--fg-subtle)]">
                                     {cmd.shortcut}
                                   </kbd>
                                 )}
@@ -361,24 +365,24 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
             </div>
 
             {/* Footer hint bar */}
-            <div className="flex items-center justify-between gap-3 border-t border-[var(--surface-border)] bg-[var(--surface-page)] px-4 py-2 text-[11px] text-[var(--fg-subtle)]">
+            <div className="flex items-center justify-between gap-3 border-t border-[var(--surface-divider)] bg-[var(--obsidian-1)] px-4 py-2.5 text-[11px] text-[var(--fg-subtle)]">
               <span className="inline-flex items-center gap-1.5">
-                <kbd className="rounded border border-[var(--surface-border)] bg-white px-1 py-0.5 font-mono text-[10px]">
+                <kbd className="rounded border border-[var(--surface-border)] bg-[var(--obsidian-3)] px-1 py-0.5 font-mono text-[10px]">
                   ↑
                 </kbd>
-                <kbd className="rounded border border-[var(--surface-border)] bg-white px-1 py-0.5 font-mono text-[10px]">
+                <kbd className="rounded border border-[var(--surface-border)] bg-[var(--obsidian-3)] px-1 py-0.5 font-mono text-[10px]">
                   ↓
                 </kbd>
                 navigate
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <kbd className="inline-flex items-center gap-0.5 rounded border border-[var(--surface-border)] bg-white px-1 py-0.5 font-mono text-[10px]">
+                <kbd className="inline-flex items-center gap-0.5 rounded border border-[var(--surface-border)] bg-[var(--obsidian-3)] px-1 py-0.5 font-mono text-[10px]">
                   <CornerDownLeft className="h-2.5 w-2.5" />
                 </kbd>
                 run
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <kbd className="rounded border border-[var(--surface-border)] bg-white px-1 py-0.5 font-mono text-[10px]">
+                <kbd className="rounded border border-[var(--surface-border)] bg-[var(--obsidian-3)] px-1 py-0.5 font-mono text-[10px]">
                   ⌘K
                 </kbd>
                 toggle

@@ -1,10 +1,11 @@
 'use client'
 
 import { useMemo, useState, useTransition } from 'react'
-import { Download, FileArchive } from 'lucide-react'
+import { CheckCircle2, FileArchive } from 'lucide-react'
 
-import { Badge, Button } from '@dpp/ui'
+import { Button } from '@dpp/ui'
 
+import { Callout, Panel, TableEmpty, TableScroll } from '@/components/portal/PageParts'
 import type { CustomerDppRow } from '@/lib/customer-api'
 
 interface ExportTableProps {
@@ -92,27 +93,34 @@ export function ExportTable({ rows }: ExportTableProps) {
     })
   }
 
+  const countFor = (b: string) => (b === 'all' ? rows.length : rows.filter((r) => r.brand === b).length)
+
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="seg max-w-full overflow-x-auto" role="group" aria-label="Filter by brand">
           {brands.map((b) => (
             <button
               key={b}
+              type="button"
               onClick={() => setFilterBrand(b)}
-              className={`rounded-[var(--radius-pill)] px-3 py-1 text-[12px] transition-colors ${
-                filterBrand === b
-                  ? 'bg-[var(--color-accent)] text-white'
-                  : 'bg-[var(--surface-hover)] text-[var(--fg-muted)] hover:text-[var(--fg-default)]'
-              }`}
+              aria-pressed={filterBrand === b}
+              className="seg-item"
             >
               {b === 'all' ? 'All brands' : b}
+              <span className="seg-count">{countFor(b)}</span>
             </button>
           ))}
         </div>
         <div className="flex items-center gap-3">
-          <span className="font-mono text-[12px] text-[var(--fg-subtle)]">
-            {selected.size} selected · {filtered.length} shown
+          <span className="tabular text-[13px] text-[var(--fg-subtle)]">
+            {selected.size > 0 ? (
+              <>
+                <span className="font-medium text-[var(--fg-default)]">{selected.size}</span> selected
+              </>
+            ) : (
+              'Select passports to bundle'
+            )}
           </span>
           <Button
             onClick={exportSelected}
@@ -126,96 +134,90 @@ export function ExportTable({ rows }: ExportTableProps) {
       </div>
 
       {error && (
-        <div className="mb-4 rounded-[var(--radius-md)] border border-red-200 bg-red-50 p-3 text-[13px] text-red-900">
+        <Callout tone="danger" className="mb-4">
           {error}
-        </div>
+        </Callout>
       )}
       {lastReceipt && (
-        <div className="mb-4 flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-recessed)] p-3 text-[13px] text-[var(--fg-default)]">
-          <Download className="h-4 w-4 text-[var(--color-green)]" />
-          <span>
-            Bundle <code className="font-mono text-[12px]">{lastReceipt.id}</code> ·{' '}
-            {lastReceipt.items} {lastReceipt.items === 1 ? 'DPP' : 'DPPs'} ·{' '}
+        <Callout tone="success" className="mb-4">
+          <span className="inline-flex flex-wrap items-center gap-x-1.5">
+            <CheckCircle2 className="h-4 w-4" />
+            Bundle <code className="ident !text-current">{lastReceipt.id}</code> ·{' '}
+            {lastReceipt.items} {lastReceipt.items === 1 ? 'passport' : 'passports'} ·{' '}
             {(lastReceipt.bytes / 1024).toFixed(1)} KB · signed by issuer DID
           </span>
-        </div>
+        </Callout>
       )}
 
-      <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)]">
-        <table className="w-full text-[13px]">
-          <thead className="bg-[var(--surface-recessed)] text-[11px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
-            <tr>
-              <th className="w-12 px-4 py-3 text-left">
-                <input
-                  type="checkbox"
-                  aria-label="select all"
-                  checked={allSelectedInFilter}
-                  onChange={toggleAll}
-                />
-              </th>
-              <th className="px-4 py-3 text-left font-medium">UPI</th>
-              <th className="px-4 py-3 text-left font-medium">Brand</th>
-              <th className="px-4 py-3 text-left font-medium">Alloy</th>
-              <th className="px-4 py-3 text-right font-medium">Mass (kg)</th>
-              <th className="px-4 py-3 text-right font-medium">CFP (kg/t)</th>
-              <th className="px-4 py-3 text-right font-medium">Recycled</th>
-              <th className="px-4 py-3 text-left font-medium">Verifier</th>
-              <th className="px-4 py-3 text-left font-medium">Issued</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--surface-divider)]">
-            {filtered.length === 0 && (
+      <Panel flush>
+        <TableScroll>
+          <table className="data-table">
+            <thead>
               <tr>
-                <td
-                  colSpan={9}
-                  className="px-4 py-12 text-center text-[14px] text-[var(--fg-subtle)]"
-                >
-                  No DPPs match the current filter.
-                </td>
-              </tr>
-            )}
-            {filtered.map((r) => (
-              <tr
-                key={r.upi}
-                className={`hover:bg-[var(--surface-hover)] ${
-                  selected.has(r.upi) ? 'bg-[var(--color-accent-soft)]/40' : ''
-                }`}
-              >
-                <td className="px-4 py-3">
+                <th className="w-10 !pr-0">
                   <input
                     type="checkbox"
-                    aria-label={`select ${r.upi}`}
-                    checked={selected.has(r.upi)}
-                    onChange={() => toggle(r.upi)}
+                    aria-label="Select all"
+                    checked={allSelectedInFilter}
+                    onChange={toggleAll}
+                    disabled={filtered.length === 0}
+                    className="accent-[var(--color-accent)]"
                   />
-                </td>
-                <td className="px-4 py-3">
-                  <span className="inline-block max-w-[260px] truncate font-mono text-[12px]">
-                    {r.upi}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-[var(--fg-default)]">{r.brand}</td>
-                <td className="px-4 py-3 text-[var(--fg-muted)]">{r.alloy}</td>
-                <td className="tabular px-4 py-3 text-right font-mono text-[12px]">
-                  {Math.round(r.weightKg).toLocaleString()}
-                </td>
-                <td className="tabular px-4 py-3 text-right font-mono text-[12px]">
-                  {Math.round(r.cfpKgCo2ePerTonne).toLocaleString()}
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <Badge tone={r.recycledContentPct > 0 ? 'success' : 'neutral'}>
-                    {r.recycledContentPct.toFixed(0)}%
-                  </Badge>
-                </td>
-                <td className="px-4 py-3 text-[var(--fg-muted)]">{r.verifierName ?? '—'}</td>
-                <td className="px-4 py-3 font-mono text-[12px] text-[var(--fg-muted)]">
-                  {r.issuedAt?.slice(0, 10) ?? '—'}
-                </td>
+                </th>
+                <th>UPI</th>
+                <th>Brand</th>
+                <th>Grade</th>
+                <th className="!text-right">Mass (kg)</th>
+                <th className="!text-right">CFP (kg CO₂e/t)</th>
+                <th className="!text-right">Recycled</th>
+                <th>Verifier</th>
+                <th>Issued</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className="tabular">
+              {filtered.length === 0 && (
+                <TableEmpty
+                  colSpan={9}
+                  title={rows.length === 0 ? 'No passports received yet' : 'No passports for this brand'}
+                  hint={
+                    rows.length === 0
+                      ? 'Passports Hindustan Zinc sends you can be bundled and exported here.'
+                      : 'Pick another brand above.'
+                  }
+                />
+              )}
+              {filtered.map((r) => {
+                const isSel = selected.has(r.upi)
+                return (
+                  <tr key={r.upi} className={isSel ? '!bg-[var(--color-accent-soft)]' : ''}>
+                    <td className="!pr-0">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${r.upi}`}
+                        checked={isSel}
+                        onChange={() => toggle(r.upi)}
+                        className="accent-[var(--color-accent)]"
+                      />
+                    </td>
+                    <td>
+                      <span className="ident block max-w-[260px] truncate" title={r.upi}>
+                        {r.upi}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap !text-[var(--fg-default)]">{r.brand}</td>
+                    <td className="whitespace-nowrap">{r.alloy}</td>
+                    <td className="text-right">{Math.round(r.weightKg).toLocaleString()}</td>
+                    <td className="text-right">{Math.round(r.cfpKgCo2ePerTonne).toLocaleString()}</td>
+                    <td className="text-right">{r.recycledContentPct.toFixed(0)}%</td>
+                    <td className="whitespace-nowrap">{r.verifierName ?? '—'}</td>
+                    <td className="whitespace-nowrap">{r.issuedAt?.slice(0, 10) ?? '—'}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </TableScroll>
+      </Panel>
     </>
   )
 }

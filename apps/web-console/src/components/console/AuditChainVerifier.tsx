@@ -39,7 +39,7 @@ export function AuditChainVerifier() {
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center justify-end gap-3">
       <Button onClick={run} loading={pending} disabled={pending} variant="secondary">
         {pending ? 'Verifying…' : 'Verify chain integrity'}
       </Button>
@@ -47,15 +47,15 @@ export function AuditChainVerifier() {
       {result && result.verified && (
         <span className="flex items-center gap-2 text-[12px] text-[var(--fg-muted)]">
           <Badge tone="success">Chain verified</Badge>
-          <span className="tabular font-mono">
-            {result.rowsChecked.toLocaleString()} entries · SHA-256 reconciled
+          <span className="tabular">
+            {result.rowsChecked.toLocaleString()} entries reconciled (SHA-256)
           </span>
         </span>
       )}
       {result && !result.verified && (
         <span className="flex items-center gap-2 text-[12px] text-[var(--fg-muted)]">
           <Badge tone="critical">Chain broken</Badge>
-          <span className="tabular font-mono">
+          <span className="tabular">
             {result.breakCount} break{result.breakCount === 1 ? '' : 's'} · first at #
             {result.firstBreak?.entryId}
             {result.firstBreak ? ` (${result.firstBreak.reason})` : ''}

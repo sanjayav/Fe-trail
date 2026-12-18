@@ -1,11 +1,15 @@
 import type { Route } from 'next'
 import Link from 'next/link'
-import { ArrowDownRight, ArrowUpRight, AlertTriangle, CheckCircle2 } from 'lucide-react'
-
-import { Badge } from '@dpp/ui'
 
 import { LineChart } from '@/components/console/LineChart'
-import { Sparkline } from '@/components/console/Sparkline'
+import {
+  Kpi,
+  KpiStrip,
+  PageHeader,
+  Panel,
+  TableEmpty,
+  TableScroll,
+} from '@/components/portal/PageParts'
 import { fetchCarbonAggregate, fetchRecycledAggregate, listCustomerDpps } from '@/lib/customer-api'
 
 export const revalidate = 30
@@ -70,176 +74,168 @@ export default async function SupplierScorecardPage() {
   const cfpStatus = scoreAgainstTarget(weightedCfp, TARGETS.cfpKgCo2ePerTonne, 'lower')
   const recycledStatus = scoreAgainstTarget(weightedRecycled, TARGETS.recycledContentPct, 'higher')
 
+  const hasData = totalDpps > 0
+  const cfpDelta = `${cfpStatus.deltaPct >= 0 ? '+' : ''}${cfpStatus.deltaPct.toFixed(1)}% vs target`
+  const recycledDelta = `${recycledStatus.deltaPct >= 0 ? '+' : ''}${recycledStatus.deltaPct.toFixed(1)}% vs target`
+
   return (
-    <div className="px-10 py-10">
-      <header className="mb-8">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--fg-subtle)]">
-          Supplier scorecard
-        </p>
-        <h1 className="font-display mt-2 text-[36px] font-semibold leading-tight text-[var(--fg-default)]">
-          {totalDpps} passport{totalDpps === 1 ? '' : 's'} received from HZL.
-        </h1>
-        <p className="mt-2 max-w-2xl text-[14px] text-[var(--fg-muted)]">
-          Performance against your procurement targets. Numbers are weighted by mass, so a
-          high-volume brand dominates the headline. Set new targets in{' '}
-          <Link href="/portal" className="text-[var(--color-accent)] hover:underline">
-            portal preferences
-          </Link>{' '}
-          (v1.5).
-        </p>
-      </header>
+    <div className="page">
+      <PageHeader
+        title="Supplier scorecard"
+        lede={
+          hasData
+            ? `Hindustan Zinc against your procurement targets, mass-weighted across ${totalDpps} passport${totalDpps === 1 ? '' : 's'} received.`
+            : 'Hindustan Zinc against your procurement targets. Figures populate once your first passport arrives.'
+        }
+        actions={
+          <>
+            <Link href={'/portal/cbam' as Route} className="btn-ghost">
+              CBAM declaration
+            </Link>
+            <Link href={'/portal/exports' as Route} className="btn-ghost">
+              Export bundle
+            </Link>
+          </>
+        }
+      />
 
-      {/* Headline scorecard */}
-      <section className="mb-10 grid grid-cols-1 gap-4 md:grid-cols-3">
-        <ScoreCard
-          label="Weighted CFP"
-          value={Math.round(weightedCfp).toLocaleString()}
-          unit="kg CO₂e/t"
-          target={`Target: ≤${TARGETS.cfpKgCo2ePerTonne.toLocaleString()}`}
-          status={cfpStatus.tier}
-          delta={`${cfpStatus.deltaPct >= 0 ? '+' : ''}${cfpStatus.deltaPct.toFixed(1)}% vs target`}
-          context={`${(((INDUSTRY_AVG_CFP - weightedCfp) / INDUSTRY_AVG_CFP) * 100).toFixed(0)}% under industry baseline`}
-          spark={monthCfps.map((v) => v ?? 0)}
+      <KpiStrip label="Scorecard">
+        <Kpi
+          label="Weighted carbon footprint"
+          value={hasData ? Math.round(weightedCfp).toLocaleString() : '—'}
+          unit={hasData ? 'kg CO₂e/t' : undefined}
+          meta={
+            hasData
+              ? `Target ≤${TARGETS.cfpKgCo2ePerTonne.toLocaleString()} · ${cfpDelta}`
+              : `Target ≤${TARGETS.cfpKgCo2ePerTonne.toLocaleString()} kg CO₂e/t`
+          }
+          tone={hasData ? TIER_TONE[cfpStatus.tier] : undefined}
         />
-        <ScoreCard
+        <Kpi
           label="Recycled content"
-          value={`${weightedRecycled.toFixed(1)}%`}
-          target={`Target: ≥${TARGETS.recycledContentPct}%`}
-          status={recycledStatus.tier}
-          delta={`${recycledStatus.deltaPct >= 0 ? '+' : ''}${recycledStatus.deltaPct.toFixed(1)}% vs target`}
-          context={`${Math.round((totalWeight / 1000) * (weightedRecycled / 100)).toLocaleString()} tonnes secondary zinc/lead`}
-          spark={monthRecycled.map((v) => v ?? 0)}
+          value={hasData ? weightedRecycled.toFixed(1) : '—'}
+          unit={hasData ? '%' : undefined}
+          meta={
+            hasData
+              ? `Target ≥${TARGETS.recycledContentPct}% · ${recycledDelta}`
+              : `Target ≥${TARGETS.recycledContentPct}%`
+          }
+          tone={hasData ? TIER_TONE[recycledStatus.tier] : undefined}
         />
-        <ScoreCard
+        <Kpi
           label="CO₂e avoided"
-          value={`${Math.round(co2eAvoided).toLocaleString()}`}
-          unit="tonnes"
-          target={`vs IZA ${INDUSTRY_AVG_CFP.toLocaleString()} kg/t baseline`}
-          status="success"
-          context="Reportable in your scope-3 disclosure"
+          value={hasData ? Math.round(co2eAvoided).toLocaleString() : '—'}
+          unit={hasData ? 't' : undefined}
+          meta={`vs IZA ${INDUSTRY_AVG_CFP.toLocaleString()} kg/t baseline`}
         />
-      </section>
+        <Kpi
+          label="Secondary metal"
+          value={
+            hasData
+              ? Math.round((totalWeight / 1000) * (weightedRecycled / 100)).toLocaleString()
+              : '—'
+          }
+          unit={hasData ? 't' : undefined}
+          meta="Recycled zinc and lead received"
+        />
+      </KpiStrip>
 
-      {/* Trends */}
-      <section className="mb-10 grid gap-6 lg:grid-cols-2">
-        <ChartCard title="CFP trend · last 12 months" subtitle="Mass-weighted average per month">
-          <LineChart
-            labels={monthLabels}
-            series={[
-              {
-                label: 'Weighted CFP',
-                values: monthCfps,
-                color: 'var(--color-accent, #0F4C81)',
-              },
-              {
-                label: `Target ${TARGETS.cfpKgCo2ePerTonne}`,
-                values: monthCfps.map(() => TARGETS.cfpKgCo2ePerTonne),
-                color: 'var(--color-amber, #d97706)',
-              },
-            ]}
-          />
-        </ChartCard>
-        <ChartCard
-          title="Recycled content trend · last 12 months"
-          subtitle="Mass-weighted % per month"
+      <section className="mb-6 grid gap-6 lg:grid-cols-2">
+        <Panel
+          title="Carbon footprint trend"
+          sub="Mass-weighted monthly average, kg CO₂e/t · last 12 months"
+          actions={<Legend items={[{ color: 'var(--color-accent)', label: 'Weighted' }, { color: 'var(--fg-faint)', label: 'Target', dashed: true }]} />}
         >
           <LineChart
             labels={monthLabels}
             series={[
+              { label: 'Weighted CFP', values: monthCfps, color: 'var(--color-accent)', unit: 'kg CO₂e/t' },
               {
-                label: 'Recycled %',
-                values: monthRecycled,
-                color: '#16a34a',
-              },
-              {
-                label: `Target ${TARGETS.recycledContentPct}%`,
-                values: monthRecycled.map(() => TARGETS.recycledContentPct),
-                color: 'var(--color-amber, #d97706)',
+                label: `Target ${TARGETS.cfpKgCo2ePerTonne}`,
+                values: hasData ? monthCfps.map(() => TARGETS.cfpKgCo2ePerTonne) : monthCfps,
+                color: 'var(--fg-faint)',
+                dashed: true,
               },
             ]}
+            ariaLabel="Monthly mass-weighted carbon footprint, last 12 months"
+            emptyLabel="No passports received in the last 12 months"
           />
-        </ChartCard>
+        </Panel>
+        <Panel
+          title="Recycled content trend"
+          sub="Mass-weighted monthly share, % · last 12 months"
+          actions={<Legend items={[{ color: 'var(--chart-2)', label: 'Recycled' }, { color: 'var(--fg-faint)', label: 'Target', dashed: true }]} />}
+        >
+          <LineChart
+            labels={monthLabels}
+            series={[
+              { label: 'Recycled %', values: monthRecycled, color: 'var(--chart-2)', unit: '%' },
+              {
+                label: `Target ${TARGETS.recycledContentPct}%`,
+                values: hasData ? monthRecycled.map(() => TARGETS.recycledContentPct) : monthRecycled,
+                color: 'var(--fg-faint)',
+                dashed: true,
+              },
+            ]}
+            ariaLabel="Monthly mass-weighted recycled content, last 12 months"
+            emptyLabel="No passports received in the last 12 months"
+          />
+        </Panel>
       </section>
 
-      {/* Brand breakdown */}
-      <section className="mb-10">
-        <h2 className="font-display mb-3 text-[20px] font-semibold text-[var(--fg-default)]">
-          Brand-level breakdown
-        </h2>
-        <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)]">
-          <table className="w-full text-[13px]">
-            <thead className="bg-[var(--surface-recessed)] text-[11px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
+      <Panel
+        title="By brand"
+        sub={`Status against the ${TARGETS.cfpKgCo2ePerTonne.toLocaleString()} kg CO₂e/t target · all Hindustan Zinc passports on the platform`}
+        flush
+      >
+        <TableScroll>
+          <table className="data-table">
+            <thead>
               <tr>
-                <th className="px-5 py-3 text-left font-medium">Brand</th>
-                <th className="px-5 py-3 text-right font-medium">DPPs</th>
-                <th className="px-5 py-3 text-right font-medium">Avg CFP</th>
-                <th className="px-5 py-3 text-right font-medium">CFP range</th>
-                <th className="px-5 py-3 text-right font-medium">Recycled %</th>
-                <th className="px-5 py-3 text-right font-medium">Embodied (t CO₂e)</th>
-                <th className="px-5 py-3 text-left font-medium">Status</th>
+                <th>Brand</th>
+                <th className="!text-right">Passports</th>
+                <th className="!text-right">Avg CFP (kg CO₂e/t)</th>
+                <th className="!text-right">Range</th>
+                <th className="!text-right">Recycled</th>
+                <th className="!text-right">Embodied (t CO₂e)</th>
+                <th>Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--surface-divider)]">
+            <tbody className="tabular">
               {byBrand.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="px-5 py-12 text-center text-[14px] text-[var(--fg-subtle)]"
-                  >
-                    No DPPs received yet.
-                  </td>
-                </tr>
+                <TableEmpty colSpan={7} title="No passports received yet" />
               )}
               {byBrand.map((b) => {
                 const status = scoreAgainstTarget(b.avgCfp, TARGETS.cfpKgCo2ePerTonne, 'lower')
                 return (
-                  <tr key={b.brand} className="hover:bg-[var(--surface-hover)]">
-                    <td className="px-5 py-3 text-[var(--fg-default)]">{b.brand}</td>
-                    <td className="tabular px-5 py-3 text-right font-mono text-[12px] text-[var(--fg-default)]">
-                      {b.count}
-                    </td>
-                    <td className="tabular px-5 py-3 text-right font-mono text-[12px] text-[var(--fg-default)]">
+                  <tr key={b.brand}>
+                    <td className="font-medium !text-[var(--fg-default)]">{b.brand}</td>
+                    <td className="text-right">{b.count}</td>
+                    <td className="text-right !text-[var(--fg-default)]">
                       {Math.round(b.avgCfp).toLocaleString()}
                     </td>
-                    <td className="tabular px-5 py-3 text-right font-mono text-[11px] text-[var(--fg-muted)]">
-                      {Math.round(b.minCfp).toLocaleString()} –{' '}
-                      {Math.round(b.maxCfp).toLocaleString()}
+                    <td className="whitespace-nowrap text-right">
+                      {Math.round(b.minCfp).toLocaleString()}–{Math.round(b.maxCfp).toLocaleString()}
                     </td>
-                    <td className="tabular px-5 py-3 text-right font-mono text-[12px] text-[var(--fg-default)]">
-                      {b.recycledPct.toFixed(1)}%
-                    </td>
-                    <td className="tabular px-5 py-3 text-right font-mono text-[12px] text-[var(--fg-default)]">
+                    <td className="text-right">{b.recycledPct.toFixed(1)}%</td>
+                    <td className="text-right !text-[var(--fg-default)]">
                       {Math.round(b.embodiedTonnes).toLocaleString()}
                     </td>
-                    <td className="px-5 py-3">
-                      <StatusBadge tier={status.tier} />
+                    <td>
+                      <StatusChip tier={status.tier} />
                     </td>
                   </tr>
                 )
               })}
             </tbody>
           </table>
-        </div>
-      </section>
+        </TableScroll>
+      </Panel>
 
-      {/* Quick actions */}
-      <section className="grid gap-4 md:grid-cols-3">
-        <ActionLink
-          href="/portal/cbam"
-          title="Generate CBAM declaration"
-          subtitle="Embedded emissions per CN code, ready for the EU Registry"
-        />
-        <ActionLink
-          href="/portal/exports"
-          title="Export signed bundle"
-          subtitle="Audit-ready ZIP with signed bodies + receipt"
-        />
-        <ActionLink
-          href="/portal/webhooks"
-          title="Subscribe to events"
-          subtitle="Get pushed every new DPP, withdrawal, rollover"
-        />
-      </section>
+      <p className="mt-4 text-[12.5px] text-[var(--fg-subtle)]">
+        Targets are platform defaults (≤{TARGETS.cfpKgCo2ePerTonne.toLocaleString()} kg CO₂e/t,
+        ≥{TARGETS.recycledContentPct}% recycled) until procurement preferences ship in v1.5.
+      </p>
     </div>
   )
 }
@@ -300,126 +296,26 @@ function scoreAgainstTarget(
   return { tier: 'critical', deltaPct }
 }
 
-function StatusBadge({ tier }: { tier: 'success' | 'warn' | 'critical' }) {
-  if (tier === 'success')
-    return (
-      <span className="inline-flex items-center gap-1 text-[12px] text-[var(--color-green,#16a34a)]">
-        <CheckCircle2 className="h-3 w-3" />
-        On target
-      </span>
-    )
-  if (tier === 'warn')
-    return (
-      <span className="inline-flex items-center gap-1 text-[12px] text-[var(--color-amber,#d97706)]">
-        <AlertTriangle className="h-3 w-3" />
-        Watch
-      </span>
-    )
-  return (
-    <span className="inline-flex items-center gap-1 text-[12px] text-[var(--color-red,#dc2626)]">
-      <AlertTriangle className="h-3 w-3" />
-      Off target
-    </span>
-  )
+const TIER_TONE = { success: 'good', warn: 'warn', critical: 'bad' } as const
+
+function StatusChip({ tier }: { tier: 'success' | 'warn' | 'critical' }) {
+  if (tier === 'success') return <span className="chip chip-success">On target</span>
+  if (tier === 'warn') return <span className="chip chip-warn">Watch</span>
+  return <span className="chip chip-danger">Off target</span>
 }
 
-function ScoreCard({
-  label,
-  value,
-  unit,
-  target,
-  status,
-  delta,
-  context,
-  spark,
-}: {
-  label: string
-  value: string | number
-  unit?: string
-  target?: string
-  status: 'success' | 'warn' | 'critical'
-  delta?: string
-  context?: string
-  spark?: number[]
-}) {
-  const accent =
-    status === 'success'
-      ? 'var(--color-green, #16a34a)'
-      : status === 'warn'
-        ? 'var(--color-amber, #d97706)'
-        : 'var(--color-red, #dc2626)'
-  const deltaIcon = delta?.startsWith('+') ? (
-    <ArrowUpRight className="h-3 w-3" />
-  ) : delta?.startsWith('-') ? (
-    <ArrowDownRight className="h-3 w-3" />
-  ) : null
+function Legend({ items }: { items: { color: string; label: string; dashed?: boolean }[] }) {
   return (
-    <article className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5">
-      <div className="flex items-start justify-between">
-        <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-          {label}
-        </p>
-        {spark && <Sparkline values={spark} width={64} height={20} stroke={accent} />}
-      </div>
-      <p
-        className="tabular font-display mt-2 text-[36px] font-semibold leading-none"
-        style={{ color: accent }}
-      >
-        {value}
-        {unit && (
-          <span className="ml-1 text-[14px] font-normal text-[var(--fg-muted)]">{unit}</span>
-        )}
-      </p>
-      <div className="mt-2 flex items-center gap-2">
-        {target && <span className="font-mono text-[10px] text-[var(--fg-subtle)]">{target}</span>}
-        {delta && (
+    <ul className="hidden flex-wrap gap-3 sm:flex">
+      {items.map((l) => (
+        <li key={l.label} className="flex items-center gap-1.5 text-[12px] text-[var(--fg-subtle)]">
           <span
-            className="inline-flex items-center gap-0.5 font-mono text-[10px]"
-            style={{ color: accent }}
-          >
-            {deltaIcon}
-            {delta}
-          </span>
-        )}
-      </div>
-      {context && <p className="mt-3 text-[12px] text-[var(--fg-muted)]">{context}</p>}
-    </article>
-  )
-}
-
-function ChartCard({
-  title,
-  subtitle,
-  children,
-}: {
-  title: string
-  subtitle?: string
-  children: React.ReactNode
-}) {
-  return (
-    <article className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5">
-      <header className="mb-4">
-        <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-          {title}
-        </p>
-        {subtitle && <p className="mt-1 text-[12px] text-[var(--fg-muted)]">{subtitle}</p>}
-      </header>
-      {children}
-    </article>
-  )
-}
-
-function ActionLink({ href, title, subtitle }: { href: string; title: string; subtitle: string }) {
-  return (
-    <Link
-      href={href as Route}
-      className="group flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5 transition-colors hover:border-[var(--color-accent)]"
-    >
-      <div className="min-w-0">
-        <p className="font-medium text-[var(--fg-default)]">{title}</p>
-        <p className="mt-1 text-[12px] text-[var(--fg-muted)]">{subtitle}</p>
-      </div>
-      <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--fg-subtle)] transition-transform group-hover:translate-x-1" />
-    </Link>
+            className="inline-block w-3.5"
+            style={{ borderTop: `2px ${l.dashed ? 'dashed' : 'solid'} ${l.color}` }}
+          />
+          {l.label}
+        </li>
+      ))}
+    </ul>
   )
 }

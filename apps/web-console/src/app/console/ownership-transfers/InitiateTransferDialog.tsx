@@ -24,19 +24,19 @@ const KIND_OPTIONS: {
 }[] = [
   {
     id: 'ownership',
-    label: 'Ownership Transfer',
+    label: 'Ownership',
     glyph: <ArrowRightLeft className="h-4 w-4" />,
     description: 'Sale or change of legal owner. Issues a Verifiable Credential to the buyer.',
   },
   {
     id: 'custody',
-    label: 'Custody Transfer',
+    label: 'Custody',
     glyph: <Truck className="h-4 w-4" />,
     description: 'Logistics handover. Tracks chain of custody without changing ownership.',
   },
   {
     id: 'end_of_life',
-    label: 'End-of-Life Transfer',
+    label: 'End of life',
     glyph: <Recycle className="h-4 w-4" />,
     description: 'Hand-off to an accredited recycler. Closes the passport circularity loop.',
   },
@@ -85,13 +85,13 @@ export function InitiateTransferDialog({ passports, myEmail }: Props) {
 
   return (
     <>
-      <button type="button" onClick={open} className="ot-dlg__trigger">
-        <ArrowRightLeft className="h-3.5 w-3.5" /> Initiate Transfer
+      <button type="button" onClick={open} className="btn-primary">
+        <ArrowRightLeft className="h-3.5 w-3.5" /> Initiate transfer
       </button>
 
       {success && (
         <div className="ot-dlg__toast" role="status" aria-live="polite">
-          <ShieldCheck className="h-4 w-4 text-[var(--color-green,#16a34a)]" />
+          <ShieldCheck className="h-4 w-4 text-[var(--status-success-fg)]" />
           <span>{success}</span>
         </div>
       )}
@@ -105,9 +105,6 @@ export function InitiateTransferDialog({ passports, myEmail }: Props) {
       >
         <div className="ot-dlg__panel">
           <header className="ot-dlg__head">
-            <div className="ot-dlg__head-icon">
-              <ArrowRightLeft className="h-4 w-4" />
-            </div>
             <div className="min-w-0 flex-1">
               <h2 className="ot-dlg__title">Initiate transfer</h2>
               <p className="ot-dlg__sub">
@@ -187,20 +184,22 @@ export function InitiateTransferDialog({ passports, myEmail }: Props) {
                   name="toDid"
                   required
                   placeholder="did:web:tatasteel.com:procurement"
-                  className="ot-dlg__input"
+                  className="ot-dlg__input ot-dlg__input--mono"
                 />
+                <span className="ot-dlg__help">The recipient countersigns with this DID&apos;s key.</span>
               </label>
             </div>
 
             <div className="ot-dlg__row">
               <label className="ot-dlg__field">
-                <span className="ot-dlg__label">Reference (PO / BoL / Manifest)</span>
+                <span className="ot-dlg__label">Reference</span>
                 <input
                   type="text"
                   name="reference"
                   placeholder="PO-TATA-2026-0418"
                   className="ot-dlg__input"
                 />
+                <span className="ot-dlg__help">Purchase order, bill of lading or manifest number.</span>
               </label>
               <label className="ot-dlg__field">
                 <span className="ot-dlg__label">Issuer organisation</span>
@@ -214,7 +213,9 @@ export function InitiateTransferDialog({ passports, myEmail }: Props) {
             </div>
 
             <label className="ot-dlg__field">
-              <span className="ot-dlg__label">Note (optional)</span>
+              <span className="ot-dlg__label">
+                Note <span className="ot-dlg__optional">optional</span>
+              </span>
               <textarea
                 name="note"
                 rows={2}
@@ -244,7 +245,7 @@ export function InitiateTransferDialog({ passports, myEmail }: Props) {
                   className="ot-dlg__btn ot-dlg__btn--primary"
                 >
                   <Send className="h-3.5 w-3.5" />
-                  {pending ? 'Issuing…' : 'Sign & send'}
+                  {pending ? 'Issuing…' : 'Sign and send'}
                 </button>
               </div>
             </footer>
@@ -258,117 +259,94 @@ export function InitiateTransferDialog({ passports, myEmail }: Props) {
 }
 
 const OT_DIALOG_CSS = `
-.ot-dlg__trigger {
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 36px; padding: 0 14px;
-  border-radius: 8px;
-  background: var(--color-accent);
-  color: #fff;
-  font-size: 12px; font-weight: 600;
-  box-shadow: 0 6px 16px -4px rgba(15,76,129,0.45);
-  transition: opacity 150ms;
-}
-.ot-dlg__trigger:hover { opacity: 0.92; }
-
 .ot-dlg__toast {
   position: fixed;
-  top: 76px; right: 28px;
+  top: 72px; right: 24px;
   display: flex; align-items: center; gap: 10px;
-  padding: 12px 18px;
-  border-radius: 12px;
-  background: var(--surface-page);
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
   border: 1px solid var(--surface-border);
-  box-shadow: 0 12px 32px -8px rgba(15,23,42,0.18), 0 4px 8px -4px rgba(15,23,42,0.08);
-  font-size: 13px; font-weight: 500;
+  box-shadow: var(--shadow-popover);
+  font-size: var(--text-sm); font-weight: 500;
   color: var(--fg-default);
   z-index: 60;
-  animation: ot-toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes ot-toast-in {
-  from { opacity: 0; transform: translateY(-12px); }
-  to   { opacity: 1; transform: translateY(0); }
 }
 
 .ot-dlg {
   border: 0; padding: 0; background: transparent;
-  max-width: min(640px, 92vw);
+  max-width: min(600px, 92vw);
   width: 100%;
-  border-radius: 18px;
+  margin: auto;
 }
-.ot-dlg::backdrop {
-  background: rgba(15, 23, 42, 0.42);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-.ot-dlg[open] { animation: ot-dlg-in 220ms cubic-bezier(0.16, 1, 0.3, 1); }
+.ot-dlg::backdrop { background: var(--surface-overlay); }
+.ot-dlg[open] { animation: ot-dlg-in var(--motion-fast) var(--ease-standard); }
 @keyframes ot-dlg-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 .ot-dlg__panel {
-  background: var(--surface-page);
-  border-radius: 18px;
+  background: var(--surface-raised);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--surface-border);
-  box-shadow: 0 32px 80px -16px rgba(15,23,42,0.30), 0 8px 24px -8px rgba(15,23,42,0.12);
+  box-shadow: var(--shadow-overlay);
   overflow: hidden;
 }
 .ot-dlg__head {
-  display: flex; align-items: flex-start; gap: 14px;
-  padding: 22px 24px 16px;
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 18px 20px 14px;
   border-bottom: 1px solid var(--surface-divider);
-  background: linear-gradient(180deg, rgba(15,76,129,0.05), transparent 70%);
-}
-.ot-dlg__head-icon {
-  display: grid; place-items: center;
-  width: 38px; height: 38px;
-  border-radius: 11px;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
 }
 .ot-dlg__title {
-  font-family: var(--font-display);
-  font-size: 18px; font-weight: 600;
+  font-size: var(--text-lg); font-weight: 600;
   color: var(--fg-default);
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
 }
-.ot-dlg__sub { margin-top: 4px; font-size: 12.5px; color: var(--fg-muted); line-height: 1.5; }
+.ot-dlg__sub { margin-top: 2px; font-size: var(--text-sm); color: var(--fg-subtle); line-height: 1.5; }
 .ot-dlg__close {
   display: grid; place-items: center;
-  width: 32px; height: 32px;
-  border-radius: 8px;
+  width: 30px; height: 30px;
+  border-radius: var(--radius-md);
   color: var(--fg-subtle);
+  flex-shrink: 0;
 }
 .ot-dlg__close:hover { background: var(--surface-hover); color: var(--fg-default); }
 
 .ot-dlg__form {
-  padding: 18px 24px 22px;
+  padding: 16px 20px 0;
   display: flex; flex-direction: column; gap: 14px;
 }
-.ot-dlg__field { display: flex; flex-direction: column; gap: 6px; }
+.ot-dlg__field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ot-dlg__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 600px) { .ot-dlg__row { grid-template-columns: 1fr; } }
 .ot-dlg__label {
-  font-family: var(--font-mono);
-  font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase;
-  color: var(--fg-subtle); font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-muted);
 }
+.ot-dlg__optional { font-weight: 400; color: var(--fg-subtle); }
+.ot-dlg__help { font-size: var(--text-xs); color: var(--fg-subtle); line-height: 1.4; }
 .ot-dlg__input {
-  height: 40px; padding: 0 14px;
-  border-radius: 10px;
+  height: 34px; padding: 0 10px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--surface-border);
-  background: var(--surface-page);
-  font-size: 13.5px; color: var(--fg-default);
+  background: var(--surface-raised);
+  font-size: var(--text-sm); color: var(--fg-default);
   outline: none;
-  transition: border-color 150ms, box-shadow 150ms;
+  transition: border-color var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard);
   width: 100%;
 }
-.ot-dlg__input:focus {
+.ot-dlg__input::placeholder { color: var(--fg-faint); }
+.ot-dlg__input:hover { border-color: var(--surface-border-strong); }
+.ot-dlg__input:focus-visible {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(15,76,129,0.12);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  outline: none;
 }
-.ot-dlg__textarea { height: auto; padding: 10px 14px; font-family: var(--font-body); resize: vertical; min-height: 60px; }
-.ot-dlg__select { appearance: none; -webkit-appearance: none; padding-right: 28px; cursor: pointer; }
+.ot-dlg__input--mono { font-family: var(--font-mono); font-size: 12px; }
+.ot-dlg__textarea { height: auto; padding: 8px 10px; font-family: var(--font-body); resize: vertical; min-height: 60px; line-height: 1.5; }
+.ot-dlg__select { cursor: pointer; }
 
 .ot-dlg__kinds { border: 0; padding: 0; margin: 0; }
 .ot-dlg__kind-grid {
@@ -379,41 +357,42 @@ const OT_DIALOG_CSS = `
 }
 @media (min-width: 600px) { .ot-dlg__kind-grid { grid-template-columns: 1fr 1fr 1fr; } }
 .ot-dlg__kind {
+  position: relative;
   display: flex; align-items: flex-start; gap: 10px;
-  padding: 12px 14px;
-  border: 1.5px solid var(--surface-border);
-  border-radius: 12px;
-  background: var(--surface-page);
+  padding: 10px 12px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
   cursor: pointer;
-  transition: border-color 150ms, background 150ms;
+  transition: border-color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard);
 }
-.ot-dlg__kind:hover { background: var(--surface-canvas); }
+.ot-dlg__kind:hover { border-color: var(--surface-border-strong); }
+.ot-dlg__kind:focus-within { box-shadow: var(--shadow-focus); }
 .ot-dlg__kind input { position: absolute; opacity: 0; pointer-events: none; }
 .ot-dlg__kind--checked {
   border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  box-shadow: 0 0 0 1px var(--color-accent);
+  background: var(--surface-selected);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 .ot-dlg__kind-glyph {
   display: grid; place-items: center;
-  width: 32px; height: 32px;
-  border-radius: 8px;
+  width: 26px; height: 26px;
+  border-radius: var(--radius-md);
   flex-shrink: 0;
 }
-.ot-dlg__kind-glyph--ownership { background: rgba(15,76,129,0.10); color: var(--color-accent); }
-.ot-dlg__kind-glyph--custody { background: rgba(245,158,11,0.14); color: #b45309; }
-.ot-dlg__kind-glyph--end_of_life { background: rgba(22,163,74,0.12); color: #166534; }
+.ot-dlg__kind-glyph--ownership { background: var(--status-info-bg); color: var(--status-info-fg); }
+.ot-dlg__kind-glyph--custody { background: var(--status-warn-bg); color: var(--status-warn-fg); }
+.ot-dlg__kind-glyph--end_of_life { background: var(--status-success-bg); color: var(--status-success-fg); }
 .ot-dlg__kind-text { display: flex; flex-direction: column; min-width: 0; }
-.ot-dlg__kind-name { font-size: 12.5px; font-weight: 600; color: var(--fg-default); }
-.ot-dlg__kind-summary { font-size: 11px; color: var(--fg-muted); margin-top: 2px; line-height: 1.45; }
+.ot-dlg__kind-name { font-size: var(--text-sm); font-weight: 600; color: var(--fg-default); }
+.ot-dlg__kind-summary { font-size: var(--text-xs); color: var(--fg-subtle); margin-top: 2px; line-height: 1.45; }
 
 .ot-dlg__error {
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: #FEF2F2;
-  border: 1px solid #FCA5A5;
-  color: #991B1B;
-  font-size: 12.5px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--status-danger-bg);
+  color: var(--status-danger-fg);
+  font-size: var(--text-sm);
 }
 
 .ot-dlg__foot {
@@ -422,26 +401,27 @@ const OT_DIALOG_CSS = `
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 14px 16px;
-  margin: 4px -8px -10px;
+  padding: 14px 20px;
+  margin: 2px -20px 0;
   border-top: 1px solid var(--surface-divider);
+  background: var(--surface-recessed);
 }
-.ot-dlg__hint { font-family: var(--font-mono); font-size: 10.5px; color: var(--fg-muted); }
+.ot-dlg__hint { font-size: var(--text-xs); color: var(--fg-subtle); }
 .ot-dlg__foot-actions { display: flex; gap: 8px; }
 .ot-dlg__btn {
   display: inline-flex; align-items: center; gap: 6px;
-  height: 38px; padding: 0 16px;
-  border-radius: 10px;
-  font-size: 12.5px; font-weight: 600;
-  transition: opacity 150ms, background 150ms;
+  height: 34px; padding: 0 14px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm); font-weight: 550;
+  transition: background var(--motion-fast) var(--ease-standard), opacity var(--motion-fast) var(--ease-standard);
 }
 .ot-dlg__btn--primary {
   background: var(--color-accent);
-  color: #fff;
-  box-shadow: 0 6px 16px -4px rgba(15,76,129,0.45);
+  color: var(--fg-on-accent);
+  border: 1px solid transparent;
 }
 .ot-dlg__btn--primary:disabled { opacity: 0.5; cursor: not-allowed; }
 .ot-dlg__btn--primary:hover { opacity: 0.92; }
-.ot-dlg__btn--ghost { border: 1px solid var(--surface-border); background: var(--surface-page); color: var(--fg-default); }
+.ot-dlg__btn--ghost { border: 1px solid var(--surface-border); background: var(--surface-raised); color: var(--fg-default); }
 .ot-dlg__btn--ghost:hover { background: var(--surface-hover); }
 `

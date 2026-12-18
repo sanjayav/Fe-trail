@@ -2,8 +2,13 @@ import type { ReactNode } from 'react'
 import type { Route } from 'next'
 import Link from 'next/link'
 
-import { Badge, type BadgeTone } from '@dpp/ui'
-
+import {
+  BlockEmpty,
+  FIELD_CLS,
+  FIELD_LABEL_CLS,
+  PageHeader,
+  Panel,
+} from '@/components/portal/PageParts'
 import { listVerifierAudit, type VerifierAuditEntry } from '@/lib/verifier-api'
 
 const PAGE_SIZE = 50
@@ -17,12 +22,12 @@ const ACTION_OPTIONS = [
   { value: 'dpp.rollover_failed', label: 'Rollover failed' },
 ]
 
-const ACTION_TONE: Record<string, BadgeTone> = {
-  'credential.issued': 'accent',
-  'credential.revoked': 'critical',
-  'credential.rolled_over': 'info',
-  'dpp.rolled_over': 'info',
-  'dpp.rollover_failed': 'critical',
+const ACTION_CHIP: Record<string, string> = {
+  'credential.issued': 'chip-success',
+  'credential.revoked': 'chip-danger',
+  'credential.rolled_over': 'chip-info',
+  'dpp.rolled_over': 'chip-info',
+  'dpp.rollover_failed': 'chip-danger',
 }
 
 export const dynamic = 'force-dynamic'
@@ -46,37 +51,33 @@ export default async function VerifierAuditPage({ searchParams }: PageProps) {
   const lastPage = Math.max(0, Math.ceil(data.total / PAGE_SIZE) - 1)
 
   return (
-    <div className="px-10 py-10">
-      <header className="mb-6 flex items-baseline justify-between gap-6">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--fg-subtle)]">
-            Audit trail
-          </p>
-          <h1 className="font-display mt-2 text-[36px] font-semibold leading-tight text-[var(--fg-default)]">
-            Your signature ledger.
-          </h1>
-          <p className="mt-2 text-[14px] text-[var(--fg-muted)]">
-            Hash-chained record of every action authored by your DID (shown in the sidebar).{' '}
-            {data.total.toLocaleString()} entries · showing{' '}
-            <span className="tabular font-mono">
-              {showingFrom}–{showingTo}
-            </span>
-            .
-          </p>
-        </div>
-      </header>
+    <div className="page">
+      <PageHeader
+        title="Audit trail"
+        lede="Hash-chained record of every action authored by your DID — issue, supersede, revoke and rollover."
+      />
 
       <FilterBar selected={action ?? ''} />
 
-      {data.items.length === 0 ? (
-        <EmptyState />
-      ) : (
-        <ol className="mt-6 space-y-2">
-          {data.items.map((entry) => (
-            <AuditRow key={entry.id} entry={entry} />
-          ))}
-        </ol>
-      )}
+      <Panel
+        title="Entries"
+        sub={
+          data.total === 0
+            ? 'No entries'
+            : `${data.total.toLocaleString()} entr${data.total === 1 ? 'y' : 'ies'} · showing ${showingFrom}–${showingTo}`
+        }
+        flush
+      >
+        {data.items.length === 0 ? (
+          <EmptyState filtered={Boolean(action)} />
+        ) : (
+          <ol className="divide-y divide-[var(--surface-divider)]">
+            {data.items.map((entry) => (
+              <AuditRow key={entry.id} entry={entry} />
+            ))}
+          </ol>
+        )}
+      </Panel>
 
       {lastPage > 0 && <Pagination page={page} lastPage={lastPage} action={action} />}
     </div>
@@ -85,18 +86,16 @@ export default async function VerifierAuditPage({ searchParams }: PageProps) {
 
 function FilterBar({ selected }: { selected: string }) {
   return (
-    <form
-      method="GET"
-      className="flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-recessed)] px-4 py-3"
-    >
-      <label className="flex items-center gap-2 text-[12px] text-[var(--fg-muted)]">
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
+    <form method="GET" className="mb-4 flex flex-wrap items-end gap-2">
+      <div>
+        <label htmlFor="audit-action" className={FIELD_LABEL_CLS}>
           Action
-        </span>
+        </label>
         <select
+          id="audit-action"
           name="action"
           defaultValue={selected}
-          className="h-8 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-2 text-[12px] text-[var(--fg-default)]"
+          className={`${FIELD_CLS} !w-auto min-w-[240px]`}
         >
           {ACTION_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -104,53 +103,49 @@ function FilterBar({ selected }: { selected: string }) {
             </option>
           ))}
         </select>
-      </label>
-      <button
-        type="submit"
-        className="ml-auto h-8 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-4 text-[12px] font-medium text-[var(--fg-default)] hover:bg-[var(--surface-hover)]"
-      >
+      </div>
+      <button type="submit" className="btn-ghost">
         Apply
       </button>
-      <Link
-        href="/verifier/audit"
-        className="text-[12px] text-[var(--fg-muted)] hover:text-[var(--fg-default)]"
-      >
-        Clear
-      </Link>
+      {selected ? (
+        <Link
+          href={'/verifier/audit' as Route}
+          className="self-center px-1 text-[13px] text-[var(--fg-subtle)] hover:text-[var(--fg-default)]"
+        >
+          Clear
+        </Link>
+      ) : null}
     </form>
   )
 }
 
 function AuditRow({ entry }: { entry: VerifierAuditEntry }) {
   const date = new Date(entry.occurredAt)
-  const tone = ACTION_TONE[entry.action] ?? 'neutral'
+  const chip = ACTION_CHIP[entry.action] ?? 'chip-neutral'
   const target = formatTarget(entry)
 
   return (
-    <li className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-4 py-3">
-      <div className="flex flex-wrap items-baseline gap-3">
+    <li className="px-[18px] py-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
         <time
           dateTime={entry.occurredAt}
           title={entry.occurredAt}
-          className="tabular font-mono text-[11px] text-[var(--fg-muted)]"
+          className="tabular w-[150px] shrink-0 text-[12.5px] text-[var(--fg-subtle)]"
         >
           {date.toISOString().replace('T', ' ').slice(0, 19)}Z
         </time>
-        <Badge tone={tone}>{entry.action}</Badge>
-        {target && <span className="font-mono text-[11px] text-[var(--fg-subtle)]">{target}</span>}
-        <span
-          className="ml-auto font-mono text-[10px] text-[var(--fg-subtle)]"
-          title={entry.currentHash}
-        >
+        <span className={`chip ${chip}`}>{ACTION_LABEL[entry.action] ?? entry.action}</span>
+        {target && <span className="text-[13px] text-[var(--fg-muted)]">{target}</span>}
+        <span className="ident ml-auto !text-[11.5px] !text-[var(--fg-subtle)]" title={entry.currentHash}>
           {entry.currentHash.slice(0, 12)}…
         </span>
       </div>
       {Object.keys(entry.details).length > 0 && (
-        <details className="mt-2">
-          <summary className="cursor-pointer text-[11px] text-[var(--fg-muted)] hover:text-[var(--fg-default)]">
-            details
+        <details className="mt-1.5 sm:pl-[166px]">
+          <summary className="cursor-pointer text-[12px] text-[var(--fg-subtle)] hover:text-[var(--fg-default)]">
+            Details
           </summary>
-          <pre className="mt-2 overflow-x-auto rounded-[var(--radius-sm)] bg-[var(--surface-recessed)] p-3 font-mono text-[11px] leading-snug text-[var(--fg-default)]">
+          <pre className="mt-2 overflow-x-auto rounded-[var(--radius-md)] bg-[var(--surface-recessed)] p-3 font-mono text-[11.5px] leading-snug text-[var(--fg-default)]">
             {JSON.stringify(entry.details, null, 2)}
           </pre>
         </details>
@@ -159,14 +154,18 @@ function AuditRow({ entry }: { entry: VerifierAuditEntry }) {
   )
 }
 
+const ACTION_LABEL: Record<string, string> = Object.fromEntries(
+  ACTION_OPTIONS.filter((o) => o.value).map((o) => [o.value, o.label]),
+)
+
 function formatTarget(entry: VerifierAuditEntry): ReactNode {
   if (!entry.targetId) return entry.targetKind
   if (entry.targetKind === 'reference_cfp') {
     return (
       <span>
-        credential{' '}
+        Credential{' '}
         <Link
-          className="underline hover:text-[var(--color-accent)]"
+          className="font-medium text-[var(--color-accent)] hover:underline"
           href={`/verifier/credentials/${entry.targetId}`}
         >
           #{entry.targetId}
@@ -174,22 +173,23 @@ function formatTarget(entry: VerifierAuditEntry): ReactNode {
       </span>
     )
   }
-  if (entry.targetKind === 'dpp') return `dpp · ${entry.targetId}`
+  if (entry.targetKind === 'dpp') return `Passport · ${entry.targetId}`
   return `${entry.targetKind} · ${entry.targetId}`
 }
 
-function EmptyState() {
-  return (
-    <div className="mt-6 rounded-[var(--radius-md)] border border-dashed border-[var(--surface-border)] bg-[var(--surface-recessed)] px-8 py-16 text-center">
-      <p className="text-[14px] text-[var(--fg-default)]">No audit entries yet.</p>
-      <p className="mt-1 text-[12px] text-[var(--fg-muted)]">
-        Issue your first credential at{' '}
-        <Link href="/verifier/issue" className="text-[var(--color-accent)] hover:underline">
-          /verifier/issue
-        </Link>{' '}
-        and the trail will populate here.
-      </p>
-    </div>
+function EmptyState({ filtered }: { filtered: boolean }) {
+  return filtered ? (
+    <BlockEmpty title="No entries for this action" hint="Clear the filter to see the full trail." />
+  ) : (
+    <BlockEmpty
+      title="No audit entries yet"
+      hint="Issue your first credential and every subsequent action will be recorded here."
+      action={
+        <Link href={'/verifier/issue' as Route} className="btn-ghost">
+          Issue credential
+        </Link>
+      }
+    />
   )
 }
 
@@ -211,15 +211,15 @@ function Pagination({
   }
 
   return (
-    <nav className="mt-6 flex items-center justify-between text-[12px] text-[var(--fg-muted)]">
-      <span className="tabular font-mono">
+    <nav className="mt-4 flex items-center justify-between text-[13px] text-[var(--fg-subtle)]">
+      <span className="tabular">
         Page {page + 1} of {lastPage + 1}
       </span>
       <div className="flex gap-2">
         {page > 0 && (
           <Link
             href={href(page - 1)}
-            className="h-8 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 leading-8 text-[var(--fg-default)] hover:bg-[var(--surface-hover)]"
+            className="btn-ghost !h-8"
           >
             ← Newer
           </Link>
@@ -227,7 +227,7 @@ function Pagination({
         {page < lastPage && (
           <Link
             href={href(page + 1)}
-            className="h-8 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 leading-8 text-[var(--fg-default)] hover:bg-[var(--surface-hover)]"
+            className="btn-ghost !h-8"
           >
             Older →
           </Link>

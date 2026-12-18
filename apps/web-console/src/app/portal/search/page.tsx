@@ -1,14 +1,26 @@
-import Link from 'next/link'
+import { ArrowUpRight, Search } from 'lucide-react'
 
-import { currentUser } from '@/lib/auth'
+import {
+  FIELD_CLS,
+  PageHeader,
+  Panel,
+  TableEmpty,
+  TableScroll,
+} from '@/components/portal/PageParts'
 import { listCustomerDpps } from '@/lib/customer-api'
 
 interface SearchProps {
   searchParams: Promise<{ q?: string; brand?: string }>
 }
 
+// Values match the `brand` field the API stores on each passport.
+const BRAND_OPTIONS = [
+  { value: 'EcoZen', label: 'EcoZen SHG 99.995' },
+  { value: 'CGG', label: 'CGG Jumbo' },
+  { value: 'Lead-99.99', label: 'Refined Lead 99.99' },
+]
+
 export default async function SearchPage({ searchParams }: SearchProps) {
-  const user = await currentUser()
   const params = await searchParams
   const list = await listCustomerDpps({ limit: 200, brand: params.brand })
 
@@ -21,83 +33,110 @@ export default async function SearchPage({ searchParams }: SearchProps) {
           r.alloy.toLowerCase().includes(q),
       )
     : list.items
+  const isFiltered = Boolean(q || params.brand)
 
   return (
-    <div className="px-10 py-10">
-      <header className="mb-8">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--fg-subtle)]">
-          Search
-        </p>
-        <h1 className="font-display mt-2 text-[36px] font-semibold leading-tight text-[var(--fg-default)]">
-          Find any passport, fast.
-        </h1>
-      </header>
+    <div className="page">
+      <PageHeader
+        title="Find a passport"
+        lede="Search the passports you've received by UPI, brand or grade."
+      />
 
-      <form className="mb-6 flex items-center gap-3" action="/portal/search">
-        <input
-          name="q"
-          defaultValue={params.q}
-          placeholder="UPI, brand, grade…"
-          className="flex-1 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-4 py-3 text-[15px] outline-none focus:border-[var(--color-accent)]"
-        />
+      <form
+        className="mb-4 flex flex-wrap items-center gap-2"
+        action="/portal/search"
+        role="search"
+      >
+        <div className="relative min-w-[240px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--fg-faint)]" />
+          <input
+            name="q"
+            defaultValue={params.q}
+            placeholder="UPI, brand, grade…"
+            aria-label="Search passports"
+            className={`${FIELD_CLS} !pl-9`}
+          />
+        </div>
         <select
           name="brand"
           defaultValue={params.brand ?? ''}
-          className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-3 text-[14px]"
+          aria-label="Brand"
+          className={`${FIELD_CLS} !w-auto min-w-[180px]`}
         >
           <option value="">All brands</option>
-          <option value="EcoZen">EcoZen SHG 99.995</option>
-          <option value="CGG Jumbo">CGG Jumbo</option>
-          <option value="Vedanta 99.99">Refined Lead 99.99</option>
+          {BRAND_OPTIONS.map((b) => (
+            <option key={b.value} value={b.value}>
+              {b.label}
+            </option>
+          ))}
         </select>
-        <button
-          type="submit"
-          className="rounded-[var(--radius-md)] bg-[var(--color-accent)] px-5 py-3 text-[14px] font-medium text-white hover:opacity-90"
-        >
+        <button type="submit" className="btn-primary">
           Search
         </button>
       </form>
 
-      <p className="mb-3 font-mono text-[11px] text-[var(--fg-subtle)]">
-        {filtered.length} {filtered.length === 1 ? 'result' : 'results'}
-      </p>
-
-      <ul className="divide-y divide-[var(--surface-divider)] rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)]">
-        {filtered.length === 0 && (
-          <li className="px-5 py-12 text-center text-[14px] text-[var(--fg-subtle)]">
-            No passports match.
-          </li>
-        )}
-        {filtered.map((r) => (
-          <li
-            key={r.upi}
-            className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-4 px-5 py-3 text-[13px]"
-          >
-            <div className="min-w-0">
-              <p className="truncate font-mono text-[12px] text-[var(--fg-default)]">{r.upi}</p>
-              <p className="text-[12px] text-[var(--fg-muted)]">
-                {r.brand} · {r.alloy} · {r.form.replace(/_/g, ' ')} · {Math.round(r.weightKg)} kg
-              </p>
-            </div>
-            <span className="tabular font-mono text-[12px] text-[var(--fg-muted)]">
-              {(r.cfpKgCo2ePerTonne / 1000).toFixed(2)} kg/kg
-            </span>
-            <span className="font-mono text-[11px] text-[var(--fg-subtle)]">
-              {r.issuedAt?.slice(0, 10) ?? '—'}
-            </span>
-            {r.digitalLinkUrl && (
-              <a
-                href={r.digitalLinkUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--color-accent)] hover:underline"
-              >
-                view ↗
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
+      <Panel
+        title="Results"
+        sub={`${filtered.length} ${filtered.length === 1 ? 'passport' : 'passports'}${q ? ` matching “${params.q?.trim()}”` : ''}`}
+        flush
+      >
+        <TableScroll>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>UPI</th>
+                <th>Brand</th>
+                <th>Grade</th>
+                <th>Form</th>
+                <th className="!text-right">Mass (kg)</th>
+                <th className="!text-right">CFP (kg CO₂e/kg)</th>
+                <th>Issued</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.length === 0 && (
+                <TableEmpty
+                  colSpan={8}
+                  title={isFiltered ? 'No passports match' : 'No passports received yet'}
+                  hint={
+                    isFiltered
+                      ? 'Try a shorter query or clear the brand filter.'
+                      : 'Passports Hindustan Zinc sends you will be searchable here.'
+                  }
+                />
+              )}
+              {filtered.map((r) => (
+                <tr key={r.upi}>
+                  <td>
+                    <span className="ident block max-w-[300px] truncate" title={r.upi}>
+                      {r.upi}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap !text-[var(--fg-default)]">{r.brand}</td>
+                  <td className="whitespace-nowrap">{r.alloy}</td>
+                  <td className="whitespace-nowrap capitalize">{r.form.replace(/_/g, ' ')}</td>
+                  <td className="tabular text-right">{Math.round(r.weightKg).toLocaleString()}</td>
+                  <td className="tabular text-right">{(r.cfpKgCo2ePerTonne / 1000).toFixed(2)}</td>
+                  <td className="tabular whitespace-nowrap">{r.issuedAt?.slice(0, 10) ?? '—'}</td>
+                  <td className="text-right">
+                    {r.digitalLinkUrl && (
+                      <a
+                        href={r.digitalLinkUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-[var(--color-accent)] hover:underline"
+                      >
+                        View <ArrowUpRight className="h-3 w-3" />
+                      </a>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
+      </Panel>
     </div>
   )
 }

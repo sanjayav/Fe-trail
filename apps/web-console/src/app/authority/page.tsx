@@ -1,7 +1,6 @@
-import Link from 'next/link'
-
-import { Badge, Stat } from '@dpp/ui'
-
+import { Chip } from '@/components/console/Chip'
+import { PageHeader } from '@/components/console/PageHeader'
+import { RoleFrame } from '@/components/console/RoleFrame'
 import { listAuditEntries, listDpps } from '@/lib/api'
 
 export const dynamic = 'force-dynamic'
@@ -20,146 +19,157 @@ export default async function AuthorityPage() {
     listAuditEntries({ limit: 100 }),
   ])
 
-  return (
-    <div className="px-10 py-10">
-      <header className="mb-8 flex items-start justify-between gap-6">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--fg-subtle)]">
-            Authority access
-          </p>
-          <h1 className="font-display mt-2 text-[36px] font-semibold leading-tight text-[var(--fg-default)]">
-            Market surveillance, customs, CBAM.
-          </h1>
-          <p className="mt-2 max-w-2xl text-[14px] text-[var(--fg-muted)]">
-            Credential-gated read of every issued passport, the full audit log, and tamper-evidence
-            verification. Sign in with your authority DID and all data here is scoped to the tenant
-            declared in your token.
-          </p>
-        </div>
-        <form action="/api/auth/sign-out" method="post">
-          <button
-            type="submit"
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-2 text-[12px] font-medium text-[var(--fg-default)] hover:bg-[var(--surface-hover)]"
-          >
-            Sign out
-          </button>
-        </form>
-      </header>
+  const latest = list.items[0]?.issuedAt
+    ? new Date(list.items[0].issuedAt).toISOString().slice(0, 10)
+    : null
 
-      <section className="mb-10 grid grid-cols-2 gap-6 md:grid-cols-3">
-        <Stat label="Issued passports" value={list.total} />
-        <Stat label="Audit entries (last page)" value={audit.items.length} />
-        <Stat
-          label="Latest issuance"
-          value={
-            list.items[0]?.issuedAt
-              ? new Date(list.items[0].issuedAt).toISOString().slice(0, 10)
-              : '—'
-          }
-        />
+  return (
+    <RoleFrame surface="Authority access">
+      <PageHeader
+        title="Market surveillance"
+        lede="Credential-gated read of every issued passport, the audit log and tamper-evidence checks for customs, CBAM and market-surveillance authorities. Data is scoped to the tenant declared in your authority token."
+      />
+
+      <section className="kpi-strip mb-6 max-md:!grid-flow-row max-md:[&>*+*]:!border-l-0 max-md:[&>*+*]:border-t max-md:[&>*+*]:border-[var(--surface-divider)]" aria-label="Summary">
+        <div className="kpi">
+          <p className="kpi-label">Issued passports</p>
+          <p className="kpi-value">{list.total.toLocaleString()}</p>
+        </div>
+        <div className="kpi">
+          <p className="kpi-label">Audit entries</p>
+          <p className="kpi-value">{audit.items.length.toLocaleString()}</p>
+          <p className="kpi-meta">Most recent page</p>
+        </div>
+        <div className="kpi">
+          <p className="kpi-label">Latest issuance</p>
+          <p className="kpi-value">{latest ?? '—'}</p>
+        </div>
       </section>
 
-      <section className="mb-10">
-        <h2 className="font-display mb-3 text-[20px] font-semibold text-[var(--fg-default)]">
-          Recently issued
-        </h2>
-        <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)]">
-          <table className="w-full text-[13px]">
-            <thead className="bg-[var(--surface-recessed)] text-[11px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
-              <tr>
-                <th className="px-5 py-3 text-left font-medium">UPI</th>
-                <th className="px-5 py-3 text-left font-medium">Brand</th>
-                <th className="px-5 py-3 text-left font-medium">Form</th>
-                <th className="px-5 py-3 text-right font-medium">CFP (kg/t)</th>
-                <th className="px-5 py-3 text-right font-medium">Recycled %</th>
-                <th className="px-5 py-3 text-left font-medium">State</th>
-                <th className="px-5 py-3 text-left font-medium">Issued</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--surface-divider)]">
-              {list.items.length === 0 && (
+      <section className="panel mb-6">
+        <header className="panel-head">
+          <div>
+            <p className="panel-title">Recently issued</p>
+            <p className="panel-sub">
+              {list.items.length > 25
+                ? `Showing 25 of ${list.total.toLocaleString()} · bulk export by jurisdiction lands in Sprint 7`
+                : `${list.items.length} passport${list.items.length === 1 ? '' : 's'}`}
+            </p>
+          </div>
+        </header>
+        {list.items.length === 0 ? (
+          <Empty
+            title="No passports visible"
+            body="Either none have been issued yet, or your authority token is missing the matching tenant claim."
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <td
-                    colSpan={7}
-                    className="px-5 py-12 text-center text-[14px] text-[var(--fg-subtle)]"
-                  >
-                    No DPPs visible. Either none have been issued yet or your authority token is
-                    missing the matching tenant claim.
-                  </td>
+                  <th>UPI</th>
+                  <th>Product</th>
+                  <th>Form</th>
+                  <th className="!text-right">Carbon footprint</th>
+                  <th className="!text-right">Recycled</th>
+                  <th>State</th>
+                  <th>Issued</th>
                 </tr>
-              )}
-              {list.items.slice(0, 25).map((d) => (
-                <tr key={d.upi} className="hover:bg-[var(--surface-hover)]">
-                  <td className="px-5 py-3 font-mono text-[11px] text-[var(--fg-default)]">
-                    {d.upi}
-                  </td>
-                  <td className="px-5 py-3 text-[var(--fg-default)]">{d.brand}</td>
-                  <td className="px-5 py-3 text-[var(--fg-muted)]">{d.form}</td>
-                  <td className="tabular px-5 py-3 text-right font-mono text-[12px] text-[var(--fg-default)]">
-                    {Math.round(d.cfpKgCo2ePerTonne).toLocaleString()}
-                  </td>
-                  <td className="tabular px-5 py-3 text-right font-mono text-[12px] text-[var(--fg-default)]">
-                    {d.recycledContentPct.toFixed(1)}
-                  </td>
-                  <td className="px-5 py-3">
-                    <Badge tone={d.state === 'published' ? 'success' : 'neutral'}>{d.state}</Badge>
-                  </td>
-                  <td className="px-5 py-3 font-mono text-[11px] text-[var(--fg-muted)]">
-                    {d.issuedAt ? d.issuedAt.slice(0, 10) : '—'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {list.items.length > 25 && (
-          <p className="mt-2 text-[11px] text-[var(--fg-subtle)]">
-            Showing first 25 of {list.total.toLocaleString()}. Bulk export by jurisdiction lands in
-            Sprint 7.
-          </p>
+              </thead>
+              <tbody>
+                {list.items.slice(0, 25).map((d) => (
+                  <tr key={d.upi}>
+                    <td className="max-w-[280px]">
+                      <span className="ident block truncate" title={d.upi}>
+                        {d.upi}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap !text-[var(--fg-default)]">{d.brand}</td>
+                    <td className="whitespace-nowrap">{d.form}</td>
+                    <td className="tabular whitespace-nowrap text-right !text-[var(--fg-default)]">
+                      {Math.round(d.cfpKgCo2ePerTonne).toLocaleString()}
+                      <span className="ml-1 text-[12px] text-[var(--fg-subtle)]">kg CO₂e/t</span>
+                    </td>
+                    <td className="tabular whitespace-nowrap text-right">
+                      {d.recycledContentPct.toFixed(1)}%
+                    </td>
+                    <td>
+                      <Chip tone={d.state === 'published' ? 'success' : 'neutral'}>
+                        {d.state}
+                      </Chip>
+                    </td>
+                    <td className="tabular whitespace-nowrap">
+                      {d.issuedAt ? d.issuedAt.slice(0, 10) : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
 
-      <section>
-        <h2 className="font-display mb-3 text-[20px] font-semibold text-[var(--fg-default)]">
-          Recent audit entries
-        </h2>
-        <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)]">
-          <table className="w-full text-[13px]">
-            <thead className="bg-[var(--surface-recessed)] text-[11px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
-              <tr>
-                <th className="px-5 py-3 text-left font-medium">Time</th>
-                <th className="px-5 py-3 text-left font-medium">Action</th>
-                <th className="px-5 py-3 text-left font-medium">Target</th>
-                <th className="px-5 py-3 text-left font-medium">Actor</th>
-                <th className="px-5 py-3 text-left font-medium">Hash</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--surface-divider)]">
-              {audit.items.slice(0, 20).map((a) => (
-                <tr key={a.id} className="hover:bg-[var(--surface-hover)]">
-                  <td className="px-5 py-3 font-mono text-[11px] text-[var(--fg-muted)]">
-                    {a.occurredAt.slice(0, 19).replace('T', ' ')}Z
-                  </td>
-                  <td className="px-5 py-3">
-                    <Badge tone="info">{a.action}</Badge>
-                  </td>
-                  <td className="px-5 py-3 font-mono text-[11px] text-[var(--fg-muted)]">
-                    {a.targetKind}
-                    {a.targetId ? ` · ${a.targetId}` : ''}
-                  </td>
-                  <td className="px-5 py-3 font-mono text-[11px] text-[var(--fg-muted)]">
-                    {a.actorId ?? a.actorKind}
-                  </td>
-                  <td className="px-5 py-3 font-mono text-[10px] text-[var(--fg-subtle)]">
-                    {a.currentHash.slice(0, 12)}…
-                  </td>
+      <section className="panel">
+        <header className="panel-head">
+          <div>
+            <p className="panel-title">Recent audit entries</p>
+            <p className="panel-sub">Hash-chained · newest first</p>
+          </div>
+        </header>
+        {audit.items.length === 0 ? (
+          <Empty
+            title="No audit entries visible"
+            body="Nothing has been recorded for this tenant yet, or your token does not grant audit read."
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Time (UTC)</th>
+                  <th>Action</th>
+                  <th>Target</th>
+                  <th>Actor</th>
+                  <th>Hash</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {audit.items.slice(0, 20).map((a) => (
+                  <tr key={a.id}>
+                    <td className="tabular whitespace-nowrap">
+                      {a.occurredAt.slice(0, 19).replace('T', ' ')}
+                    </td>
+                    <td className="whitespace-nowrap !text-[var(--fg-default)]">{a.action}</td>
+                    <td className="max-w-[320px]">
+                      <span className="block truncate" title={a.targetId ?? undefined}>
+                        {a.targetKind}
+                        {a.targetId ? <span className="ident"> · {a.targetId}</span> : null}
+                      </span>
+                    </td>
+                    <td className="max-w-[220px]">
+                      <span className="block truncate">{a.actorId ?? a.actorKind}</span>
+                    </td>
+                    <td>
+                      <span className="ident" title={a.currentHash}>
+                        {a.currentHash.slice(0, 12)}…
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
+    </RoleFrame>
+  )
+}
+
+function Empty({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="px-6 py-12 text-center">
+      <p className="text-[14px] font-medium text-[var(--fg-default)]">{title}</p>
+      <p className="mx-auto mt-1 max-w-md text-[13px] text-[var(--fg-subtle)]">{body}</p>
     </div>
   )
 }

@@ -4,10 +4,18 @@ import { useTransition, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { Button, toast } from '@dpp/ui'
+import { viewerUrl } from '@/lib/viewer'
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8000'
 
-export function FirePresetButton({ presetId }: { presetId: string }) {
+export function FirePresetButton({
+  presetId,
+  variant = 'primary',
+  size = 'md',
+}: {
+  presetId: string
+  variant?: 'primary' | 'secondary'
+  size?: 'sm' | 'md'
+}) {
   const router = useRouter()
   const [pending, start] = useTransition()
   const [result, setResult] = useState<{ ok: boolean; upi?: string; detail?: string } | null>(null)
@@ -32,7 +40,7 @@ export function FirePresetButton({ presetId }: { presetId: string }) {
               ? {
                   label: 'Open viewer',
                   onClick: () => {
-                    const viewer = `${API_BASE.replace(':8000', ':3000')}/dpp/${body.upi}`
+                    const viewer = viewerUrl(body.upi ?? '')
                     window.open(viewer, '_blank', 'noopener,noreferrer')
                   },
                 }
@@ -57,17 +65,17 @@ export function FirePresetButton({ presetId }: { presetId: string }) {
 
   return (
     <div className="flex items-center gap-3">
-      <Button onClick={handle} loading={pending} disabled={pending}>
+      <Button onClick={handle} loading={pending} disabled={pending} variant={variant} size={size}>
         {pending ? 'Firing…' : 'Fire event'}
       </Button>
       {result?.ok && result.upi && (
         <a
-          href={`${API_BASE.replace(':8000', ':3000')}/dpp/${result.upi}`}
-          className="text-[12px] text-[var(--color-accent)] hover:underline"
+          href={viewerUrl(result.upi)}
+          className="whitespace-nowrap text-[13px] font-medium text-[var(--color-accent)] hover:underline"
           target="_blank"
           rel="noreferrer"
         >
-          view DPP →
+          View passport ↗
         </a>
       )}
     </div>

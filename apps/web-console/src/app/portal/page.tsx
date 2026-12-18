@@ -1,9 +1,20 @@
 import type { Route } from 'next'
 import Link from 'next/link'
-import { ArrowRight, BarChart3, Beaker, FileDown, Leaf, ShieldCheck } from 'lucide-react'
+import {
+  ArrowRight,
+  BarChart3,
+  Beaker,
+  ChevronRight,
+  FileDown,
+  Globe,
+  Info,
+  Leaf,
+  Search,
+  ShieldCheck,
+  TrendingUp,
+} from 'lucide-react'
 
-import { Stat } from '@dpp/ui'
-
+import { Kpi, KpiStrip, PageHeader, Panel } from '@/components/portal/PageParts'
 import { currentUser } from '@/lib/auth'
 import {
   fetchCarbonAggregate,
@@ -12,18 +23,18 @@ import {
   listCustomerDpps,
 } from '@/lib/customer-api'
 
-interface ZoneCardProps {
+interface Workspace {
   href: string
   title: string
-  primary: string
-  secondary: string
+  description: string
+  metric?: string
   icon: React.ComponentType<{ className?: string }>
 }
 
 /**
- * Customer Portal landing · five-zone command centre per SDD §5.3.2.
- * Each zone deep-links into its dedicated surface; the landing exists so
- * procurement officers can answer "what changed since last week" in one glance.
+ * Customer portal landing. KPIs up top, then one divided list that routes
+ * the procurement officer into each workspace with its headline figure —
+ * so "what changed since last week" is a single glance, not five cards.
  */
 export default async function PortalLanding() {
   const user = await currentUser()
@@ -36,114 +47,155 @@ export default async function PortalLanding() {
   ])
 
   const totalCfp = carbon.items.reduce((s, i) => s + i.embodiedTonnesCo2e, 0) || 0
+  const carbonCount = carbon.items.reduce((s, i) => s + i.count, 0)
+  const avgCfp = carbonCount
+    ? carbon.items.reduce((s, i) => s + i.avgCfpKgCo2ePerTonne * i.count, 0) / carbonCount
+    : null
   const fullyCompliantPct = compliance.items.length
     ? Math.round(compliance.items.reduce((s, i) => s + i.coveragePct, 0) / compliance.items.length)
     : 0
-  const lowestCfp = carbon.items.length
-    ? Math.min(...carbon.items.map((i) => i.minCfpKgCo2ePerTonne))
-    : null
+  const received = list.total
+  const firstName = user.displayName.split(' ')[0]
 
-  const zones: ZoneCardProps[] = [
+  const workspaces: Workspace[] = [
+    {
+      href: '/portal/scorecard',
+      title: 'Supplier scorecard',
+      description: 'Carbon and recycled content against your procurement targets',
+      icon: TrendingUp,
+    },
     {
       href: '/portal/compliance',
-      title: 'Compliance Dashboard',
-      primary: `${fullyCompliantPct}%`,
-      secondary: `coverage across ${compliance.items.length} regulations + certs`,
+      title: 'Compliance',
+      description: `Coverage across ${compliance.items.length} regulations and certifications`,
+      metric: compliance.items.length ? `${fullyCompliantPct}% covered` : undefined,
       icon: ShieldCheck,
     },
     {
       href: '/portal/carbon',
-      title: 'Carbon Footprint Tracker',
-      primary: lowestCfp ? `${(lowestCfp / 1000).toFixed(2)}` : '—',
-      secondary: `kg CO₂e/kg · best-in-class verified by DNV`,
+      title: 'Carbon footprint',
+      description: 'Cradle-to-gate PCF per brand, ready for Scope 3 reporting',
+      metric: avgCfp !== null ? `${Math.round(avgCfp).toLocaleString()} kg CO₂e/t avg` : undefined,
       icon: BarChart3,
     },
     {
       href: '/portal/recycled',
-      title: 'Recycled Content Monitor',
-      primary: `${recycled.weightedAvgRecycledPct.toFixed(1)}%`,
-      secondary: `weighted-average across ${recycled.items.length} brands`,
+      title: 'Recycled content',
+      description: `Mass-weighted secondary content across ${recycled.items.length} brand${recycled.items.length === 1 ? '' : 's'}`,
+      metric: recycled.items.length ? `${recycled.weightedAvgRecycledPct.toFixed(1)}%` : undefined,
       icon: Leaf,
-    },
-    {
-      href: '/portal/exports',
-      title: 'Audit-Ready Exports',
-      primary: `${list.total.toLocaleString()}`,
-      secondary: 'DPPs available for signed bundle export',
-      icon: FileDown,
     },
     {
       href: '/portal/chemistry',
       title: 'Chemistry & MTC',
-      primary: 'IS 209',
-      secondary: 'IMDS-ready · per-batch zinc/lead chemistry',
+      description: 'Grade, form and mill test certificate per passport (IS 209 / IS 27)',
       icon: Beaker,
+    },
+    {
+      href: '/portal/cbam',
+      title: 'CBAM declaration',
+      description: 'Quarterly embedded emissions by CN code for the EU registry',
+      icon: Globe,
+    },
+    {
+      href: '/portal/exports',
+      title: 'Audit exports',
+      description: 'Signed ZIP bundle of passports, envelopes and audit slice',
+      metric: `${received.toLocaleString()} available`,
+      icon: FileDown,
     },
   ]
 
   return (
-    <div className="px-10 py-10">
-      <header className="mb-8 flex items-baseline justify-between">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--fg-subtle)]">
-            Procurement command centre
-          </p>
-          <h1 className="font-display mt-2 text-[36px] font-semibold leading-tight text-[var(--fg-default)]">
-            Welcome back, {user.displayName.split(' ')[0]}.
-          </h1>
-          <p className="mt-2 max-w-xl text-[15px] text-[var(--fg-muted)]">
-            Every zinc & lead passport you receive · verified, signed, exportable. Five zones, one
-            source of truth for ESG reporting and Tier 1 audit.
+    <div className="page">
+      <PageHeader
+        title="Overview"
+        lede={`Welcome back, ${firstName}. Zinc and lead passports from Hindustan Zinc, verified and ready to export.`}
+        actions={
+          <Link href={'/portal/search' as Route} className="btn-ghost">
+            <Search className="h-3.5 w-3.5" />
+            Find a passport
+          </Link>
+        }
+      />
+
+      {received === 0 ? (
+        <div className="mb-6 flex items-start gap-2.5 rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-raised)] px-4 py-3 text-[13px] text-[var(--fg-muted)]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--fg-subtle)]" />
+          <p>
+            <span className="font-medium text-[var(--fg-default)]">No passports received yet.</span>{' '}
+            Carbon, recycled content and compliance figures below cover all Hindustan Zinc
+            passports on the platform until your first shipment arrives.
           </p>
         </div>
-      </header>
+      ) : null}
 
-      <section className="mb-10 grid grid-cols-2 gap-6 md:grid-cols-4">
-        <Stat label="DPPs received" value={list.total.toLocaleString()} />
-        <Stat
+      <KpiStrip label="Portfolio KPIs">
+        <Kpi
+          label="Passports received"
+          value={received.toLocaleString()}
+          meta={received === 0 ? 'None yet' : 'From Hindustan Zinc'}
+        />
+        <Kpi
           label="Embodied CO₂e"
           value={Math.round(totalCfp).toLocaleString()}
-          unit="tonnes"
-          context="across all received DPPs"
+          unit="t"
+          meta={carbonCount ? `Across ${carbonCount.toLocaleString()} passports` : 'No data yet'}
         />
-        <Stat
-          label="Avg recycled content"
-          value={`${recycled.weightedAvgRecycledPct.toFixed(1)}%`}
-          context="weighted by mass"
+        <Kpi
+          label="Recycled content"
+          value={recycled.weightedAvgRecycledPct.toFixed(1)}
+          unit="%"
+          meta="Weighted by mass"
         />
-        <Stat
+        <Kpi
           label="Compliance coverage"
-          value={`${fullyCompliantPct}%`}
-          context={`${compliance.items.length} programmes tracked`}
+          value={compliance.items.length ? String(fullyCompliantPct) : '—'}
+          unit={compliance.items.length ? '%' : undefined}
+          meta={`${compliance.items.length} programmes tracked`}
         />
-      </section>
+      </KpiStrip>
 
-      <section className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {zones.map((z) => (
-          <ZoneCard key={z.href} {...z} />
-        ))}
-      </section>
+      <Panel title="Workspaces" sub="Everything you can do with the passports you receive" flush>
+        <ul className="divide-y divide-[var(--surface-divider)]">
+          {workspaces.map((w) => (
+            <li key={w.href}>
+              <Link
+                href={w.href as Route}
+                className="group flex items-center gap-4 px-[18px] py-3.5 transition-colors hover:bg-[var(--surface-hover)]"
+              >
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[var(--radius-md)] border border-[var(--surface-divider)] bg-[var(--surface-page)] text-[var(--fg-muted)]">
+                  <w.icon className="h-4 w-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13.5px] font-medium text-[var(--fg-default)]">
+                    {w.title}
+                  </span>
+                  <span className="block truncate text-[12.5px] text-[var(--fg-subtle)]">
+                    {w.description}
+                  </span>
+                </span>
+                {w.metric ? (
+                  <span className="tabular hidden shrink-0 text-[13px] font-medium text-[var(--fg-default)] sm:inline">
+                    {w.metric}
+                  </span>
+                ) : null}
+                <ChevronRight className="h-4 w-4 shrink-0 text-[var(--fg-faint)] group-hover:text-[var(--fg-muted)]" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+
+      <p className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px] text-[var(--fg-subtle)]">
+        Want new passports pushed to your ERP?
+        <Link
+          href={'/portal/webhooks' as Route}
+          className="inline-flex items-center gap-1 font-medium text-[var(--color-accent)] hover:underline"
+        >
+          Set up a webhook <ArrowRight className="h-3 w-3" />
+        </Link>
+      </p>
     </div>
-  )
-}
-
-function ZoneCard({ href, title, primary, secondary, icon: Icon }: ZoneCardProps) {
-  return (
-    <Link
-      href={href as Route}
-      className="group flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-6 transition-colors hover:border-[var(--color-accent)]"
-    >
-      <div className="flex items-center justify-between">
-        <Icon className="h-5 w-5 text-[var(--color-accent)]" />
-        <ArrowRight className="h-4 w-4 text-[var(--fg-subtle)] transition-transform group-hover:translate-x-1" />
-      </div>
-      <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-        {title}
-      </p>
-      <p className="tabular font-display text-[40px] font-semibold leading-none text-[var(--fg-default)]">
-        {primary}
-      </p>
-      <p className="text-[13px] text-[var(--fg-muted)]">{secondary}</p>
-    </Link>
   )
 }

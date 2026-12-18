@@ -1,14 +1,15 @@
 import type { Route } from 'next'
 import Link from 'next/link'
-import { AlertCircle, Beaker, CheckCircle2, Clock, Database, ShieldAlert } from 'lucide-react'
+import { ShieldAlert } from 'lucide-react'
 
-import { Badge, type BadgeTone } from '@dpp/ui'
+import type { BadgeTone } from '@dpp/ui'
 
+import { Chip } from '@/components/console/Chip'
+import { PageHeader } from '@/components/console/PageHeader'
 import {
   fetchAttributeMonitor,
   type AttributeStatus,
   type MonitorAttribute,
-  type MonitorReport,
 } from '@/lib/monitoring-api'
 
 export const dynamic = 'force-dynamic'
@@ -35,14 +36,6 @@ const TIER_LABEL: Record<string, string> = {
   verification: 'Verification',
 }
 
-const STATUS_OPTIONS: { value: '' | AttributeStatus; label: string }[] = [
-  { value: '', label: 'All statuses' },
-  { value: 'fresh', label: 'Fresh' },
-  { value: 'stale', label: 'Stale' },
-  { value: 'breach', label: 'Breach' },
-  { value: 'missing', label: 'Missing' },
-]
-
 const TIER_OPTIONS = ['', 'upstream', 'production', 'downstream', 'verification'] as const
 
 interface PageProps {
@@ -65,13 +58,13 @@ export default async function MonitoringPage({ searchParams }: PageProps) {
 
   if (report.accessDenied) {
     return (
-      <div className="px-8 py-12">
-        <div className="mx-auto max-w-2xl rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-10 text-center">
-          <ShieldAlert className="mx-auto h-8 w-8 text-[var(--color-amber,#d97706)]" />
-          <h1 className="mt-3 text-[20px] font-semibold text-[var(--fg-default)]">
+      <div className="page">
+        <div className="panel mx-auto max-w-xl px-8 py-12 text-center">
+          <ShieldAlert className="mx-auto h-6 w-6 text-[var(--status-warn-fg)]" aria-hidden />
+          <h1 className="mt-3 text-[16px] font-semibold text-[var(--fg-default)]">
             Access denied
           </h1>
-          <p className="mt-2 text-[13px] text-[var(--fg-muted)]">
+          <p className="mt-1 text-[13px] text-[var(--fg-subtle)]">
             Attribute monitoring is restricted to tenant auditors and admins. Sign in with a role
             that includes audit read access.
           </p>
@@ -111,59 +104,84 @@ export default async function MonitoringPage({ searchParams }: PageProps) {
     return (qs ? `/console/monitoring?${qs}` : '/console/monitoring') as Route
   }
 
+  const segs: { value: '' | AttributeStatus; label: string; count: number }[] = [
+    { value: '', label: 'All', count: report.totals.mandatory },
+    { value: 'fresh', label: 'Fresh', count: report.totals.fresh },
+    { value: 'stale', label: 'Stale', count: report.totals.stale },
+    { value: 'breach', label: 'Breach', count: report.totals.breach },
+    { value: 'missing', label: 'Missing', count: report.totals.missing },
+  ]
+
   return (
-    <div className="px-8 py-8">
-      <header className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-accent)]">
-            Operations · attribute monitor
+    <div className="page">
+      <PageHeader
+        title="Attribute monitor"
+        lede={`Every mandatory dynamic attribute DPP ${dppVersion} must capture, joined with its data sources and the latest issued value. Spot stale feeds before they become a regulatory finding.`}
+        actions={
+          <span className="text-[12px] text-[var(--fg-subtle)]">
+            Generated {relTime(report.generatedAt)}
+          </span>
+        }
+      />
+
+      <section className="kpi-strip mb-6 max-md:!grid-flow-row max-md:[&>*+*]:!border-l-0 max-md:[&>*+*]:border-t max-md:[&>*+*]:border-[var(--surface-divider)]" aria-label="Coverage">
+        <div className="kpi">
+          <p className="kpi-label">Mandatory attributes</p>
+          <p className="kpi-value">{report.totals.mandatory.toLocaleString()}</p>
+          <p className="kpi-meta">DPP {report.items[0]?.dppVersion ?? dppVersion}</p>
+        </div>
+        <div className="kpi">
+          <p className="kpi-label">Coverage</p>
+          <p className="kpi-value">
+            {coveragePct}
+            <span className="kpi-unit">%</span>
           </p>
-          <h1 className="mt-1 text-[26px] font-semibold leading-tight text-[var(--fg-default)]">
-            Mandatory attribute health
-          </h1>
-          <p className="mt-1 max-w-3xl text-[14px] text-[var(--fg-muted)]">
-            Every mandatory dynamic attribute the platform must capture for DPP {dppVersion},
-            joined with its data sources and the most recent issued value. Use this surface to
-            spot stale feeds before they show up as a regulatory finding.
+          <p
+            className={`kpi-meta ${
+              coveragePct >= 80
+                ? '!text-[var(--status-success-fg)]'
+                : coveragePct >= 50
+                  ? '!text-[var(--status-warn-fg)]'
+                  : '!text-[var(--status-danger-fg)]'
+            }`}
+          >
+            Fresh or stale · populated within 72h
           </p>
         </div>
-        <span className="rounded-[var(--radius-pill)] border border-[var(--surface-border)] bg-[var(--surface-recessed)] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
-          generated {relTime(report.generatedAt)}
-        </span>
-      </header>
-
-      <KpiStrip report={report} coveragePct={coveragePct} />
+        <div className="kpi">
+          <p className="kpi-label">Healthy sources</p>
+          <p className="kpi-value">
+            {report.totals.sourcesHealthy}
+            <span className="kpi-unit">of {report.totals.sourcesTotal}</span>
+          </p>
+          <p className="kpi-meta">Last sync succeeded</p>
+        </div>
+      </section>
 
       {/* Filters */}
-      <section className="mt-5 flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-recessed)] px-4 py-3">
-        <form
-          method="GET"
-          className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--fg-muted)]"
-        >
-          {dppVersion !== '1.0' && (
-            <input type="hidden" name="dpp_version" value={dppVersion} />
-          )}
-          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
-            Status
-          </span>
-          <select
-            name="status"
-            defaultValue={statusFilter}
-            className="h-8 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-2 text-[12px] text-[var(--fg-default)]"
-          >
-            {STATUS_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-          <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
-            Tier
-          </span>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <nav className="seg max-w-full overflow-x-auto" aria-label="Filter by status">
+          {segs.map((sg) => (
+            <Link
+              key={sg.label}
+              href={chipHref({ status: sg.value })}
+              className="seg-item"
+              aria-current={statusFilter === sg.value ? 'page' : undefined}
+              title={sg.value ? STATUS_HINT[sg.value] : undefined}
+            >
+              {sg.label}
+              <span className="seg-count">{sg.count}</span>
+            </Link>
+          ))}
+        </nav>
+        <form method="GET" className="flex flex-wrap items-center gap-2">
+          {dppVersion !== '1.0' && <input type="hidden" name="dpp_version" value={dppVersion} />}
+          {statusFilter && <input type="hidden" name="status" value={statusFilter} />}
           <select
             name="tier"
             defaultValue={tierFilter}
-            className="h-8 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-2 text-[12px] text-[var(--fg-default)]"
+            aria-label="Tier"
+            className="h-8 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)] pl-2.5 pr-7 text-[13px] text-[var(--fg-default)]"
           >
             {TIER_OPTIONS.map((t) => (
               <option key={t} value={t}>
@@ -176,153 +194,71 @@ export default async function MonitoringPage({ searchParams }: PageProps) {
             name="q"
             defaultValue={q}
             placeholder="Search path or label"
-            className="ml-2 h-8 w-56 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-2 text-[12px] text-[var(--fg-default)] placeholder:text-[var(--fg-subtle)]"
+            aria-label="Search attributes"
+            className="h-8 w-56 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)] px-2.5 text-[13px] text-[var(--fg-default)] placeholder:text-[var(--fg-faint)]"
           />
-          <button
-            type="submit"
-            className="ml-1 h-8 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 text-[12px] font-medium text-[var(--fg-default)] hover:bg-[var(--surface-hover)]"
-          >
+          <button type="submit" className="btn-ghost !h-8 !px-3 !text-[13px]">
             Apply
           </button>
+          {(statusFilter || tierFilter || q) && (
+            <Link
+              href={chipHref({ status: '', tier: '', q: '' })}
+              className="px-1 text-[13px] text-[var(--fg-subtle)] hover:text-[var(--fg-default)]"
+            >
+              Clear
+            </Link>
+          )}
         </form>
-        {(statusFilter || tierFilter || q) && (
-          <Link
-            href={chipHref({ status: '', tier: '', q: '' })}
-            className="text-[12px] text-[var(--fg-muted)] hover:text-[var(--fg-default)]"
-          >
-            Clear
-          </Link>
-        )}
-        <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
+        <span className="tabular ml-auto text-[13px] text-[var(--fg-subtle)]">
           {filtered.length} of {report.items.length} shown
         </span>
-      </section>
+      </div>
 
       {/* Table */}
-      <section className="mt-5 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)]">
-        <table className="mon-table">
-          <thead>
-            <tr>
-              <th>Status</th>
-              <th>Attribute</th>
-              <th>Stage</th>
-              <th>Last value</th>
-              <th>Coverage</th>
-              <th>Sources</th>
-              <th>Anchor</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 ? (
+      <section className="panel overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
               <tr>
-                <td colSpan={7} className="mon-empty">
-                  No attributes match the current filter.
-                </td>
+                <th>Status</th>
+                <th>Attribute</th>
+                <th>Stage</th>
+                <th>Last value</th>
+                <th className="!text-right">Passports</th>
+                <th>Sources</th>
+                <th>Anchor</th>
               </tr>
-            ) : (
-              filtered.map((it) => <AttributeRow key={it.attributeId} item={it} />)
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="!h-28 text-center !text-[var(--fg-subtle)]">
+                    No attributes match the current filter.
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((it) => <AttributeRow key={it.attributeId} item={it} />)
+              )}
+            </tbody>
+          </table>
+        </div>
       </section>
-
-      <style>{MON_CSS}</style>
     </div>
   )
 }
 
-function KpiStrip({ report, coveragePct }: { report: MonitorReport; coveragePct: number }) {
-  const t = report.totals
-  return (
-    <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-      <Kpi
-        icon={<Database className="h-4 w-4" />}
-        label="Mandatory attrs"
-        value={t.mandatory}
-        sub={`DPP ${report.items[0]?.dppVersion ?? '1.0'}`}
-        tone="default"
-      />
-      <Kpi
-        icon={<CheckCircle2 className="h-4 w-4" />}
-        label="Fresh"
-        value={t.fresh}
-        sub="≤ 24h since last issuance"
-        tone="success"
-      />
-      <Kpi
-        icon={<Clock className="h-4 w-4" />}
-        label="Stale"
-        value={t.stale}
-        sub="24-72h"
-        tone="warning"
-      />
-      <Kpi
-        icon={<AlertCircle className="h-4 w-4" />}
-        label="Breach"
-        value={t.breach}
-        sub="> 72h"
-        tone="critical"
-      />
-      <Kpi
-        icon={<Beaker className="h-4 w-4" />}
-        label="Missing"
-        value={t.missing}
-        sub="never populated"
-        tone="muted"
-      />
-      <Kpi
-        icon={<Database className="h-4 w-4" />}
-        label="Coverage"
-        value={`${coveragePct}%`}
-        sub={`${t.sourcesHealthy}/${t.sourcesTotal} sources healthy`}
-        tone={coveragePct >= 80 ? 'success' : coveragePct >= 50 ? 'warning' : 'critical'}
-      />
-    </section>
-  )
+const STATUS_HINT: Record<AttributeStatus, string> = {
+  fresh: 'Issued within the last 24h',
+  stale: 'Last issued 24–72h ago',
+  breach: 'Last issued more than 72h ago',
+  missing: 'Never populated',
 }
 
-function Kpi({
-  icon,
-  label,
-  value,
-  sub,
-  tone,
-}: {
-  icon: React.ReactNode
-  label: string
-  value: string | number
-  sub: string
-  tone: 'default' | 'success' | 'warning' | 'critical' | 'muted'
-}) {
-  const accent =
-    tone === 'success'
-      ? 'var(--color-green, #16a34a)'
-      : tone === 'warning'
-        ? 'var(--color-amber, #d97706)'
-        : tone === 'critical'
-          ? 'var(--color-red, #dc2626)'
-          : tone === 'muted'
-            ? 'var(--fg-subtle)'
-            : 'var(--color-accent)'
-  return (
-    <article className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-4">
-      <div className="flex items-center gap-2">
-        <span style={{ color: accent }} aria-hidden>
-          {icon}
-        </span>
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--fg-subtle)]">
-          {label}
-        </p>
-      </div>
-      <p
-        className="tabular mt-2 font-mono text-[26px] font-semibold leading-none"
-        style={{ color: accent }}
-      >
-        {value}
-      </p>
-      <p className="mt-1 text-[11px] leading-snug text-[var(--fg-muted)]">{sub}</p>
-    </article>
-  )
+const SOURCE_DOT: Record<string, string> = {
+  ok: 'bg-[var(--status-success-fg)]',
+  warn: 'bg-[var(--status-warn-fg)]',
+  error: 'bg-[var(--status-danger-fg)]',
+  idle: 'bg-[var(--fg-faint)]',
 }
 
 function AttributeRow({ item }: { item: MonitorAttribute }) {
@@ -331,61 +267,47 @@ function AttributeRow({ item }: { item: MonitorAttribute }) {
   const valuePreview = formatValue(item.lastValue)
 
   return (
-    <tr>
-      <td>
-        <Badge tone={STATUS_TONE[item.status]}>{STATUS_LABELS[item.status]}</Badge>
+    <tr className="align-top">
+      <td className="!align-top !pt-3">
+        <Chip tone={STATUS_TONE[item.status]}>{STATUS_LABELS[item.status]}</Chip>
       </td>
-      <td>
-        <details className="mon-row-detail">
-          <summary>
-            <p className="font-medium text-[var(--fg-default)]">{item.label}</p>
-            <p className="mt-0.5 break-all font-mono text-[11px] text-[var(--fg-subtle)]">
+      <td className="min-w-[260px] max-w-[360px] !align-top !py-2.5">
+        <details className="group">
+          <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <p className="font-medium text-[var(--fg-default)] group-open:text-[var(--color-accent)] hover:text-[var(--color-accent)]">
+              {item.label}
+            </p>
+            <p className="ident mt-0.5 block truncate" style={{ fontSize: '12px' }} title={item.attributePath}>
               {item.attributePath}
             </p>
           </summary>
-          <div className="mon-row-body">
+          <div className="mt-2 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-recessed)] px-3 py-2.5">
             {item.description && (
-              <p className="text-[12px] text-[var(--fg-muted)]">{item.description}</p>
+              <p className="text-[12px] leading-snug text-[var(--fg-muted)]">{item.description}</p>
             )}
-            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
-              <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-                Necessity
-              </dt>
+            <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-[12px]">
+              <dt className="text-[var(--fg-subtle)]">Necessity</dt>
               <dd className="text-[var(--fg-default)]">{item.necessity}</dd>
-              <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-                Owning step
-              </dt>
+              <dt className="text-[var(--fg-subtle)]">Owning step</dt>
               <dd className="text-[var(--fg-default)]">
                 {item.stepName} · {item.stepTier}
               </dd>
-              <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-                Last DPP
-              </dt>
-              <dd className="break-all font-mono text-[var(--fg-default)]">
-                {item.lastUpi ?? '—'}
-              </dd>
-              <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-                Last value
-              </dt>
-              <dd className="font-mono text-[var(--fg-default)]">
-                {valuePreview ?? '—'}
-              </dd>
+              <dt className="text-[var(--fg-subtle)]">Last passport</dt>
+              <dd className="ident break-all">{item.lastUpi ?? '—'}</dd>
+              <dt className="text-[var(--fg-subtle)]">Last value</dt>
+              <dd className="break-words text-[var(--fg-default)]">{valuePreview ?? '—'}</dd>
             </dl>
             {item.sources.length > 0 && (
-              <ul className="mt-3 space-y-1.5">
+              <ul className="mt-2 space-y-1">
                 {item.sources.map((s) => (
                   <li
                     key={s.id}
-                    className="flex flex-wrap items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--surface-recessed)] px-2 py-1.5 text-[11px]"
+                    className="flex flex-wrap items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--surface-raised)] px-2 py-1.5 text-[12px]"
                   >
-                    <span className={`mon-dot is-${sourceTone(s)}`} aria-hidden />
-                    <span className="font-mono uppercase tracking-wider text-[var(--fg-subtle)]">
-                      {s.connectorKind ?? 'manual'}
-                    </span>
-                    <span className="text-[var(--fg-default)]">
-                      {s.supplierName ?? 'Internal capture'}
-                    </span>
-                    <span className="ml-auto text-[var(--fg-muted)]">
+                    <span className={`h-1.5 w-1.5 rounded-full ${SOURCE_DOT[sourceTone(s)]}`} aria-hidden />
+                    <span className="text-[var(--fg-subtle)]">{s.connectorKind ?? 'manual'}</span>
+                    <span className="text-[var(--fg-default)]">{s.supplierName ?? 'Internal capture'}</span>
+                    <span className="ml-auto text-[var(--fg-subtle)]">
                       {s.permissionState.replace(/_/g, ' ')} ·{' '}
                       {s.lastSyncAt ? `synced ${relTime(s.lastSyncAt)}` : 'never synced'}
                     </span>
@@ -396,51 +318,49 @@ function AttributeRow({ item }: { item: MonitorAttribute }) {
           </div>
         </details>
       </td>
-      <td>
-        <p className="text-[12px] text-[var(--fg-default)]">{item.stepName}</p>
-        <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-          {item.stepTier}
-        </p>
+      <td className="min-w-[160px] !align-top !py-2.5">
+        <p className="text-[13px] text-[var(--fg-default)]">{item.stepName}</p>
+        <p className="mt-0.5 text-[12px] capitalize text-[var(--fg-subtle)]">{item.stepTier}</p>
       </td>
-      <td>
-        <p className="font-mono text-[12px] text-[var(--fg-default)]">
-          {valuePreview ?? <span className="text-[var(--fg-subtle)]">—</span>}
-        </p>
+      <td className="max-w-[220px] !align-top !py-2.5">
+        {valuePreview ? (
+          <p className="truncate text-[13px] text-[var(--fg-default)]" title={valuePreview}>
+            {valuePreview}
+          </p>
+        ) : (
+          <p className="text-[var(--fg-faint)]">—</p>
+        )}
         {item.lastSeenAt && (
-          <p className="mt-0.5 text-[11px] text-[var(--fg-muted)]">{relTime(item.lastSeenAt)}</p>
+          <p className="mt-0.5 whitespace-nowrap text-[12px] text-[var(--fg-subtle)]">
+            {relTime(item.lastSeenAt)}
+          </p>
         )}
       </td>
-      <td>
-        <p className="tabular font-mono text-[12px] text-[var(--fg-default)]">{item.dppCount}</p>
-        <p className="text-[10px] text-[var(--fg-subtle)]">DPPs carrying value</p>
-      </td>
-      <td>
+      <td className="tabular !align-top !pt-3 text-right">{item.dppCount.toLocaleString()}</td>
+      <td className="whitespace-nowrap !align-top !pt-3">
         {item.sources.length === 0 ? (
-          <span className="text-[12px] text-[var(--fg-subtle)]">no source</span>
+          <span className="text-[13px] text-[var(--fg-subtle)]">None</span>
         ) : (
-          <div className="flex items-center gap-1">
+          <span
+            className="inline-flex items-center gap-1"
+            title={item.sources
+              .map((s) => `${s.connectorKind ?? 'manual'} · ${s.permissionState} · ${s.lastSyncStatus ?? 'never'}`)
+              .join('\n')}
+          >
             {item.sources.slice(0, 4).map((s) => (
-              <span
-                key={s.id}
-                className={`mon-dot is-${sourceTone(s)}`}
-                title={`${s.connectorKind ?? 'manual'} · ${s.permissionState} · ${
-                  s.lastSyncStatus ?? 'never'
-                }`}
-              />
+              <span key={s.id} className={`h-1.5 w-1.5 rounded-full ${SOURCE_DOT[sourceTone(s)]}`} />
             ))}
             {item.sources.length > 4 && (
-              <span className="text-[10px] text-[var(--fg-muted)]">
-                +{item.sources.length - 4}
-              </span>
+              <span className="text-[11px] text-[var(--fg-subtle)]">+{item.sources.length - 4}</span>
             )}
-            <span className="ml-2 text-[11px] text-[var(--fg-muted)]">
+            <span className="ml-1.5 text-[12px] text-[var(--fg-muted)]">
               {healthy}/{item.sources.length} healthy · {granted} granted
             </span>
-          </div>
+          </span>
         )}
       </td>
-      <td>
-        <p className="text-[11px] leading-snug text-[var(--fg-muted)]">
+      <td className="max-w-[180px] !align-top !pt-3">
+        <p className="line-clamp-2 text-[12px] leading-snug text-[var(--fg-subtle)]" title={item.regulatoryAnchor ?? undefined}>
           {item.regulatoryAnchor ?? '—'}
         </p>
       </td>
@@ -482,66 +402,3 @@ function relTime(iso: string): string {
   const days = Math.round(hrs / 24)
   return `${days}d ago`
 }
-
-const MON_CSS = `
-.mon-table { width: 100%; border-collapse: collapse; }
-.mon-table thead { background: var(--surface-recessed); }
-.mon-table th {
-  text-align: left;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--fg-subtle);
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--surface-border);
-}
-.mon-table td {
-  padding: 12px 12px;
-  vertical-align: top;
-  border-bottom: 1px solid var(--surface-border);
-  font-size: 13px;
-  color: var(--fg-default);
-}
-.mon-table tr:last-child td { border-bottom: 0; }
-.mon-table tr:hover td { background: var(--surface-hover); }
-
-.mon-empty {
-  padding: 28px 12px;
-  text-align: center;
-  color: var(--fg-muted);
-  font-style: italic;
-}
-
-.mon-row-detail summary {
-  list-style: none;
-  cursor: pointer;
-  outline: none;
-}
-.mon-row-detail summary::-webkit-details-marker { display: none; }
-.mon-row-detail summary:hover p:first-child {
-  color: var(--color-accent);
-}
-.mon-row-detail[open] summary p:first-child {
-  color: var(--color-accent);
-}
-.mon-row-body {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-recessed);
-  border: 1px solid var(--surface-border);
-}
-
-.mon-dot {
-  display: inline-block;
-  width: 8px; height: 8px;
-  border-radius: 9999px;
-  background: var(--surface-border);
-}
-.mon-dot.is-ok    { background: var(--color-green, #16a34a); }
-.mon-dot.is-warn  { background: var(--color-amber, #d97706); }
-.mon-dot.is-error { background: var(--color-red, #dc2626); }
-.mon-dot.is-idle  { background: var(--fg-subtle); }
-`

@@ -2,9 +2,11 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import { CheckCircle2, GitBranch, ShieldOff } from 'lucide-react'
+import { GitBranch, ShieldOff } from 'lucide-react'
 
 import { Button } from '@dpp/ui'
+
+import { Callout, Panel } from '@/components/portal/PageParts'
 
 interface RolloverResult {
   succeeded: string[]
@@ -75,25 +77,20 @@ export function CredentialActions({
   }
 
   return (
-    <section className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-6">
-      <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-        Actions
-      </p>
-
+    <Panel title="Actions">
       {state !== 'active' && (
-        <p className="mt-3 rounded-[var(--radius-sm)] bg-[var(--surface-recessed)] p-3 text-[13px] text-[var(--fg-muted)]">
-          This credential is <strong className="text-[var(--fg-default)]">{state}</strong>.
-          Issuance, rollover, and revocation are unavailable. Issue a new credential to publish
-          updated values.
+        <p className="text-[13px] text-[var(--fg-muted)]">
+          This credential is <span className="font-medium text-[var(--fg-default)]">{state}</span>.
+          Rollover and revocation are unavailable. Issue a new credential to publish updated values.
         </p>
       )}
 
       {state === 'active' && (
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2">
           <ActionCard
             icon={GitBranch}
             title="Roll forward"
-            blurb={`${affectedCount} active DPP${affectedCount === 1 ? '' : 's'} can be regenerated and re-signed against this credential.`}
+            blurb={`${affectedCount} active passport${affectedCount === 1 ? '' : 's'} can be regenerated and re-signed against this credential.`}
           >
             <div className="flex gap-2">
               <Button
@@ -104,7 +101,7 @@ export function CredentialActions({
               >
                 Dry run
               </Button>
-              <Button onClick={() => runRollover(false)} disabled={pending} loading={pending}>
+              <Button size="sm" onClick={() => runRollover(false)} disabled={pending} loading={pending}>
                 {pending ? 'Rolling over…' : 'Run rollover'}
               </Button>
             </div>
@@ -113,10 +110,11 @@ export function CredentialActions({
           <ActionCard
             icon={ShieldOff}
             title="Revoke"
-            blurb="Mark this credential revoked. Existing DPP envelopes are preserved; affected DPPs are surfaced for follow-up."
+            blurb="Mark this credential revoked. Existing passport envelopes are preserved; affected passports are surfaced for follow-up."
           >
             <Button
               variant={confirmRevoke ? 'destructive' : 'secondary'}
+              size="sm"
               onClick={revoke}
               disabled={pending}
             >
@@ -127,16 +125,14 @@ export function CredentialActions({
       )}
 
       {error && (
-        <p className="mt-4 rounded-[var(--radius-sm)] bg-red-50 p-3 text-[13px] text-red-900">
+        <Callout tone="danger" className="mt-4">
           {error}
-        </p>
+        </Callout>
       )}
 
       {rollover && (
-        <div className="border-[var(--color-green)]/40 mt-5 rounded-[var(--radius-md)] border bg-[#DCFCE7] p-4 text-[13px] text-[#166534]">
-          <CheckCircle2 className="mb-2 h-4 w-4" />
-          <p className="font-medium">Rollover complete</p>
-          <p className="mt-1">
+        <Callout tone="success" title="Rollover complete" className="mt-4">
+          <p>
             {rollover.succeeded.length} re-signed · {rollover.skipped.length} already current ·{' '}
             {rollover.failed.length} failed
           </p>
@@ -144,26 +140,25 @@ export function CredentialActions({
             <ul className="mt-2 list-disc pl-5 text-[12px]">
               {rollover.failed.map((f) => (
                 <li key={f.upi}>
-                  <code className="font-mono">{f.upi}</code> · {f.error}
+                  <code className="ident !text-current">{f.upi}</code> · {f.error}
                 </li>
               ))}
             </ul>
           )}
-        </div>
+        </Callout>
       )}
 
       {revoked && (
-        <div className="mt-5 rounded-[var(--radius-md)] border border-red-200 bg-red-50 p-4 text-[13px] text-red-900">
-          <p className="font-medium">Credential revoked.</p>
+        <Callout tone="danger" title="Credential revoked" className="mt-4">
           {revoked.affected.length > 0 && (
-            <p className="mt-1">
-              {revoked.affected.length} DPP{revoked.affected.length === 1 ? '' : 's'} cite the
+            <p>
+              {revoked.affected.length} passport{revoked.affected.length === 1 ? '' : 's'} cite the
               now-revoked statement and require follow-up.
             </p>
           )}
-        </div>
+        </Callout>
       )}
-    </section>
+    </Panel>
   )
 }
 
@@ -179,11 +174,15 @@ function ActionCard({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--surface-border)] p-4">
-      <Icon className="h-4 w-4 text-[var(--color-accent)]" />
-      <p className="font-medium text-[var(--fg-default)]">{title}</p>
+    <div className="flex flex-col gap-2 rounded-[10px] border border-[var(--surface-divider)] bg-[var(--surface-recessed)] p-4">
+      <p className="flex items-center gap-2.5 text-[13.5px] font-semibold text-[var(--fg-default)]">
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)]">
+          <Icon className="h-3.5 w-3.5 text-[var(--fg-muted)]" />
+        </span>
+        {title}
+      </p>
       <p className="text-[13px] text-[var(--fg-muted)]">{blurb}</p>
-      <div>{children}</div>
+      <div className="mt-1">{children}</div>
     </div>
   )
 }

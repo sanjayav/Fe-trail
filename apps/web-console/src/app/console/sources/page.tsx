@@ -1,5 +1,7 @@
 import { listPresets } from '@/lib/api'
 import { FirePresetButton } from '@/components/console/FirePresetButton'
+import { PageHeader } from '@/components/console/PageHeader'
+import { fmtPcf, presetFacts } from '@/components/console/presetFacts'
 
 /**
  * Sources tab · Simulator sub-tab landing.
@@ -9,71 +11,96 @@ import { FirePresetButton } from '@/components/console/FirePresetButton'
 export default async function SourcesPage() {
   const presets = await listPresets()
   return (
-    <div className="px-8 py-8">
-      <header className="mb-2 flex items-baseline justify-between">
-        <h1 className="text-[28px] font-semibold leading-tight text-[var(--fg-default)]">
-          Sources · Simulator
-        </h1>
-        <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-          {presets.length} presets · auto-publish enabled
-        </span>
-      </header>
-      <p className="text-[14px] text-[var(--fg-muted)]">
-        Each preset is seeded with verified HZL values (DNV CFP, IZA Zinc Mark, Serentica 530 MW
-        renewables PDA, EPD-IES-0006472). Firing a preset creates a real DPP visible under the DPPs
-        tab and on the public viewer.
-      </p>
+    <div className="page">
+      <PageHeader
+        title="Data sources"
+        lede="Simulator presets seeded with verified HZL values (DNV CFP, IZA Zinc Mark, Serentica 530 MW renewables PDA, EPD-IES-0006472). Firing a preset runs the real pipeline and publishes a passport you can open in Passports and the public viewer."
+        actions={
+          presets.length > 0 ? (
+            <span className="chip chip-success">
+              {presets.length} preset{presets.length === 1 ? '' : 's'} · auto-publish on
+            </span>
+          ) : null
+        }
+      />
 
       {presets.length === 0 ? (
-        <div className="mt-8 rounded-[var(--radius-md)] border border-dashed border-[var(--surface-border)] bg-[var(--surface-recessed)] p-8 text-center text-[14px] text-[var(--fg-subtle)]">
-          API unreachable. Run <code className="font-mono">pnpm infra:up</code> then{' '}
-          <code className="font-mono">pnpm api:dev</code>.
+        <div className="panel px-6 py-14 text-center">
+          <p className="text-[14px] font-medium text-[var(--fg-default)]">No presets loaded</p>
+          <p className="mx-auto mt-1 max-w-md text-[13px] text-[var(--fg-subtle)]">
+            The API is unreachable. Run <code className="ident">pnpm infra:up</code> then{' '}
+            <code className="ident">pnpm api:dev</code>.
+          </p>
         </div>
       ) : (
-        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {presets.map((p) => (
-            <article
-              key={p.id}
-              className="flex flex-col rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-6"
-            >
-              <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-                {p.brand} · {p.form.replace(/_/g, ' ')}
-              </p>
-              <h2 className="mt-2 text-[16px] font-semibold text-[var(--fg-default)]">{p.label}</h2>
-              <p className="mt-2 text-[13px] leading-[1.5] text-[var(--fg-muted)]">{p.summary}</p>
-              <dl className="mt-5 grid grid-cols-3 gap-4 border-t border-[var(--surface-divider)] pt-5 text-[12px]">
-                <div>
-                  <dt className="text-[var(--fg-subtle)]">CFP</dt>
-                  <dd className="tabular mt-0.5 font-mono text-[14px] text-[var(--fg-default)]">
-                    {p.carbon.valueKgCo2ePerTonne.toLocaleString()}
-                  </dd>
-                  <dd className="text-[10px] text-[var(--fg-subtle)]">kg CO₂e/t</dd>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {presets.map((p) => {
+            const f = presetFacts(p)
+            const delta =
+              f.pcfKgPerKg !== null && f.industryKgPerKg
+                ? Math.round((f.pcfKgPerKg / f.industryKgPerKg - 1) * 100)
+                : null
+            return (
+              <article key={p.id} className="panel flex flex-col">
+                <div className="flex-1 px-[18px] pb-4 pt-4">
+                  <p className="text-[12px] text-[var(--fg-subtle)]">
+                    {f.name} · {f.form}
+                  </p>
+                  <h2 className="mt-1 text-[15px] font-semibold leading-snug text-[var(--fg-default)]">
+                    {p.label}
+                  </h2>
+                  <p className="mt-2 line-clamp-4 text-[13px] leading-[1.55] text-[var(--fg-muted)]">
+                    {p.summary}
+                  </p>
                 </div>
-                <div>
-                  <dt className="text-[var(--fg-subtle)]">vs industry</dt>
-                  <dd className="tabular mt-0.5 font-mono text-[14px] text-[var(--color-green)]">
-                    -
-                    {Math.round(
-                      (1 - p.carbon.valueKgCo2ePerTonne / p.carbon.industryAverageKgCo2ePerTonne) *
-                        100,
+                <dl className="grid grid-cols-3 border-t border-[var(--surface-divider)]">
+                  <Fact label="Carbon">
+                    {fmtPcf(f.pcfKgPerKg)}
+                    <span className="ml-1 text-[11px] font-normal text-[var(--fg-subtle)]">
+                      kg CO₂e/kg
+                    </span>
+                  </Fact>
+                  <Fact label="vs industry">
+                    {delta === null ? (
+                      '—'
+                    ) : (
+                      <span
+                        className={
+                          delta < 0
+                            ? 'text-[var(--status-success-fg)]'
+                            : delta > 0
+                              ? 'text-[var(--status-warn-fg)]'
+                              : undefined
+                        }
+                      >
+                        {delta > 0 ? '+' : delta < 0 ? '−' : ''}
+                        {Math.abs(delta)}%
+                      </span>
                     )}
-                    %
-                  </dd>
+                  </Fact>
+                  <Fact label="Recycled">
+                    {f.recycledPct === null ? '—' : `${f.recycledPct}%`}
+                  </Fact>
+                </dl>
+                <div className="flex items-center border-t border-[var(--surface-divider)] px-[18px] py-3">
+                  <FirePresetButton presetId={p.id} size="sm" />
                 </div>
-                <div>
-                  <dt className="text-[var(--fg-subtle)]">Recycled</dt>
-                  <dd className="tabular mt-0.5 font-mono text-[14px] text-[var(--fg-default)]">
-                    {p.recycledContent.totalPercent}%
-                  </dd>
-                </div>
-              </dl>
-              <div className="mt-6">
-                <FirePresetButton presetId={p.id} />
-              </div>
-            </article>
-          ))}
+              </article>
+            )
+          })}
         </div>
       )}
+    </div>
+  )
+}
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="px-[18px] py-3 [&+&]:border-l [&+&]:border-[var(--surface-divider)]">
+      <dt className="text-[12px] text-[var(--fg-subtle)]">{label}</dt>
+      <dd className="tabular mt-0.5 whitespace-nowrap text-[15px] font-semibold text-[var(--fg-default)]">
+        {children}
+      </dd>
     </div>
   )
 }

@@ -58,13 +58,13 @@ export function InviteMemberDialog({ grantableRoles, myEmail }: Props) {
 
   return (
     <>
-      <button type="button" onClick={open} className="invite-dlg__trigger">
-        <UserPlus className="h-3.5 w-3.5" /> Invite Member
+      <button type="button" onClick={open} className="btn-primary">
+        <UserPlus className="h-3.5 w-3.5" /> Invite member
       </button>
 
       {success && (
         <div className="invite-dlg__toast" role="status" aria-live="polite">
-          <ShieldCheck className="h-4 w-4 text-[var(--color-green,#16a34a)]" />
+          <ShieldCheck className="h-4 w-4 text-[var(--status-success-fg)]" />
           <span>{success}</span>
         </div>
       )}
@@ -82,9 +82,6 @@ export function InviteMemberDialog({ grantableRoles, myEmail }: Props) {
       >
         <div className="invite-dlg__panel">
           <header className="invite-dlg__head">
-            <div className="invite-dlg__head-icon">
-              <UserPlus className="h-4 w-4" />
-            </div>
             <div className="min-w-0 flex-1">
               <h2 className="invite-dlg__title">Invite a team member</h2>
               <p className="invite-dlg__sub">
@@ -170,14 +167,14 @@ export function InviteMemberDialog({ grantableRoles, myEmail }: Props) {
                 <button
                   type="button"
                   onClick={close}
-                  className="invite-dlg__btn invite-dlg__btn--ghost"
+                  className="btn-ghost"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={pending}
-                  className="invite-dlg__btn invite-dlg__btn--primary"
+                  className="btn-primary"
                 >
                   <Send className="h-3.5 w-3.5" />
                   {pending ? 'Sending…' : 'Send invitation'}
@@ -194,214 +191,158 @@ export function InviteMemberDialog({ grantableRoles, myEmail }: Props) {
 }
 
 const DIALOG_CSS = `
-.invite-dlg__trigger {
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 36px; padding: 0 14px;
-  border-radius: 8px;
-  background: var(--color-accent);
-  color: #fff;
-  font-size: 12px; font-weight: 600;
-  box-shadow: 0 6px 16px -4px rgba(15,76,129,0.45);
-  transition: opacity 150ms;
-}
-.invite-dlg__trigger:hover { opacity: 0.92; }
-
 .invite-dlg__toast {
   position: fixed;
-  top: 76px;
-  right: 28px;
+  top: 72px;
+  right: 24px;
   display: flex; align-items: center; gap: 10px;
-  padding: 12px 18px;
-  border-radius: 12px;
-  background: var(--surface-page);
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
   border: 1px solid var(--surface-border);
-  box-shadow: 0 12px 32px -8px rgba(15,23,42,0.18), 0 4px 8px -4px rgba(15,23,42,0.08);
-  font-size: 13px;
+  box-shadow: var(--shadow-popover);
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--fg-default);
   z-index: 60;
-  animation: invite-toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes invite-toast-in {
-  from { opacity: 0; transform: translateY(-12px); }
-  to   { opacity: 1; transform: translateY(0); }
 }
 
 .invite-dlg {
+  margin: auto;
   border: 0;
   padding: 0;
   background: transparent;
-  max-width: min(560px, 92vw);
+  max-width: min(520px, 94vw);
   width: 100%;
-  border-radius: 18px;
+  border-radius: var(--radius-xl);
 }
-.invite-dlg::backdrop {
-  background: rgba(15, 23, 42, 0.42);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-.invite-dlg[open] {
-  animation: invite-dlg-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes invite-dlg-in {
-  from { opacity: 0; transform: translateY(8px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
+.invite-dlg::backdrop { background: var(--surface-overlay); }
+.invite-dlg[open] { animation: invite-dlg-in var(--motion-fast) var(--ease-decelerate); }
+@keyframes invite-dlg-in { from { opacity: 0; } to { opacity: 1; } }
 
 .invite-dlg__panel {
-  background: var(--surface-page);
-  border-radius: 18px;
+  background: var(--surface-raised);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--surface-border);
-  box-shadow: 0 32px 80px -16px rgba(15,23,42,0.30), 0 8px 24px -8px rgba(15,23,42,0.12);
+  box-shadow: var(--shadow-overlay);
   overflow: hidden;
 }
 
 .invite-dlg__head {
-  display: flex; align-items: flex-start; gap: 14px;
-  padding: 22px 24px 16px;
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 18px 20px 14px;
   border-bottom: 1px solid var(--surface-divider);
-  background: linear-gradient(180deg, rgba(15,76,129,0.04), transparent 70%);
 }
-.invite-dlg__head-icon {
-  display: grid; place-items: center;
-  width: 38px; height: 38px;
-  border-radius: 11px;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  flex-shrink: 0;
-}
+.invite-dlg__head-icon { display: none; }
 .invite-dlg__title {
-  font-family: var(--font-display);
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-weight: 600;
   color: var(--fg-default);
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
 }
 .invite-dlg__sub {
-  margin-top: 4px;
-  font-size: 12.5px;
-  color: var(--fg-muted);
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--fg-subtle);
   line-height: 1.5;
 }
 .invite-dlg__close {
   display: grid; place-items: center;
-  width: 32px; height: 32px;
-  border-radius: 8px;
+  width: 30px; height: 30px;
+  border-radius: var(--radius-md);
   color: var(--fg-subtle);
-  transition: background 150ms, color 150ms;
+  transition: background var(--motion-fast), color var(--motion-fast);
 }
-.invite-dlg__close:hover {
-  background: var(--surface-hover);
-  color: var(--fg-default);
-}
+.invite-dlg__close:hover { background: var(--surface-hover); color: var(--fg-default); }
+.invite-dlg__close:focus-visible { box-shadow: var(--shadow-focus); outline: none; }
 
 .invite-dlg__form {
-  padding: 20px 24px 22px;
+  padding: 18px 20px 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-.invite-dlg__field {
-  display: flex; flex-direction: column; gap: 6px;
-}
+.invite-dlg__field { display: flex; flex-direction: column; gap: 6px; }
 .invite-dlg__label {
-  font-family: var(--font-mono);
-  font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase;
-  color: var(--fg-subtle);
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--fg-default);
+  padding: 0;
 }
 .invite-dlg__input {
-  height: 40px;
-  padding: 0 14px;
-  border-radius: 10px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--surface-border);
-  background: var(--surface-page);
-  font-size: 13.5px;
+  background: var(--surface-raised);
+  font-size: var(--text-sm);
   color: var(--fg-default);
   outline: none;
-  transition: border-color 150ms, box-shadow 150ms;
+  transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
-.invite-dlg__input:focus {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(15,76,129,0.12);
-}
+.invite-dlg__input::placeholder { color: var(--fg-faint); }
+.invite-dlg__input:hover { border-color: var(--surface-border-strong); }
+.invite-dlg__input:focus-visible { border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); outline: none; }
 
 .invite-dlg__roles { border: 0; padding: 0; margin: 0; }
 .invite-dlg__role-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 6px;
   margin-top: 6px;
 }
 .invite-dlg__role {
+  position: relative;
   display: flex; align-items: center; gap: 10px;
-  padding: 10px 12px;
-  border: 1.5px solid var(--surface-border);
-  border-radius: 10px;
-  background: var(--surface-page);
+  padding: 8px 10px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
   cursor: pointer;
-  transition: border-color 150ms, background 150ms, transform 100ms;
+  transition: border-color var(--motion-fast), background var(--motion-fast);
 }
-.invite-dlg__role:hover { background: var(--surface-canvas); }
-.invite-dlg__role:active { transform: scale(0.99); }
+.invite-dlg__role:hover { background: var(--surface-hover); }
 .invite-dlg__role input { position: absolute; opacity: 0; pointer-events: none; }
+.invite-dlg__role:has(input:focus-visible) { box-shadow: var(--shadow-focus); }
 .invite-dlg__role--checked {
   border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  box-shadow: 0 0 0 1px var(--color-accent);
+  background: var(--surface-selected);
 }
+.invite-dlg__role--checked:hover { background: var(--surface-selected); }
 .invite-dlg__role-glyph {
   display: grid; place-items: center;
-  width: 30px; height: 30px;
-  border-radius: 8px;
-  font-family: var(--font-mono);
-  font-size: 14px; font-weight: 700;
+  width: 24px; height: 24px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
   flex-shrink: 0;
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-fg);
 }
-.invite-dlg__role-glyph--accent { background: var(--color-accent-soft); color: var(--color-accent); }
-.invite-dlg__role-glyph--success { background: rgba(22,163,74,0.12); color: #166534; }
-.invite-dlg__role-glyph--warning { background: rgba(245,158,11,0.14); color: #92400e; }
-.invite-dlg__role-glyph--info { background: rgba(15,76,129,0.10); color: var(--color-accent); }
-.invite-dlg__role-glyph--neutral { background: var(--surface-hover); color: var(--fg-muted); }
+.invite-dlg__role--checked .invite-dlg__role-glyph { background: var(--surface-raised); color: var(--color-accent); }
 .invite-dlg__role-text { display: flex; flex-direction: column; min-width: 0; }
-.invite-dlg__role-name {
-  font-size: 12.5px; font-weight: 600;
-  color: var(--fg-default);
-}
-.invite-dlg__role-summary {
-  font-family: var(--font-mono);
-  font-size: 9.5px; letter-spacing: 0.1em;
-  color: var(--fg-muted);
-  text-transform: uppercase;
-}
+.invite-dlg__role-name { font-size: var(--text-sm); font-weight: 500; color: var(--fg-default); }
+.invite-dlg__role-summary { font-size: var(--text-xs); color: var(--fg-subtle); }
 
 .invite-dlg__permpreview {
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--surface-canvas);
-  border: 1px dashed var(--surface-border);
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-recessed);
+  border: 1px solid var(--surface-divider);
 }
-.invite-dlg__permpreview-label {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--fg-subtle);
-}
+.invite-dlg__permpreview-label { font-size: var(--text-xs); font-weight: 500; color: var(--fg-subtle); }
 .invite-dlg__permpreview-detail {
-  margin-top: 4px;
-  font-size: 12.5px;
+  margin-top: 2px;
+  font-size: var(--text-sm);
   color: var(--fg-default);
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .invite-dlg__error {
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: #FEF2F2;
-  border: 1px solid #FCA5A5;
-  color: #991B1B;
-  font-size: 12.5px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--status-danger-bg);
+  color: var(--status-danger-fg);
+  font-size: var(--text-sm);
 }
 
 .invite-dlg__foot {
@@ -410,36 +351,11 @@ const DIALOG_CSS = `
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 14px 16px;
-  margin: 4px -8px -10px;
+  padding: 14px 20px;
+  margin: 2px -20px 0;
   border-top: 1px solid var(--surface-divider);
+  background: var(--surface-recessed);
 }
-.invite-dlg__hint {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--fg-muted);
-}
+.invite-dlg__hint { font-size: var(--text-xs); color: var(--fg-subtle); }
 .invite-dlg__foot-actions { display: flex; gap: 8px; }
-.invite-dlg__btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  height: 38px;
-  padding: 0 16px;
-  border-radius: 10px;
-  font-size: 12.5px;
-  font-weight: 600;
-  transition: opacity 150ms, background 150ms;
-}
-.invite-dlg__btn--primary {
-  background: var(--color-accent);
-  color: #fff;
-  box-shadow: 0 6px 16px -4px rgba(15,76,129,0.45);
-}
-.invite-dlg__btn--primary:hover { opacity: 0.92; }
-.invite-dlg__btn--primary:disabled { opacity: 0.5; cursor: not-allowed; }
-.invite-dlg__btn--ghost {
-  border: 1px solid var(--surface-border);
-  background: var(--surface-page);
-  color: var(--fg-default);
-}
-.invite-dlg__btn--ghost:hover { background: var(--surface-hover); }
 `

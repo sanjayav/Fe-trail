@@ -1,21 +1,10 @@
 import type { Route } from 'next'
 import Link from 'next/link'
-import {
-  AlertTriangle,
-  ArrowRight,
-  CalendarClock,
-  CheckCircle2,
-  Clock,
-  Download,
-  FileSignature,
-  ShieldCheck,
-} from 'lucide-react'
-
-import { Badge, type BadgeTone } from '@dpp/ui'
+import { ArrowRight, CalendarClock, Download, FileSignature } from 'lucide-react'
 
 import { listAuditEntries, listDpps, type AuditEntry, type DppRow } from '@/lib/api'
 import { fetchAttributeMonitor } from '@/lib/monitoring-api'
-import { fetchPlantStatus, type Signal } from '@/lib/plant-monitor-api'
+import { fetchPlantStatus } from '@/lib/plant-monitor-api'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -59,10 +48,10 @@ const REGULATIONS: { name: string; reference: string; documentId: string }[] = [
   { name: 'Conflict Minerals (3TG)', reference: 'EU 2017/821', documentId: 'doc-reg-3tg' },
 ]
 
-const RISK_TONE: Record<string, BadgeTone> = {
-  LOW: 'success',
-  MEDIUM: 'warning',
-  HIGH: 'critical',
+const RISK_CHIP: Record<string, { label: string; cls: string }> = {
+  LOW: { label: 'Low risk', cls: 'chip-success' },
+  MEDIUM: { label: 'Medium risk', cls: 'chip-warn' },
+  HIGH: { label: 'High risk', cls: 'chip-danger' },
 }
 
 export default async function ComplianceReportPage() {
@@ -154,258 +143,237 @@ export default async function ComplianceReportPage() {
   ])
   const auditEvents = auditList.items.filter((e) => COMPLIANCE_ACTIONS.has(e.action)).slice(0, 6)
 
+  const verificationGroup = plantStatus.groups.find((g) => g.key === 'verification')
+  const breachCount = findings.filter((f) => f.severity === 'breach').length
+
   return (
-    <div className="px-8 py-8">
+    <div className="page">
       {/* ── Header ──────────────────────────────────────────────────── */}
-      <header className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-accent)]">
-            Operations · compliance
-          </p>
-          <h1 className="mt-1 text-[28px] font-semibold leading-tight text-[var(--fg-default)]">
-            Compliance Report
-          </h1>
-          <p className="mt-1 max-w-3xl text-[14px] text-[var(--fg-muted)]">
-            Live regulatory readiness across the passport population — every figure on this page
-            is sourced from issued DPPs, the manifest-attribute monitor, the plant signals, and
-            the hash-chained audit log. No shortcuts.
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="page-eyebrow">Operations · compliance</p>
+          <h1 className="page-title mt-1">Compliance report</h1>
+          <p className="page-lede">
+            Regulatory readiness across the passport population, sourced from issued passports,
+            the manifest-attribute monitor, plant signals and the hash-chained audit log.
           </p>
         </div>
         <div className="flex gap-2">
-          <Link
-            href="/api/portal/export"
-            className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-4 text-[12px] font-medium text-[var(--fg-default)] hover:bg-[var(--surface-hover)]"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export bundle
-          </Link>
-          <Link
-            href="/console/audit"
-            className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-4 text-[12px] font-medium text-white hover:opacity-90"
-          >
+          <Link href={'/console/audit' as Route} className="btn-ghost">
             <FileSignature className="h-3.5 w-3.5" />
             Audit trail
+          </Link>
+          <Link href={'/api/portal/export' as Route} className="btn-primary">
+            <Download className="h-3.5 w-3.5" />
+            Export bundle
           </Link>
         </div>
       </header>
 
-      {/* ── Deadline strip ──────────────────────────────────────────── */}
-      <DeadlineStrip deadlines={upcomingDeadlines} />
+      {/* ── Regulatory calendar ─────────────────────────────────────── */}
+      <DeadlineBanner deadlines={upcomingDeadlines} />
 
       {/* ── KPI strip ───────────────────────────────────────────────── */}
-      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        <KpiCard
-          icon={<ShieldCheck className="h-4 w-4" />}
-          label="Total DPPs"
-          value={totalPassports}
-          sub={`${anchored} anchored · ${pending + draft} in flight`}
-          tone="default"
+      <section
+        className="kpi-strip mb-6 max-lg:!grid-flow-row max-lg:grid-cols-2"
+        aria-label="Compliance summary"
+      >
+        <Kpi
+          label="Passports"
+          value={String(totalPassports)}
+          meta={`${anchored} anchored · ${pending + draft} in flight`}
         />
-        <KpiCard
-          icon={<CheckCircle2 className="h-4 w-4" />}
+        <Kpi
           label="Anchor rate"
-          value={`${overallCompliance}%`}
-          sub="Issued + signed envelope"
-          tone={overallCompliance >= 80 ? 'green' : overallCompliance >= 50 ? 'amber' : 'red'}
+          value={String(overallCompliance)}
+          unit="%"
+          meta="Issued with a signed envelope"
+          tone={overallCompliance >= 80 ? 'good' : overallCompliance >= 50 ? 'warn' : 'bad'}
         />
-        <KpiCard
-          icon={<CheckCircle2 className="h-4 w-4" />}
-          label="Mandatory-attr coverage"
-          value={`${attrCoveragePct}%`}
-          sub={`${attrTotals.fresh + attrTotals.stale}/${attrTotals.mandatory} attrs fresh or stale`}
-          tone={attrCoveragePct >= 80 ? 'green' : attrCoveragePct >= 50 ? 'amber' : 'red'}
+        <Kpi
+          label="Mandatory attribute coverage"
+          value={String(attrCoveragePct)}
+          unit="%"
+          meta={`${attrTotals.fresh + attrTotals.stale} of ${attrTotals.mandatory} fresh or stale`}
+          tone={attrCoveragePct >= 80 ? 'good' : attrCoveragePct >= 50 ? 'warn' : 'bad'}
         />
-        <KpiCard
-          icon={<AlertTriangle className="h-4 w-4" />}
+        <Kpi
           label="Open findings"
-          value={findings.length}
-          sub="Breaches + missing attrs"
-          tone={findings.filter((f) => f.severity === 'breach').length > 0 ? 'red' : findings.length > 0 ? 'amber' : 'green'}
+          value={String(findings.length)}
+          meta={
+            findings.length === 0
+              ? 'Nothing open'
+              : `${breachCount} breach${breachCount === 1 ? '' : 'es'} · ${findings.length - breachCount} missing`
+          }
+          tone={breachCount > 0 ? 'bad' : findings.length > 0 ? 'warn' : 'good'}
         />
-        <KpiCard
-          icon={<Clock className="h-4 w-4" />}
+        <Kpi
           label="Verifier feeds"
-          value={`${plantStatus.groups.find((g) => g.key === 'verification')?.ok ?? 0}/${plantStatus.groups.find((g) => g.key === 'verification')?.total ?? 0}`}
-          sub="Validity + DoD coverage"
-          tone={
-            (plantStatus.groups.find((g) => g.key === 'verification')?.breach ?? 0) > 0
-              ? 'red'
-              : 'green'
-          }
-        />
-        <KpiCard
-          icon={<CalendarClock className="h-4 w-4" />}
-          label="Next deadline"
-          value={
-            upcomingDeadlines.length > 0
-              ? `${Math.max(0, upcomingDeadlines[0]!.daysLeft)}d`
-              : '—'
-          }
-          sub={
-            upcomingDeadlines.length > 0
-              ? upcomingDeadlines[0]!.name.split(' · ')[0] ?? upcomingDeadlines[0]!.name
-              : 'Nothing in the calendar'
-          }
-          tone={
-            upcomingDeadlines.length > 0 && upcomingDeadlines[0]!.daysLeft <= 90
-              ? 'red'
-              : upcomingDeadlines.length > 0 && upcomingDeadlines[0]!.daysLeft <= 180
-                ? 'amber'
-                : 'default'
-          }
+          value={`${verificationGroup?.ok ?? 0}`}
+          unit={`/ ${verificationGroup?.total ?? 0}`}
+          meta="Validity and DoD coverage"
+          tone={(verificationGroup?.breach ?? 0) > 0 ? 'bad' : undefined}
         />
       </section>
 
       {/* ── Regulation status table ─────────────────────────────────── */}
-      <section className="mt-8 rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)]">
-        <header className="flex items-center justify-between border-b border-[var(--surface-border)] px-5 py-3">
+      <section className="panel mb-6" aria-labelledby="cr-regs">
+        <div className="panel-head">
           <div>
-            <h2 className="text-[14px] font-semibold text-[var(--fg-default)]">
+            <h2 id="cr-regs" className="panel-title">
               Regulation status
             </h2>
-            <p className="mt-0.5 text-[11px] text-[var(--fg-muted)]">
-              Each regulation rolled up against the issued passport population. Click the
-              evidence link to download the live declaration.
+            <p className="panel-sub">
+              {REGULATIONS.length} regulations rolled up against the issued passport population
             </p>
           </div>
-          <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-            {REGULATIONS.length} regulations
-          </span>
-        </header>
-        <table className="cr-table">
-          <thead>
-            <tr>
-              <th>Regulation</th>
-              <th>Reference</th>
-              <th>Coverage</th>
-              <th>Compliant DPPs</th>
-              <th>Status</th>
-              <th>Evidence</th>
-            </tr>
-          </thead>
-          <tbody>
-            {REGULATIONS.map((r) => {
-              const stat = regStats[r.name] ?? { compliant: 0, total: totalPassports, pct: 0 }
-              const tone: BadgeTone =
-                stat.pct >= 95 ? 'success' : stat.pct >= 60 ? 'warning' : 'critical'
-              const status = stat.pct >= 95 ? 'Compliant' : stat.pct >= 60 ? 'Partial' : 'At risk'
-              return (
-                <tr key={r.name}>
-                  <td>
-                    <p className="font-medium text-[var(--fg-default)]">{r.name}</p>
-                  </td>
-                  <td className="font-mono text-[11px] text-[var(--fg-muted)]">{r.reference}</td>
-                  <td>
-                    <div className="cr-bar">
-                      <span style={{ width: `${stat.pct}%`, background: barColor(stat.pct) }} />
-                    </div>
-                  </td>
-                  <td className="tabular font-mono text-[12px] text-[var(--fg-default)]">
-                    {stat.compliant} / {stat.total}{' '}
-                    <span className="text-[10px] text-[var(--fg-muted)]">({stat.pct}%)</span>
-                  </td>
-                  <td>
-                    <Badge tone={tone}>{status}</Badge>
-                  </td>
-                  <td>
-                    <a
-                      href={`/dpp-assets/docs/cfp-statement.pdf`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="cr-evidence-link"
-                      title={`Download ${r.name} evidence`}
-                    >
-                      PDF ↓
-                    </a>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="data-table min-w-[820px]">
+            <thead>
+              <tr>
+                <th>Regulation</th>
+                <th>Reference</th>
+                <th className="w-[220px]">Coverage</th>
+                <th>Status</th>
+                <th className="!text-right">Evidence</th>
+              </tr>
+            </thead>
+            <tbody>
+              {REGULATIONS.map((r) => {
+                const stat = regStats[r.name] ?? { compliant: 0, total: totalPassports, pct: 0 }
+                const chip =
+                  stat.pct >= 95
+                    ? { label: 'Compliant', cls: 'chip-success' }
+                    : stat.pct >= 60
+                      ? { label: 'Partial', cls: 'chip-warn' }
+                      : { label: 'At risk', cls: 'chip-danger' }
+                return (
+                  <tr key={r.name}>
+                    <td className="whitespace-nowrap font-medium !text-[var(--fg-default)]">
+                      {r.name}
+                    </td>
+                    <td className="whitespace-nowrap">
+                      <span className="ident">{r.reference}</span>
+                    </td>
+                    <td>
+                      <Meter
+                        pct={stat.pct}
+                        label={`${stat.compliant} / ${stat.total}`}
+                        aria={`${r.name} coverage`}
+                      />
+                    </td>
+                    <td>
+                      <span className={`chip ${chip.cls}`}>{chip.label}</span>
+                    </td>
+                    <td className="text-right">
+                      <a
+                        href={`/dpp-assets/docs/cfp-statement.pdf`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--fg-muted)] hover:text-[var(--color-accent)]"
+                        title={`Download ${r.name} evidence`}
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        PDF
+                      </a>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      {/* ── Two-column: Product readiness · Verifier-cert tracker ───── */}
-      <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
-        {/* Product readiness */}
-        <article className="rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5">
-          <header className="mb-4 flex items-baseline justify-between">
-            <h2 className="text-[14px] font-semibold text-[var(--fg-default)]">
-              Per-product passport readiness
-            </h2>
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-              {productReadiness.length} products
-            </span>
-          </header>
+      {/* ── Product readiness · verifier credentials ────────────────── */}
+      <section className="mb-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
+        <article className="panel min-w-0" aria-labelledby="cr-products">
+          <div className="panel-head">
+            <div>
+              <h2 id="cr-products" className="panel-title">
+                Passport readiness by product
+              </h2>
+              <p className="panel-sub">
+                {productReadiness.length} product{productReadiness.length === 1 ? '' : 's'} ·
+                share of passports anchored
+              </p>
+            </div>
+          </div>
           {productReadiness.length === 0 ? (
-            <p className="text-[12px] italic text-[var(--fg-muted)]">No DPPs issued yet.</p>
+            <p className="px-[18px] py-10 text-center text-[13px] text-[var(--fg-subtle)]">
+              No passports issued yet.
+            </p>
           ) : (
-            <ul className="space-y-3">
-              {productReadiness.map((p) => (
-                <li
-                  key={p.name}
-                  className="flex items-center gap-4 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-4 py-3"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-medium text-[var(--fg-default)]">{p.name}</p>
-                    <p className="mt-0.5 text-[11px] text-[var(--fg-muted)]">
-                      {p.anchored} anchored · {p.pending} pending · {p.draft} draft
-                    </p>
-                    <div className="cr-bar mt-2">
-                      <span style={{ width: `${p.compliancePct}%`, background: barColor(p.compliancePct) }} />
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Badge tone={RISK_TONE[p.risk] ?? 'neutral'}>{p.risk} risk</Badge>
-                    <span className="tabular font-mono text-[14px] font-semibold text-[var(--fg-default)]">
-                      {p.compliancePct}%
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <div className="overflow-x-auto">
+              <table className="data-table min-w-[560px]">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th className="w-[180px]">Anchored</th>
+                    <th>Risk</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {productReadiness.map((p) => {
+                    const risk = RISK_CHIP[p.risk] ?? { label: p.risk, cls: 'chip-neutral' }
+                    return (
+                      <tr key={p.name}>
+                        <td className="max-w-[320px]">
+                          <p className="truncate font-medium text-[var(--fg-default)]" title={p.name}>
+                            {p.name}
+                          </p>
+                          <p className="tabular text-[12px] text-[var(--fg-subtle)]">
+                            {p.anchored} anchored · {p.pending} pending · {p.draft} draft
+                          </p>
+                        </td>
+                        <td>
+                          <Meter pct={p.compliancePct} label={`${p.compliancePct}%`} aria={`${p.name} readiness`} />
+                        </td>
+                        <td>
+                          <span className={`chip ${risk.cls}`}>{risk.label}</span>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
           )}
         </article>
 
-        {/* Verifier credential expiry */}
-        <article className="rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5">
-          <header className="mb-4 flex items-baseline justify-between">
-            <h2 className="text-[14px] font-semibold text-[var(--fg-default)]">
-              Verifier credentials
-            </h2>
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-              days remaining
-            </span>
-          </header>
+        <article className="panel min-w-0" aria-labelledby="cr-verifiers">
+          <div className="panel-head">
+            <div>
+              <h2 id="cr-verifiers" className="panel-title">
+                Verifier credentials
+              </h2>
+              <p className="panel-sub">Days until each credential expires</p>
+            </div>
+          </div>
           {verificationSignals.length === 0 ? (
-            <p className="text-[12px] italic text-[var(--fg-muted)]">
+            <p className="px-[18px] py-10 text-center text-[13px] text-[var(--fg-subtle)]">
               No verifier signals available.
             </p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="divide-y divide-[var(--surface-divider)]">
               {verificationSignals.map((s) => {
                 const days = Math.round(s.value ?? 0)
-                const tone =
+                const cls =
                   s.status === 'breach' || days < 90
-                    ? 'critical'
+                    ? 'chip-danger'
                     : s.status === 'warn' || days < 180
-                      ? 'warning'
-                      : 'success'
+                      ? 'chip-warn'
+                      : 'chip-success'
                 return (
-                  <li
-                    key={s.key}
-                    className="flex items-center gap-3 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-2"
-                  >
-                    <span className={`cr-dot cr-dot--${s.status}`} aria-hidden />
+                  <li key={s.key} className="flex items-center gap-3 px-[18px] py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[12.5px] font-medium text-[var(--fg-default)]">
-                        {s.label}
-                      </p>
-                      <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
+                      <p className="text-[13px] font-medium text-[var(--fg-default)]">{s.label}</p>
+                      <p className="mt-0.5 text-[12px] text-[var(--fg-subtle)]">
                         {s.regulatoryAnchor ?? s.key}
                       </p>
                     </div>
-                    <Badge tone={tone}>{days} d</Badge>
+                    <span className={`chip ${cls} tabular`}>{days} days</span>
                   </li>
                 )
               })}
@@ -415,73 +383,87 @@ export default async function ComplianceReportPage() {
       </section>
 
       {/* ── Findings + recent audit ─────────────────────────────────── */}
-      <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Open findings */}
-        <article className="rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5">
-          <header className="mb-3 flex items-baseline justify-between">
-            <h2 className="text-[14px] font-semibold text-[var(--fg-default)]">
-              Open findings ({findings.length})
-            </h2>
+      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
+        <article className="panel min-w-0" aria-labelledby="cr-findings">
+          <div className="panel-head">
+            <div>
+              <h2 id="cr-findings" className="panel-title">
+                Open findings
+                <span className="tabular ml-2 font-normal text-[var(--fg-subtle)]">
+                  {findings.length}
+                </span>
+              </h2>
+              <p className="panel-sub">Plant-signal breaches and missing mandatory attributes</p>
+            </div>
             <Link
               href={'/console/monitoring' as Route}
-              className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-accent)] hover:underline"
+              className="whitespace-nowrap text-[13px] font-medium text-[var(--color-accent)] hover:underline"
             >
               Open monitor →
             </Link>
-          </header>
+          </div>
           {findings.length === 0 ? (
-            <p className="text-[12px] italic text-[var(--fg-muted)]">
-              No open findings — coverage is at 100%.
+            <p className="px-[18px] py-10 text-center text-[13px] text-[var(--fg-subtle)]">
+              No open findings · mandatory coverage is complete.
             </p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="divide-y divide-[var(--surface-divider)]">
               {findings.slice(0, 8).map((f) => (
                 <li key={f.id}>
-                  <Link href={f.href} className="cr-finding">
-                    <Badge tone={f.severity === 'breach' ? 'critical' : 'warning'}>
-                      {f.severity}
-                    </Badge>
+                  <Link
+                    href={f.href}
+                    className="group flex items-start gap-3 px-[18px] py-3 transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:[box-shadow:inset_0_0_0_2px_var(--color-accent)]"
+                  >
+                    <span
+                      className={`chip ${f.severity === 'breach' ? 'chip-danger' : 'chip-warn'} mt-px w-[68px] justify-center`}
+                    >
+                      {f.severity === 'breach' ? 'Breach' : 'Missing'}
+                    </span>
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium text-[var(--fg-default)]">{f.title}</p>
-                      <p className="mt-0.5 text-[11px] text-[var(--fg-muted)]">{f.detail}</p>
-                      {f.anchor && (
-                        <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-                          {f.anchor}
-                        </p>
-                      )}
+                      <p className="text-[13px] font-medium text-[var(--fg-default)]">{f.title}</p>
+                      <p className="mt-0.5 truncate text-[12px] text-[var(--fg-subtle)]">
+                        {f.detail}
+                        {f.anchor ? ` · ${f.anchor}` : ''}
+                      </p>
                     </div>
-                    <ArrowRight className="h-3.5 w-3.5 text-[var(--fg-subtle)]" />
+                    <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-[var(--fg-faint)] group-hover:text-[var(--fg-muted)]" />
                   </Link>
                 </li>
               ))}
             </ul>
           )}
           {findings.length > 8 && (
-            <p className="mt-3 text-[11px] text-[var(--fg-muted)]">
-              + {findings.length - 8} more · open Attribute Monitor for the full list.
+            <p className="border-t border-[var(--surface-divider)] px-[18px] py-3 text-[12px] text-[var(--fg-subtle)]">
+              {findings.length - 8} more in the{' '}
+              <Link href={'/console/monitoring' as Route} className="text-[var(--color-accent)] hover:underline">
+                attribute monitor
+              </Link>
+              .
             </p>
           )}
         </article>
 
-        {/* Recent audit events */}
-        <article className="rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5">
-          <header className="mb-3 flex items-baseline justify-between">
-            <h2 className="text-[14px] font-semibold text-[var(--fg-default)]">
-              Recent compliance events
-            </h2>
+        <article className="panel min-w-0" aria-labelledby="cr-events">
+          <div className="panel-head">
+            <div>
+              <h2 id="cr-events" className="panel-title">
+                Recent compliance events
+              </h2>
+              <p className="panel-sub">Issuance, withdrawal, rollover and credential changes</p>
+            </div>
             <Link
               href={'/console/audit' as Route}
-              className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-accent)] hover:underline"
+              className="whitespace-nowrap text-[13px] font-medium text-[var(--color-accent)] hover:underline"
             >
               Open audit →
             </Link>
-          </header>
+          </div>
           {auditEvents.length === 0 ? (
-            <p className="text-[12px] italic text-[var(--fg-muted)]">
+            <p className="px-[18px] py-10 text-center text-[13px] text-[var(--fg-subtle)]">
               No compliance-relevant events in the recent window.
             </p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="divide-y divide-[var(--surface-divider)]">
               {auditEvents.map((e) => (
                 <AuditRow key={e.id} entry={e} />
               ))}
@@ -489,110 +471,143 @@ export default async function ComplianceReportPage() {
           )}
         </article>
       </section>
-
-      <style>{CR_CSS}</style>
     </div>
   )
 }
 
 // ── Components ──────────────────────────────────────────────────────────
 
-function DeadlineStrip({
+function DeadlineBanner({
   deadlines,
 }: {
   deadlines: { name: string; date: string; reference: string; daysLeft: number }[]
 }) {
-  if (deadlines.length === 0) return null
+  if (deadlines.length === 0) {
+    return (
+      <section
+        className="mb-6 flex items-center gap-2 rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-raised)] px-4 py-3 text-[13px] text-[var(--fg-muted)]"
+        aria-label="Regulatory calendar"
+      >
+        <CalendarClock className="h-4 w-4 text-[var(--fg-subtle)]" />
+        No regulatory deadlines in the calendar.
+      </section>
+    )
+  }
   return (
-    <ul className="cr-deadlines">
-      {deadlines.map((d) => {
-        const tone =
-          d.daysLeft < 0
-            ? 'breach'
-            : d.daysLeft <= 90
-              ? 'breach'
+    <section
+      className="mb-6 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-raised)]"
+      aria-label="Regulatory calendar"
+    >
+      <ul className="divide-y divide-[var(--surface-divider)]">
+        {deadlines.map((d) => {
+          const cls =
+            d.daysLeft < 0 || d.daysLeft <= 90
+              ? 'chip-danger'
               : d.daysLeft <= 180
-                ? 'warn'
-                : 'ok'
-        return (
-          <li key={d.name + d.date} className={`cr-deadline cr-deadline--${tone}`}>
-            <CalendarClock className="cr-deadline-icon h-4 w-4" />
-            <div className="min-w-0">
-              <p className="cr-deadline-name">{d.name}</p>
-              <p className="cr-deadline-meta">
-                {d.date} · {d.reference}
+                ? 'chip-warn'
+                : 'chip-neutral'
+          return (
+            <li key={d.name + d.date} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+              <CalendarClock className="h-4 w-4 shrink-0 text-[var(--fg-subtle)]" aria-hidden />
+              <p className="min-w-0 flex-1 basis-[240px] text-[13px]">
+                <span className="font-medium text-[var(--fg-default)]">{d.name}</span>
+                <span className="text-[var(--fg-subtle)]"> · {d.reference}</span>
               </p>
-            </div>
-            <p className="cr-deadline-days">
-              {d.daysLeft < 0 ? 'OVERDUE' : `${d.daysLeft}d`}
-            </p>
-          </li>
-        )
-      })}
-    </ul>
+              <span className="tabular text-[13px] text-[var(--fg-muted)]">{formatDay(d.date)}</span>
+              <span className={`chip ${cls} tabular`}>
+                {d.daysLeft < 0 ? 'Overdue' : `${d.daysLeft} days`}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }
 
-function KpiCard({
-  icon,
+function Kpi({
   label,
   value,
-  sub,
+  unit,
+  meta,
   tone,
 }: {
-  icon?: React.ReactNode
   label: string
-  value: string | number
-  sub: string
-  tone: 'default' | 'green' | 'amber' | 'red'
+  value: string
+  unit?: string
+  meta?: string
+  tone?: 'good' | 'warn' | 'bad'
 }) {
-  const accent =
-    tone === 'green'
-      ? 'var(--color-green, #16a34a)'
-      : tone === 'amber'
-        ? 'var(--color-amber, #d97706)'
-        : tone === 'red'
-          ? 'var(--color-red, #dc2626)'
-          : 'var(--color-accent)'
+  const metaCls =
+    tone === 'good'
+      ? '!text-[var(--status-success-fg)]'
+      : tone === 'warn'
+        ? '!text-[var(--status-warn-fg)]'
+        : tone === 'bad'
+          ? '!text-[var(--status-danger-fg)]'
+          : ''
   return (
-    <article className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-4">
-      <div className="flex items-center gap-2">
-        {icon && (
-          <span style={{ color: accent }} aria-hidden>
-            {icon}
-          </span>
-        )}
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--fg-subtle)]">
-          {label}
-        </p>
-      </div>
-      <p
-        className="tabular mt-2 font-mono text-[24px] font-semibold leading-none"
-        style={{ color: accent }}
-      >
+    <div className="kpi">
+      <p className="kpi-label">{label}</p>
+      <p className="kpi-value">
         {value}
+        {unit ? <span className="kpi-unit">{unit}</span> : null}
       </p>
-      <p className="mt-1 text-[11px] leading-snug text-[var(--fg-muted)]">{sub}</p>
-    </article>
+      {meta ? <p className={`kpi-meta ${metaCls}`}>{meta}</p> : null}
+    </div>
+  )
+}
+
+function Meter({ pct, label, aria }: { pct: number; label: string; aria: string }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <div
+        className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--obsidian-3)]"
+        role="meter"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct}
+        aria-label={aria}
+      >
+        <div className="h-full rounded-full" style={{ width: `${pct}%`, background: barColor(pct) }} />
+      </div>
+      <span className="tabular min-w-[52px] text-right text-[12px] text-[var(--fg-default)]">
+        {label}
+      </span>
+    </div>
   )
 }
 
 function AuditRow({ entry }: { entry: AuditEntry }) {
   return (
-    <li className="cr-audit-row">
-      <span className={`cr-dot cr-dot--${entry.severity}`} aria-hidden />
+    <li className="flex items-start gap-3 px-[18px] py-3">
+      <span
+        className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full"
+        style={{ background: DOT[entry.severity] ?? 'var(--fg-faint)' }}
+        aria-hidden
+      />
       <div className="min-w-0 flex-1">
-        <p className="font-mono text-[11.5px] text-[var(--fg-default)]">{entry.action}</p>
-        <p className="mt-0.5 text-[10.5px] text-[var(--fg-muted)]">
+        <p className="font-mono text-[12px] text-[var(--fg-default)]">{entry.action}</p>
+        <p className="mt-0.5 truncate text-[12px] text-[var(--fg-subtle)]" title={entry.targetId ?? undefined}>
           {entry.targetKind}
           {entry.targetId ? ` · ${entry.targetId}` : ''} · {entry.actorId ?? entry.actorKind}
         </p>
       </div>
-      <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
+      <span className="tabular shrink-0 whitespace-nowrap text-[12px] text-[var(--fg-subtle)]">
         {relTime(entry.occurredAt)}
       </span>
     </li>
   )
+}
+
+const DOT: Record<string, string> = {
+  ok: 'var(--status-success-fg)',
+  warn: 'var(--color-trail-amber)',
+  breach: 'var(--status-danger-fg)',
+  error: 'var(--status-danger-fg)',
+  critical: 'var(--status-danger-fg)',
+  info: 'var(--color-accent)',
+  notice: 'var(--color-accent)',
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────
@@ -668,9 +683,15 @@ function severityRank(s: 'breach' | 'warn'): number {
 }
 
 function barColor(pct: number): string {
-  if (pct >= 80) return 'var(--color-green, #16a34a)'
-  if (pct >= 50) return 'var(--color-amber, #d97706)'
-  return 'var(--color-red, #dc2626)'
+  if (pct >= 80) return 'var(--color-accent)'
+  if (pct >= 50) return 'var(--color-trail-amber)'
+  return 'var(--status-danger-fg)'
+}
+
+function formatDay(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`)
+  if (Number.isNaN(d.valueOf())) return iso
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
 }
 
 function formatNumber(v: number | null): string {
@@ -705,145 +726,3 @@ function relTime(iso: string): string {
   const days = Math.round(hrs / 24)
   return `${days}d ago`
 }
-
-const CR_CSS = `
-.cr-deadlines {
-  display: grid;
-  gap: 8px;
-  grid-template-columns: 1fr;
-  list-style: none; padding: 0; margin: 0;
-}
-@media (min-width: 720px) { .cr-deadlines { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1100px) { .cr-deadlines { grid-template-columns: repeat(4, 1fr); } }
-.cr-deadline {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--surface-border);
-  background: var(--surface-page);
-}
-.cr-deadline--breach { border-color: color-mix(in srgb, var(--color-red, #dc2626) 50%, var(--surface-border)); background: color-mix(in srgb, var(--color-red, #dc2626) 4%, var(--surface-page)); }
-.cr-deadline--warn   { border-color: color-mix(in srgb, var(--color-amber, #d97706) 50%, var(--surface-border)); background: color-mix(in srgb, var(--color-amber, #d97706) 4%, var(--surface-page)); }
-.cr-deadline--ok     { border-color: color-mix(in srgb, var(--color-green, #16a34a) 30%, var(--surface-border)); }
-.cr-deadline-icon { color: var(--fg-subtle); }
-.cr-deadline--breach .cr-deadline-icon { color: var(--color-red, #dc2626); }
-.cr-deadline--warn   .cr-deadline-icon { color: var(--color-amber, #d97706); }
-.cr-deadline--ok     .cr-deadline-icon { color: var(--color-green, #16a34a); }
-.cr-deadline-name {
-  font-size: 12.5px; font-weight: 600; color: var(--fg-default);
-  line-height: 1.2;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.cr-deadline-meta {
-  margin-top: 1px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.06em;
-  color: var(--fg-muted);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.cr-deadline-days {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-.cr-deadline--breach .cr-deadline-days { color: var(--color-red, #dc2626); }
-.cr-deadline--warn   .cr-deadline-days { color: var(--color-amber, #d97706); }
-.cr-deadline--ok     .cr-deadline-days { color: var(--color-green, #16a34a); }
-
-.cr-bar {
-  position: relative;
-  height: 6px;
-  background: var(--surface-recessed);
-  border-radius: 9999px;
-  overflow: hidden;
-  width: 100%;
-}
-.cr-bar > span { position: absolute; inset: 0 auto 0 0; display: block; }
-
-.cr-table { width: 100%; border-collapse: collapse; }
-.cr-table thead { background: var(--surface-recessed); }
-.cr-table th {
-  text-align: left;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--fg-subtle);
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--surface-border);
-}
-.cr-table td {
-  padding: 12px 14px;
-  vertical-align: middle;
-  border-bottom: 1px solid var(--surface-border);
-  font-size: 13px;
-  color: var(--fg-default);
-}
-.cr-table tr:last-child td { border-bottom: 0; }
-.cr-table tr:hover td { background: var(--surface-hover); }
-.cr-evidence-link {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--color-accent);
-  text-decoration: none;
-  padding: 3px 8px;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, var(--surface-border));
-  border-radius: 4px;
-}
-.cr-evidence-link:hover {
-  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
-  border-color: var(--color-accent);
-}
-
-.cr-finding {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 14px;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--surface-border);
-  background: var(--surface-page);
-  text-decoration: none;
-  color: inherit;
-  transition: border-color 150ms ease, background 150ms ease;
-}
-.cr-finding:hover { border-color: var(--color-accent); background: var(--surface-hover); }
-
-.cr-audit-row {
-  display: grid;
-  grid-template-columns: 12px minmax(0, 1fr) auto;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--surface-border);
-  background: var(--surface-page);
-}
-
-.cr-dot {
-  display: inline-block;
-  width: 9px; height: 9px;
-  border-radius: 9999px;
-  background: var(--surface-border);
-  margin-top: 4px;
-}
-.cr-dot--ok      { background: var(--color-green, #16a34a); }
-.cr-dot--warn    { background: var(--color-amber, #d97706); }
-.cr-dot--breach  { background: var(--color-red, #dc2626); }
-.cr-dot--no_data { background: var(--fg-subtle); }
-.cr-dot--info    { background: var(--color-accent); }
-.cr-dot--notice  { background: var(--color-accent); }
-.cr-dot--debug   { background: var(--fg-subtle); }
-.cr-dot--error   { background: var(--color-red, #dc2626); }
-.cr-dot--critical{ background: var(--color-red, #dc2626); }
-`

@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
   Cpu,
   Factory,
   Info,
@@ -13,6 +14,10 @@ import {
   Zap,
 } from 'lucide-react'
 
+import type { BadgeTone } from '@dpp/ui'
+
+import { Chip } from '@/components/console/Chip'
+import { PageHeader } from '@/components/console/PageHeader'
 import {
   fetchPlantStatus,
   type GroupRollup,
@@ -54,11 +59,11 @@ export default async function PlantMonitorPage() {
 
   if (snap.accessDenied) {
     return (
-      <div className="px-8 py-12">
-        <div className="mx-auto max-w-2xl rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-10 text-center">
-          <AlertTriangle className="mx-auto h-8 w-8 text-[var(--color-amber,#d97706)]" />
-          <h1 className="mt-3 text-[20px] font-semibold text-[var(--fg-default)]">Access denied</h1>
-          <p className="mt-2 text-[13px] text-[var(--fg-muted)]">
+      <div className="page">
+        <div className="panel mx-auto max-w-xl px-8 py-12 text-center">
+          <AlertTriangle className="mx-auto h-6 w-6 text-[var(--status-warn-fg)]" aria-hidden />
+          <h1 className="mt-3 text-[16px] font-semibold text-[var(--fg-default)]">Access denied</h1>
+          <p className="mt-1 text-[13px] text-[var(--fg-subtle)]">
             Plant monitor is restricted to tenant auditors and admins.
           </p>
         </div>
@@ -78,35 +83,48 @@ export default async function PlantMonitorPage() {
         : live.length > 0
           ? 'ok'
           : 'no_data'
+  const pct = snap.signals.length === 0 ? 0 : Math.round((live.length / snap.signals.length) * 100)
 
   return (
-    <div className="px-8 py-8">
-      <Hero status={overall} snap={snap} liveCount={live.length} totalCount={snap.signals.length} />
+    <div className="page">
+      <PageHeader
+        title="Plant monitor"
+        lede={
+          <>
+            {snap.plantName || 'Smelter'} · {live.length} of {snap.signals.length} process signals
+            ({pct}%) are wired to live passport data. The rest are reference targets the platform
+            will read once field instrumentation lands — only live signals raise alerts.
+          </>
+        }
+        actions={
+          <span className="text-[12px] text-[var(--fg-subtle)]">
+            Generated {relTime(snap.generatedAt)} · {snap.lineCount} line{snap.lineCount === 1 ? '' : 's'}
+          </span>
+        }
+      />
 
-      <DataTierBanner live={live.length} total={snap.signals.length} />
+      <Verdict status={overall} alerts={liveAlerts} />
 
       {/* Live signals — the only numbers an operator can act on today. */}
-      <section className="mt-6">
-        <header className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-[14px] font-semibold text-[var(--fg-default)]">
-            Live signals
-            <span className="ml-2 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-              {live.length}
-            </span>
-          </h2>
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-            sourced from issued DPP bodies — every value here is auditable
-          </p>
+      <section className="panel mb-6 overflow-hidden">
+        <header className="panel-head">
+          <div>
+            <p className="panel-title">Live signals</p>
+            <p className="panel-sub">Aggregated from issued passport bodies · every value is auditable</p>
+          </div>
+          <span className="tabular text-[12px] text-[var(--fg-subtle)]">{live.length}</span>
         </header>
         {live.length === 0 ? (
-          <EmptyState
-            title="No live signals yet"
-            body="Issue a few cast events and these tiles will populate as the platform aggregates them."
-          />
+          <div className="px-6 py-12 text-center">
+            <p className="text-[14px] font-medium text-[var(--fg-default)]">No live signals yet</p>
+            <p className="mt-1 text-[13px] text-[var(--fg-subtle)]">
+              Issue a few cast events and these will populate as the platform aggregates them.
+            </p>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-px bg-[var(--surface-divider)] md:grid-cols-2 xl:grid-cols-4">
             {live.map((s) => (
-              <SignalTile key={s.key} signal={s} variant="live" />
+              <LiveTile key={s.key} signal={s} />
             ))}
           </div>
         )}
@@ -114,46 +132,37 @@ export default async function PlantMonitorPage() {
 
       {/* Active alerts — only from live data, otherwise it's noise */}
       {liveAlerts.length > 0 && (
-        <section className="mt-6 rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)]">
-          <header className="flex items-center justify-between border-b border-[var(--surface-border)] px-5 py-3">
-            <div className="flex items-center gap-2">
-              <AlertTriangle
-                className="h-4 w-4"
-                style={{
-                  color:
-                    liveAlerts.some((s) => s.status === 'breach')
-                      ? 'var(--color-red, #dc2626)'
-                      : 'var(--color-amber, #d97706)',
-                }}
-              />
-              <h2 className="text-[14px] font-semibold text-[var(--fg-default)]">
-                Active alerts ({liveAlerts.length})
-              </h2>
+        <section className="panel mb-6 scroll-mt-20 overflow-hidden" id="alerts">
+          <header className="panel-head">
+            <div>
+              <p className="panel-title">Active alerts</p>
+              <p className="panel-sub">Live signals outside their operating band</p>
             </div>
+            <span className="tabular text-[12px] text-[var(--fg-subtle)]">{liveAlerts.length}</span>
           </header>
-          <ul>
+          <ul className="divide-y divide-[var(--surface-divider)]">
             {liveAlerts.map((s) => (
               <li key={s.key}>
                 <Link
                   href={`/console/plant-monitor/${encodeURIComponent(s.key)}` as Route}
-                  className="alert-row"
+                  className="grid grid-cols-[minmax(0,1fr)_auto_auto_16px] items-center gap-4 px-[18px] py-3 transition-colors hover:bg-[var(--surface-hover)]"
                 >
-                  <span className={`pm-dot pm-dot--${s.status}`} aria-hidden />
                   <div className="min-w-0">
-                    <p className="font-medium text-[var(--fg-default)]">{s.label}</p>
-                    <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
+                    <p className="truncate text-[13px] font-medium text-[var(--fg-default)]">{s.label}</p>
+                    <p className="mt-0.5 truncate text-[12px] text-[var(--fg-subtle)]">
                       {GROUP_LABEL[s.group]}
                       {s.regulatoryAnchor ? ` · ${s.regulatoryAnchor}` : ''}
                     </p>
                   </div>
-                  <p className="alert-row-value">
-                    <span className="tabular font-mono text-[14px] font-semibold text-[var(--fg-default)]">
-                      {formatNumber(s.value)}
-                    </span>{' '}
-                    <span className="text-[11px] text-[var(--fg-muted)]">{s.unit}</span>
+                  <p className="tabular whitespace-nowrap text-right text-[13px] max-sm:hidden">
+                    <span className="font-semibold text-[var(--fg-default)]">{formatNumber(s.value)}</span>{' '}
+                    <span className="text-[12px] text-[var(--fg-subtle)]">{s.unit}</span>
+                    <span className="block text-[12px] text-[var(--fg-subtle)]">
+                      target {formatBand(s.targetMin, s.targetMax, s.unit)}
+                    </span>
                   </p>
-                  <span className={`pm-pill pm-pill--${s.status}`}>{STATUS_LABEL[s.status]}</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[var(--fg-subtle)]" />
+                  <Chip tone={STATUS_TONE[s.status]}>{STATUS_LABEL[s.status]}</Chip>
+                  <ArrowRight className="h-3.5 w-3.5 text-[var(--fg-faint)]" aria-hidden />
                 </Link>
               </li>
             ))}
@@ -162,52 +171,42 @@ export default async function PlantMonitorPage() {
       )}
 
       {/* Reference targets — collapsed by default · the BMS roadmap */}
-      <details className="mt-8 rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)]">
-        <summary className="pm-summary">
+      <details className="panel group mb-6 overflow-hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-[18px] py-4 [&::-webkit-details-marker]:hidden">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
-              Reference targets · pre-instrumentation
-            </p>
-            <p className="mt-1 text-[14px] font-semibold text-[var(--fg-default)]">
-              {targets.length} signals waiting for sensor commissioning
-            </p>
-            <p className="mt-1 max-w-3xl text-[12px] text-[var(--fg-muted)]">
-              These are the operating bands HZL will monitor once the SCADA, MES, and ledger
-              feeds are wired in. Each tile shows the target band and the planned data
-              lineage. Open one to see the spec.
+            <p className="panel-title">Reference targets · {targets.length} awaiting sensor commissioning</p>
+            <p className="panel-sub mt-0.5 max-w-3xl">
+              Operating bands HZL will monitor once the SCADA, MES and ledger feeds are wired in.
+              Not operating data — open one for its spec and planned lineage.
             </p>
           </div>
-          <span className="pm-summary-chev" aria-hidden>
-            ▾
-          </span>
+          <ChevronDown
+            className="h-4 w-4 shrink-0 text-[var(--fg-subtle)] transition-transform group-open:rotate-180"
+            aria-hidden
+          />
         </summary>
-        <div className="border-t border-[var(--surface-border)] p-5">
+        <div className="border-t border-[var(--surface-divider)]">
           <GroupedTargets signals={targets} groups={snap.groups} />
         </div>
       </details>
 
       {/* Always-visible explainer of how data flows in */}
       <CollectionLanes />
-
-      <style>{PM_CSS}</style>
     </div>
   )
 }
 
 // ── Components ──────────────────────────────────────────────────────────
 
-function Hero({
-  status,
-  snap,
-  liveCount,
-  totalCount,
-}: {
-  status: SignalStatus
-  snap: { plantName: string; lineCount: number; generatedAt: string }
-  liveCount: number
-  totalCount: number
-}) {
-  const verdictHeadline =
+const STATUS_TONE: Record<SignalStatus, BadgeTone> = {
+  ok: 'success',
+  warn: 'warning',
+  breach: 'critical',
+  no_data: 'neutral',
+}
+
+function Verdict({ status, alerts }: { status: SignalStatus; alerts: Signal[] }) {
+  const headline =
     status === 'breach'
       ? 'A live signal has breached its target band'
       : status === 'warn'
@@ -215,205 +214,174 @@ function Hero({
         : status === 'no_data'
           ? 'No live signals available yet'
           : 'All live signals nominal'
-  const VerdictIcon = status === 'ok' ? CheckCircle2 : AlertTriangle
+  const bad = status === 'breach' || status === 'warn'
+  const box =
+    status === 'breach'
+      ? 'border-[var(--status-danger-bg)] bg-[var(--status-danger-bg)] text-[var(--status-danger-fg)]'
+      : status === 'warn'
+        ? 'border-[var(--status-warn-bg)] bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]'
+        : 'border-[var(--surface-border)] bg-[var(--surface-raised)] text-[var(--fg-muted)]'
   return (
-    <header className={`pm-hero pm-hero--${status}`}>
-      <div className="pm-hero-left">
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-accent)]">
-          Operations · plant monitor
-        </p>
-        <h1 className="mt-1 text-[26px] font-semibold leading-tight text-[var(--fg-default)]">
-          {snap.plantName}
-        </h1>
-        <p className="mt-1 max-w-3xl text-[13px] text-[var(--fg-muted)]">
-          The smelter / refinery analogue of a battery management system. {liveCount} of{' '}
-          {totalCount} process signals are wired to live DPP-derived data today; the rest are
-          reference targets the platform will read once the field instrumentation lands.
-        </p>
-      </div>
-      <div className="pm-hero-right">
-        <div className="pm-verdict">
-          <span className={`pm-verdict-icon pm-verdict-icon--${status}`}>
-            <VerdictIcon className="h-5 w-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
-              Live verdict · {STATUS_LABEL[status]}
-            </p>
-            <p className="mt-1 text-[15px] font-semibold leading-tight text-[var(--fg-default)]">
-              {verdictHeadline}
-            </p>
-          </div>
-        </div>
-        <p className="mt-3 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-          generated {relTime(snap.generatedAt)} · {snap.lineCount} lines
-        </p>
-      </div>
-    </header>
+    <section
+      className={`mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-[var(--radius-lg)] border px-4 py-3 text-[13px] ${box}`}
+      aria-label="Live verdict"
+    >
+      <span className="inline-flex items-center gap-2 font-semibold">
+        {bad ? (
+          <AlertTriangle className="h-4 w-4" aria-hidden />
+        ) : status === 'ok' ? (
+          <CheckCircle2 className="h-4 w-4 text-[var(--status-success-fg)]" aria-hidden />
+        ) : (
+          <Info className="h-4 w-4" aria-hidden />
+        )}
+        {headline}
+      </span>
+      {bad && alerts.length > 0 ? (
+        <a href="#alerts" className="inline-flex items-center gap-1.5 hover:underline">
+          {alerts.length} active alert{alerts.length === 1 ? '' : 's'} ·{' '}
+          {alerts.map((a) => a.label).join(', ')}
+          <ArrowRight className="h-3 w-3 rotate-90" aria-hidden />
+        </a>
+      ) : null}
+    </section>
   )
 }
 
-function DataTierBanner({ live, total }: { live: number; total: number }) {
-  const pct = total === 0 ? 0 : Math.round((live / total) * 100)
-  return (
-    <aside className="pm-banner">
-      <Info className="h-4 w-4 text-[var(--color-accent)]" />
-      <div className="min-w-0 flex-1">
-        <p className="text-[12.5px] text-[var(--fg-default)]">
-          <span className="font-semibold">{live}/{total} signals are live-wired</span> ({pct}%
-          of the catalogue). Only the live tiles below trigger alerts. The reference targets
-          panel further down lists the bands the rest will monitor once their SCADA/MES feed
-          lands — clearly labelled to avoid confusing aspirational data with operating data.
-        </p>
-      </div>
-    </aside>
-  )
-}
-
-function GroupedTargets({
-  signals,
-  groups,
-}: {
-  signals: Signal[]
-  groups: GroupRollup[]
-}) {
+function GroupedTargets({ signals, groups }: { signals: Signal[]; groups: GroupRollup[] }) {
   // Group by category, but only render groups that actually have target signals.
-  const order: SignalGroup[] = [
-    'electrolysis',
-    'power',
-    'casthouse',
-    'carbon',
-    'circularity',
-    'verification',
-  ]
+  const order: SignalGroup[] = ['electrolysis', 'power', 'casthouse', 'carbon', 'circularity', 'verification']
   return (
-    <div className="space-y-6">
-      {order.map((g) => {
-        const items = signals.filter((s) => s.group === g)
-        if (items.length === 0) return null
-        const Icon = GROUP_ICON[g]
-        const rollup = groups.find((x) => x.key === g)
-        return (
-          <section key={g}>
-            <header className="mb-3 flex items-center gap-2">
-              <span className="grid h-6 w-6 place-items-center rounded-[var(--radius-sm)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
-                <Icon className="h-3.5 w-3.5" />
-              </span>
-              <h3 className="text-[13px] font-semibold text-[var(--fg-default)]">
-                {GROUP_LABEL[g]}
-              </h3>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-                {items.length} target{items.length === 1 ? '' : 's'}
-                {rollup && rollup.total > 0
-                  ? ` · ${Math.round((items.length / rollup.total) * 100)}% of group`
-                  : ''}
-              </span>
-            </header>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {items.map((s) => (
-                <SignalTile key={s.key} signal={s} variant="target" />
-              ))}
-            </div>
-          </section>
-        )
-      })}
+    <div className="overflow-x-auto">
+      <table className="data-table">
+        <thead>
+          <tr>
+            <th>Signal</th>
+            <th>Target band</th>
+            <th className="max-lg:hidden">Anchor</th>
+            <th className="w-8" aria-label="Open" />
+          </tr>
+        </thead>
+        {order.map((g) => {
+          const items = signals.filter((s) => s.group === g)
+          if (items.length === 0) return null
+          const Icon = GROUP_ICON[g]
+          const rollup = groups.find((x) => x.key === g)
+          return (
+            <tbody key={g}>
+              <tr className="hover:!bg-transparent">
+                <td colSpan={4} className="!h-9 bg-[var(--surface-page)]">
+                  <span className="flex items-center gap-2 text-[12px] font-medium text-[var(--fg-default)]">
+                    <Icon className="h-3.5 w-3.5 text-[var(--fg-subtle)]" aria-hidden />
+                    {GROUP_LABEL[g]}
+                    <span className="font-normal text-[var(--fg-subtle)]">
+                      {items.length} target{items.length === 1 ? '' : 's'}
+                      {rollup && rollup.total > 0
+                        ? ` · ${Math.round((items.length / rollup.total) * 100)}% of group`
+                        : ''}
+                    </span>
+                  </span>
+                </td>
+              </tr>
+              {items.map((s) => {
+                const href = `/console/plant-monitor/${encodeURIComponent(s.key)}` as Route
+                return (
+                  <tr key={s.key}>
+                    <td className="max-w-[480px]">
+                      <Link href={href} className="block font-medium text-[var(--fg-default)] hover:text-[var(--color-accent)]">
+                        {s.label}
+                      </Link>
+                      <p className="mt-0.5 line-clamp-1 text-[12px] text-[var(--fg-subtle)]" title={s.description}>
+                        {s.description}
+                      </p>
+                    </td>
+                    <td className="tabular whitespace-nowrap !text-[var(--fg-default)]">
+                      {formatBand(s.targetMin, s.targetMax, s.unit)}
+                    </td>
+                    <td className="max-w-[240px] max-lg:hidden">
+                      <span className="line-clamp-2 text-[12px]">{s.regulatoryAnchor ?? '—'}</span>
+                    </td>
+                    <td>
+                      <Link href={href} aria-label={`Open ${s.label}`} className="text-[var(--fg-faint)] hover:text-[var(--fg-default)]">
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          )
+        })}
+      </table>
     </div>
   )
 }
 
-function SignalTile({ signal, variant }: { signal: Signal; variant: 'live' | 'target' }) {
+function LiveTile({ signal }: { signal: Signal }) {
   const href = `/console/plant-monitor/${encodeURIComponent(signal.key)}` as Route
   return (
-    <Link href={href} className={`pm-tile pm-tile--${signal.status} pm-tile--${variant}`}>
-      <div className="flex items-start justify-between gap-2">
+    <Link
+      href={href}
+      className="flex flex-col bg-[var(--surface-raised)] px-[18px] py-4 transition-colors hover:bg-[var(--surface-hover)]"
+    >
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[12px] font-medium leading-snug text-[var(--fg-default)]">
-            {signal.label}
-          </p>
-          <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
+          <p className="text-[13px] font-medium leading-snug text-[var(--fg-default)]">{signal.label}</p>
+          <p className="mt-0.5 truncate text-[12px] text-[var(--fg-subtle)]">
             {signal.regulatoryAnchor ?? GROUP_LABEL[signal.group]}
           </p>
         </div>
-        {variant === 'live' ? (
-          <span className="pm-chip pm-chip--live">live</span>
-        ) : (
-          <span className="pm-chip pm-chip--target">target</span>
-        )}
+        <Chip tone={STATUS_TONE[signal.status]}>{STATUS_LABEL[signal.status]}</Chip>
       </div>
-      {variant === 'live' ? (
-        <>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="tabular font-mono text-[28px] font-semibold leading-none text-[var(--fg-default)]">
-              {formatNumber(signal.value)}
-            </span>
-            <span className="text-[12px] text-[var(--fg-muted)]">{signal.unit}</span>
-            <span className={`pm-pill pm-pill--${signal.status} ml-auto`}>
-              {STATUS_LABEL[signal.status]}
-            </span>
-          </div>
-          <p className="mt-1 font-mono text-[10px] text-[var(--fg-subtle)]">
-            target {formatBand(signal.targetMin, signal.targetMax, signal.unit)}
-          </p>
-          <Sparkline trend={signal.trend} status={signal.status} />
-          <p className="mt-2 text-[11px] leading-snug text-[var(--fg-muted)]">
-            {signal.description}
-          </p>
-        </>
-      ) : (
-        <>
-          <p className="mt-3 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-            target band
-          </p>
-          <p className="tabular mt-1 font-mono text-[16px] font-semibold text-[var(--fg-default)]">
-            {formatBand(signal.targetMin, signal.targetMax, signal.unit)}
-          </p>
-          <p className="mt-2 text-[11px] leading-snug text-[var(--fg-muted)]">
-            {signal.description}
-          </p>
-          <p className="mt-3 flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-[var(--color-accent)]">
-            View spec & lineage <ArrowRight className="h-3 w-3" />
-          </p>
-        </>
-      )}
+      <p className="kpi-value !mt-3">
+        {formatNumber(signal.value)}
+        <span className="kpi-unit">{signal.unit}</span>
+      </p>
+      <p className="tabular mt-1 text-[12px] text-[var(--fg-subtle)]">
+        Target {formatBand(signal.targetMin, signal.targetMax, signal.unit)}
+      </p>
+      <Sparkline trend={signal.trend} status={signal.status} />
+      <p className="mt-2 line-clamp-3 text-[12px] leading-snug text-[var(--fg-muted)]">
+        {signal.description}
+      </p>
     </Link>
   )
 }
 
 function Sparkline({ trend, status }: { trend: number[]; status: SignalStatus }) {
-  if (trend.length < 2) return <div className="mt-3 h-10" />
+  if (trend.length < 2) return <div className="mt-3 h-9" />
   const min = Math.min(...trend)
   const max = Math.max(...trend)
   const span = max - min || 1
   const w = 200
-  const h = 40
+  const h = 36
   const step = w / (trend.length - 1)
   const pts = trend
-    .map((v, i) => `${(i * step).toFixed(1)},${(h - ((v - min) / span) * h).toFixed(1)}`)
+    .map((v, i) => `${(i * step).toFixed(1)},${(h - 2 - ((v - min) / span) * (h - 4)).toFixed(1)}`)
     .join(' ')
   const stroke =
     status === 'breach'
-      ? 'var(--color-red, #dc2626)'
+      ? 'var(--status-danger-fg)'
       : status === 'warn'
-        ? 'var(--color-amber, #d97706)'
+        ? 'var(--status-warn-fg)'
         : status === 'no_data'
-          ? 'var(--fg-subtle)'
-          : 'var(--color-green, #16a34a)'
-  const fill =
-    status === 'breach'
-      ? 'rgba(220,38,38,0.10)'
-      : status === 'warn'
-        ? 'rgba(217,119,6,0.10)'
-        : 'rgba(22,163,74,0.10)'
+          ? 'var(--fg-faint)'
+          : 'var(--color-accent)'
   return (
     <svg
       viewBox={`0 0 ${w} ${h}`}
       preserveAspectRatio="none"
-      className="mt-3 h-10 w-full"
+      className="mt-3 h-9 w-full"
       role="img"
-      aria-label="trend"
+      aria-label={`Trend, ${trend.length} points`}
     >
-      <polygon points={`0,${h} ${pts} ${w},${h}`} fill={fill} />
-      <polyline points={pts} fill="none" stroke={stroke} strokeWidth="1.6" />
+      <polyline
+        points={pts}
+        fill="none"
+        stroke={stroke}
+        strokeWidth="1.5"
+        vectorEffect="non-scaling-stroke"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }
@@ -422,60 +390,49 @@ function CollectionLanes() {
   const lanes = [
     {
       title: 'Sensor → MES',
-      text:
-        'Pot SCADA · mould thermocouples · energy meters → 5-min rollups in Honeywell Experion → DPP API.',
+      text: 'Pot SCADA · mould thermocouples · energy meters → 5-min rollups in Honeywell Experion → DPP API.',
+      live: false,
     },
     {
       title: 'Weighbridge → ASI ledger',
-      text:
-        'Each scrap truck weighed and classified · mass-balance allocator updates the ASI Chain-of-Custody ledger.',
+      text: 'Each scrap truck weighed and classified · mass-balance allocator updates the ASI Chain-of-Custody ledger.',
+      live: false,
     },
     {
-      title: 'DPP rollups (live today)',
-      text:
-        'CFP, recycled %, and DoD coverage are SQL aggregates over the signed dpp_records.body envelope.',
+      title: 'DPP rollups',
+      text: 'CFP, recycled % and DoD coverage are SQL aggregates over the signed dpp_records.body envelope.',
+      live: true,
     },
     {
       title: 'Verifier feeds',
-      text:
-        'DNV CFP statements + ASI certificates uploaded via the verifier portal; validity scanned daily.',
+      text: 'DNV CFP statements and ASI certificates uploaded via the verifier portal; validity scanned daily.',
+      live: false,
     },
   ]
   return (
-    <section className="mt-8 rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-recessed)] p-5">
-      <header className="mb-3">
-        <h2 className="text-[14px] font-semibold text-[var(--fg-default)]">
-          How monitoring data flows in
-        </h2>
-        <p className="mt-1 text-[12px] text-[var(--fg-muted)]">
-          Four intake lanes cover every signal. Lane 3 is fully wired today; the other three
-          are spec'd and waiting on the corresponding plant-floor commissioning.
-        </p>
+    <section className="panel overflow-hidden">
+      <header className="panel-head">
+        <div>
+          <p className="panel-title">How monitoring data flows in</p>
+          <p className="panel-sub">
+            Four intake lanes cover every signal. Lane 3 is wired today; the others wait on plant-floor
+            commissioning.
+          </p>
+        </div>
       </header>
-      <ol className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <ol className="grid grid-cols-1 gap-px bg-[var(--surface-divider)] md:grid-cols-2 xl:grid-cols-4">
         {lanes.map((l, i) => (
-          <li
-            key={l.title}
-            className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-4"
-          >
-            <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-              Lane {i + 1}
-            </p>
+          <li key={l.title} className="bg-[var(--surface-raised)] px-[18px] py-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[12px] text-[var(--fg-subtle)]">Lane {i + 1}</p>
+              {l.live ? <Chip tone="success">Live</Chip> : <Chip tone="neutral">Planned</Chip>}
+            </div>
             <p className="mt-1 text-[13px] font-semibold text-[var(--fg-default)]">{l.title}</p>
-            <p className="mt-1 text-[11px] leading-snug text-[var(--fg-muted)]">{l.text}</p>
+            <p className="mt-1 text-[12px] leading-snug text-[var(--fg-muted)]">{l.text}</p>
           </li>
         ))}
       </ol>
     </section>
-  )
-}
-
-function EmptyState({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--surface-border)] bg-[var(--surface-recessed)] px-5 py-8 text-center">
-      <p className="text-[13px] font-medium text-[var(--fg-default)]">{title}</p>
-      <p className="mt-1 text-[12px] text-[var(--fg-muted)]">{body}</p>
-    </div>
   )
 }
 
@@ -509,156 +466,3 @@ function relTime(iso: string): string {
   const days = Math.round(hrs / 24)
   return `${days}d ago`
 }
-
-const PM_CSS = `
-.pm-hero {
-  display: grid;
-  gap: 18px;
-  padding: 22px 24px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--surface-border);
-  background: var(--surface-page);
-}
-@media (min-width: 1080px) {
-  .pm-hero { grid-template-columns: 1.4fr 1fr; align-items: center; }
-}
-.pm-hero--breach { border-color: var(--color-red, #dc2626); background: color-mix(in srgb, var(--color-red, #dc2626) 4%, var(--surface-page)); }
-.pm-hero--warn   { border-color: var(--color-amber, #d97706); background: color-mix(in srgb, var(--color-amber, #d97706) 4%, var(--surface-page)); }
-.pm-hero--ok     { border-color: color-mix(in srgb, var(--color-green, #16a34a) 40%, var(--surface-border)); }
-.pm-verdict {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--surface-border);
-  background: var(--surface-page);
-}
-.pm-verdict-icon {
-  display: grid; place-items: center;
-  width: 40px; height: 40px;
-  border-radius: 9999px;
-  background: var(--surface-recessed);
-  flex-shrink: 0;
-}
-.pm-verdict-icon--ok     { background: color-mix(in srgb, var(--color-green, #16a34a) 14%, transparent); color: var(--color-green, #16a34a); }
-.pm-verdict-icon--warn   { background: color-mix(in srgb, var(--color-amber, #d97706) 14%, transparent); color: var(--color-amber, #d97706); }
-.pm-verdict-icon--breach { background: color-mix(in srgb, var(--color-red, #dc2626) 14%, transparent); color: var(--color-red, #dc2626); }
-
-.pm-banner {
-  margin-top: 14px;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, var(--surface-border));
-  background: color-mix(in srgb, var(--color-accent) 4%, var(--surface-page));
-}
-
-.pm-dot {
-  display: inline-block;
-  width: 9px; height: 9px;
-  border-radius: 9999px;
-  background: var(--surface-border);
-}
-.pm-dot--ok     { background: var(--color-green, #16a34a); }
-.pm-dot--warn   { background: var(--color-amber, #d97706); }
-.pm-dot--breach { background: var(--color-red, #dc2626); }
-.pm-dot--no_data{ background: var(--fg-subtle); }
-
-.pm-pill {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 3px 8px;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.10em;
-  text-transform: uppercase;
-  border: 1px solid var(--surface-border);
-}
-.pm-pill--ok     { border-color: var(--color-green, #16a34a); color: var(--color-green, #16a34a); background: color-mix(in srgb, var(--color-green, #16a34a) 8%, transparent); }
-.pm-pill--warn   { border-color: var(--color-amber, #d97706); color: var(--color-amber, #d97706); background: color-mix(in srgb, var(--color-amber, #d97706) 8%, transparent); }
-.pm-pill--breach { border-color: var(--color-red, #dc2626); color: var(--color-red, #dc2626); background: color-mix(in srgb, var(--color-red, #dc2626) 8%, transparent); }
-.pm-pill--no_data{ color: var(--fg-subtle); }
-
-.pm-chip {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.10em;
-  text-transform: uppercase;
-  padding: 2px 6px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--surface-border);
-}
-.pm-chip--live   { color: var(--color-green, #16a34a); background: color-mix(in srgb, var(--color-green, #16a34a) 10%, transparent); border-color: color-mix(in srgb, var(--color-green, #16a34a) 30%, var(--surface-border)); }
-.pm-chip--target { color: var(--fg-subtle); background: var(--surface-recessed); }
-
-.alert-row {
-  display: grid;
-  grid-template-columns: 12px minmax(0, 2fr) auto auto auto;
-  gap: 14px;
-  align-items: center;
-  padding: 10px 18px;
-  border-bottom: 1px solid var(--surface-border);
-  text-decoration: none; color: inherit;
-}
-.alert-row:last-child { border-bottom: 0; }
-.alert-row:hover { background: var(--surface-hover); }
-.alert-row-value { text-align: right; }
-@media (max-width: 760px) {
-  .alert-row { grid-template-columns: 12px 1fr auto; }
-  .alert-row-value { display: none; }
-}
-
-.pm-tile {
-  position: relative;
-  display: flex; flex-direction: column;
-  padding: 14px 14px 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--surface-border);
-  background: var(--surface-page);
-  text-decoration: none;
-  color: inherit;
-  transition: border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
-}
-.pm-tile::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 3px;
-  border-radius: var(--radius-md) 0 0 var(--radius-md);
-  background: var(--surface-border);
-}
-.pm-tile--live::before    { background: var(--color-accent); }
-.pm-tile--target::before  { background: var(--fg-subtle); opacity: 0.5; }
-.pm-tile--ok::before      { background: var(--color-green, #16a34a); }
-.pm-tile--warn::before    { background: var(--color-amber, #d97706); }
-.pm-tile--breach::before  { background: var(--color-red, #dc2626); }
-.pm-tile:hover { border-color: var(--color-accent); transform: translateY(-1px); box-shadow: 0 6px 16px -10px rgba(15, 76, 129, 0.30); }
-.pm-tile--target { background: var(--surface-recessed); }
-
-.pm-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 22px;
-  cursor: pointer;
-  list-style: none;
-}
-.pm-summary::-webkit-details-marker { display: none; }
-.pm-summary-chev {
-  font-size: 14px;
-  color: var(--fg-subtle);
-  transition: transform 200ms ease;
-}
-details[open] > .pm-summary .pm-summary-chev { transform: rotate(180deg); }
-
-@media (prefers-reduced-motion: reduce) {
-  .pm-tile, .pm-summary-chev { transition: none; }
-  .pm-tile:hover { transform: none; }
-}
-`

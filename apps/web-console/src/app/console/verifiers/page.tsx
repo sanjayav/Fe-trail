@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
-import { Badge } from '@dpp/ui'
-
+import { Chip } from '@/components/console/Chip'
+import { PageHeader } from '@/components/console/PageHeader'
 import { listVerifierRegistry, type VerifierRegistryEntry } from '@/lib/api'
 
 export const dynamic = 'force-dynamic'
@@ -13,26 +13,34 @@ export default async function VerifiersPage() {
   const totalDependent = items.reduce((acc, v) => acc + v.dependentDppCount, 0)
 
   return (
-    <div className="px-8 py-8">
-      <header className="mb-6 flex items-baseline justify-between gap-6">
-        <div>
-          <h1 className="text-[28px] font-semibold leading-tight text-[var(--fg-default)]">
-            External verifiers
-          </h1>
-          <p className="mt-1 text-[14px] text-[var(--fg-muted)]">
-            {items.length.toLocaleString()} verifier{items.length === 1 ? '' : 's'} ·{' '}
-            <span className="tabular font-mono">{totalActive}</span> active credential
-            {totalActive === 1 ? '' : 's'} ·{' '}
-            <span className="tabular font-mono">{totalDependent.toLocaleString()}</span> DPP
-            {totalDependent === 1 ? '' : 's'} currently depend on these signatures.
-          </p>
-        </div>
-      </header>
+    <div className="page">
+      <PageHeader
+        title="External verifiers"
+        lede="Third-party assurance bodies whose signed credentials back the carbon figures on your passports."
+      />
+
+      {items.length > 0 ? (
+        <section className="kpi-strip mb-6 max-md:!grid-flow-row max-md:[&>*+*]:!border-l-0 max-md:[&>*+*]:border-t max-md:[&>*+*]:border-[var(--surface-divider)]" aria-label="Verifier totals">
+          <div className="kpi">
+            <p className="kpi-label">Verifiers</p>
+            <p className="kpi-value">{items.length.toLocaleString()}</p>
+          </div>
+          <div className="kpi">
+            <p className="kpi-label">Active credentials</p>
+            <p className="kpi-value">{totalActive.toLocaleString()}</p>
+          </div>
+          <div className="kpi">
+            <p className="kpi-label">Dependent passports</p>
+            <p className="kpi-value">{totalDependent.toLocaleString()}</p>
+            <p className="kpi-meta">Cite one of these signatures</p>
+          </div>
+        </section>
+      ) : null}
 
       {items.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className={`grid grid-cols-1 gap-6 ${items.length > 1 ? 'xl:grid-cols-2' : ''}`}>
           {items.map((v) => (
             <VerifierCard key={v.verifierDid} verifier={v} />
           ))}
@@ -47,87 +55,90 @@ function VerifierCard({ verifier: v }: { verifier: VerifierRegistryEntry }) {
   const expiring = v.latestPeriodTo && v.latestPeriodTo < today
 
   return (
-    <article className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5">
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-[16px] font-semibold text-[var(--fg-default)]">{v.verifierName}</h2>
-          <p className="mt-1 break-all font-mono text-[11px] text-[var(--fg-muted)]">
-            {v.verifierDid}
+    <article className="panel flex flex-col">
+      <header className="flex items-start justify-between gap-4 border-b border-[var(--surface-divider)] px-[18px] py-4">
+        <div className="min-w-0">
+          <h2 className="text-[15px] font-semibold text-[var(--fg-default)]">{v.verifierName}</h2>
+          <p className="mt-0.5 truncate text-[13px]" title={v.verifierDid}>
+            <span className="ident">{v.verifierDid}</span>
           </p>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {v.stateCounts.active > 0 && <Chip tone="success">{v.stateCounts.active} active</Chip>}
+            {v.stateCounts.superseded > 0 && (
+              <Chip tone="neutral">{v.stateCounts.superseded} superseded</Chip>
+            )}
+            {v.stateCounts.revoked > 0 && (
+              <Chip tone="critical">{v.stateCounts.revoked} revoked</Chip>
+            )}
+            {expiring && (
+              <Chip tone="warning">Latest period ended {v.latestPeriodTo}</Chip>
+            )}
+          </div>
         </div>
-        <div className="flex flex-col items-end gap-1">
-          <span className="tabular font-mono text-[20px] font-semibold leading-none text-[var(--fg-default)]">
+        <div className="shrink-0 text-right">
+          <p className="tabular font-[family-name:var(--font-display)] text-[22px] font-semibold leading-none text-[var(--fg-default)]">
             {v.dependentDppCount.toLocaleString()}
-          </span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-            DPPs depend on this
-          </span>
+          </p>
+          <p className="mt-1 text-[12px] text-[var(--fg-subtle)]">dependent passports</p>
         </div>
       </header>
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {v.stateCounts.active > 0 && <Badge tone="success">{v.stateCounts.active} active</Badge>}
-        {v.stateCounts.superseded > 0 && (
-          <Badge tone="neutral">{v.stateCounts.superseded} superseded</Badge>
-        )}
-        {v.stateCounts.revoked > 0 && (
-          <Badge tone="critical">{v.stateCounts.revoked} revoked</Badge>
-        )}
-        {expiring && <Badge tone="warning">latest credential expired</Badge>}
-      </div>
-
-      <table className="mt-4 w-full text-[12px]">
-        <thead className="text-[10px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
-          <tr>
-            <th className="py-1 pr-2 text-left font-medium">Brand</th>
-            <th className="py-1 pr-2 text-left font-medium">Period</th>
-            <th className="py-1 pr-2 text-right font-medium">Value (kg/t)</th>
-            <th className="py-1 pl-2 text-left font-medium">State</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-[var(--surface-divider)]">
-          {v.brands.slice(0, 6).map((b) => (
-            <tr key={b.id}>
-              <td className="py-2 pr-2 text-[var(--fg-default)]">{b.brand}</td>
-              <td className="tabular py-2 pr-2 font-mono text-[11px] text-[var(--fg-muted)]">
-                {b.periodFrom} → {b.periodTo}
-              </td>
-              <td className="tabular py-2 pr-2 text-right font-mono text-[11px] text-[var(--fg-default)]">
-                {Math.round(b.valueKgCo2ePerTonne).toLocaleString()}
-              </td>
-              <td className="py-2 pl-2">
-                <span
-                  className={
-                    b.state === 'active'
-                      ? 'text-[var(--color-green,#16A34A)]'
-                      : b.state === 'revoked'
-                        ? 'text-[#991B1B]'
-                        : 'text-[var(--fg-muted)]'
-                  }
-                >
-                  {b.state}
-                </span>
-              </td>
+      <div className="flex-1 overflow-x-auto">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Period</th>
+              <th className="!text-right">Value</th>
+              <th>State</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {v.brands.slice(0, 6).map((b) => (
+              <tr key={b.id}>
+                <td className="whitespace-nowrap font-medium !text-[var(--fg-default)]">{b.brand}</td>
+                <td className="tabular whitespace-nowrap">
+                  {b.periodFrom} → {b.periodTo}
+                </td>
+                <td className="tabular whitespace-nowrap text-right">
+                  {Math.round(b.valueKgCo2ePerTonne).toLocaleString()}
+                  <span className="ml-1 text-[12px] text-[var(--fg-subtle)]">kg CO₂e/t</span>
+                </td>
+                <td>
+                  <Chip
+                    tone={
+                      b.state === 'active' ? 'success' : b.state === 'revoked' ? 'critical' : 'neutral'
+                    }
+                  >
+                    {b.state}
+                  </Chip>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {v.brands.length > 6 && (
-        <p className="mt-2 text-[11px] text-[var(--fg-subtle)]">
-          + {v.brands.length - 6} earlier credential{v.brands.length - 6 === 1 ? '' : 's'} in
-          history
+        <p className="border-t border-[var(--surface-divider)] px-[18px] py-2 text-[12px] text-[var(--fg-subtle)]">
+          + {v.brands.length - 6} earlier credential{v.brands.length - 6 === 1 ? '' : 's'} in history
         </p>
       )}
 
-      <footer className="mt-4 flex items-center justify-between border-t border-[var(--surface-border)] pt-3 text-[12px]">
-        <span className="font-mono text-[10px] text-[var(--fg-subtle)]">
-          {v.latestStatementRef ? `latest: ${v.latestStatementRef}` : 'no active credential'}
+      <footer className="flex items-center justify-between gap-3 border-t border-[var(--surface-divider)] px-[18px] py-3 text-[13px]">
+        <span className="truncate text-[12px] text-[var(--fg-subtle)]">
+          {v.latestStatementRef ? (
+            <>
+              Latest statement <span className="ident">{v.latestStatementRef}</span>
+            </>
+          ) : (
+            'No active credential'
+          )}
         </span>
         <Link
           href={`/console/audit?actorKind=external_verifier`}
-          className="text-[var(--color-accent)] hover:underline"
+          className="shrink-0 font-medium text-[var(--color-accent)] hover:underline"
         >
-          activity in audit log →
+          Activity in audit log →
         </Link>
       </footer>
     </article>
@@ -136,11 +147,11 @@ function VerifierCard({ verifier: v }: { verifier: VerifierRegistryEntry }) {
 
 function EmptyState() {
   return (
-    <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--surface-border)] bg-[var(--surface-recessed)] px-8 py-16 text-center">
-      <p className="text-[14px] text-[var(--fg-default)]">No external verifiers yet.</p>
-      <p className="mt-1 text-[12px] text-[var(--fg-muted)]">
+    <div className="panel px-8 py-14 text-center">
+      <p className="text-[14px] font-medium text-[var(--fg-default)]">No external verifiers yet</p>
+      <p className="mx-auto mt-1 max-w-md text-[13px] text-[var(--fg-subtle)]">
         Once a verifier (DNV, Bureau Veritas, ASI, a notified body) issues their first credential on
-        this tenant, they'll appear here.
+        this tenant, they will appear here.
       </p>
     </div>
   )

@@ -1,8 +1,18 @@
-import { Badge, Stat } from '@dpp/ui'
-
+import { Chip } from '@/components/console/Chip'
+import { PageHeader } from '@/components/console/PageHeader'
+import { RoleFrame } from '@/components/console/RoleFrame'
 import { fetchPlatformOverview, fetchTrustList, listTenantsAdmin } from '@/lib/admin-api'
 
 export const dynamic = 'force-dynamic'
+
+const PENDING = [
+  'Tenant provisioning wizard with first-run config',
+  'Stripe Billing for subscription tier and usage metering',
+  'Per-tenant feature flag matrix',
+  'Schema manifest version manager (DPP 1.0 → 4)',
+  'Editable trust list with revocation propagation',
+  'Tenant impersonation log and on-call runbooks',
+]
 
 export default async function AdminPage() {
   const [overview, tenants, trust] = await Promise.all([
@@ -12,153 +22,153 @@ export default async function AdminPage() {
   ])
 
   return (
-    <div className="px-10 py-10">
-      <header className="mb-8 flex items-start justify-between gap-6">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--fg-subtle)]">
-            Super Admin
-          </p>
-          <h1 className="font-display mt-2 text-[36px] font-semibold leading-tight text-[var(--fg-default)]">
-            Platform overview.
-          </h1>
-          <p className="mt-2 max-w-2xl text-[14px] text-[var(--fg-muted)]">
-            Read-only view of every tenant, every active verifier credential, and the trust list of
-            issuer DIDs. Provisioning + Stripe Billing land in Sprint 8 · until then, manage via the
-            migration + KMS path.
-          </p>
-        </div>
-        <form action="/api/auth/sign-out" method="post">
-          <button
-            type="submit"
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-2 text-[12px] font-medium text-[var(--fg-default)] hover:bg-[var(--surface-hover)]"
-          >
-            Sign out
-          </button>
-        </form>
-      </header>
+    <RoleFrame surface="Platform admin">
+      <PageHeader
+        title="Platform overview"
+        lede="Read-only view of every tenant, active verifier credentials and the trust list of issuer DIDs. Provisioning and billing land in Sprint 8 — until then, manage tenants via the migration and KMS path."
+      />
 
-      <section className="mb-10 grid grid-cols-2 gap-6 md:grid-cols-3">
-        <Stat label="Tenants" value={overview?.tenants ?? 0} />
-        <Stat label="DPPs issued" value={overview?.dpps ?? 0} />
-        <Stat label="Active credentials" value={overview?.activeCredentials ?? 0} />
+      <section className="kpi-strip mb-6 max-md:!grid-flow-row max-md:[&>*+*]:!border-l-0 max-md:[&>*+*]:border-t max-md:[&>*+*]:border-[var(--surface-divider)]" aria-label="Platform totals">
+        <div className="kpi">
+          <p className="kpi-label">Tenants</p>
+          <p className="kpi-value">{(overview?.tenants ?? 0).toLocaleString()}</p>
+        </div>
+        <div className="kpi">
+          <p className="kpi-label">Passports issued</p>
+          <p className="kpi-value">{(overview?.dpps ?? 0).toLocaleString()}</p>
+        </div>
+        <div className="kpi">
+          <p className="kpi-label">Active credentials</p>
+          <p className="kpi-value">{(overview?.activeCredentials ?? 0).toLocaleString()}</p>
+        </div>
       </section>
 
-      <section className="mb-10">
-        <h2 className="font-display mb-3 text-[20px] font-semibold text-[var(--fg-default)]">
-          Tenants
-        </h2>
-        <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)]">
-          <table className="w-full text-[13px]">
-            <thead className="bg-[var(--surface-recessed)] text-[11px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
-              <tr>
-                <th className="px-5 py-3 text-left font-medium">Slug</th>
-                <th className="px-5 py-3 text-left font-medium">Legal name</th>
-                <th className="px-5 py-3 text-left font-medium">Tier</th>
-                <th className="px-5 py-3 text-left font-medium">Status</th>
-                <th className="px-5 py-3 text-right font-medium">DPPs</th>
-                <th className="px-5 py-3 text-right font-medium">Active creds</th>
-                <th className="px-5 py-3 text-left font-medium">Created</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--surface-divider)]">
-              {tenants.length === 0 && (
+      <section className="panel mb-6">
+        <header className="panel-head">
+          <div>
+            <p className="panel-title">Tenants</p>
+            <p className="panel-sub">
+              {tenants.length} tenant{tenants.length === 1 ? '' : 's'}
+            </p>
+          </div>
+        </header>
+        {tenants.length === 0 ? (
+          <Empty
+            title="No tenants yet"
+            body="Provision one via the migration and a manual seed. Auto-provisioning lands in Sprint 8."
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <td
-                    colSpan={7}
-                    className="px-5 py-12 text-center text-[14px] text-[var(--fg-subtle)]"
-                  >
-                    No tenants yet · sign in as a platform admin and provision one via the migration
-                    + manual seed (auto-provisioning lands in Sprint 8).
-                  </td>
+                  <th>Tenant</th>
+                  <th>Slug</th>
+                  <th>Tier</th>
+                  <th>Status</th>
+                  <th className="!text-right">Passports</th>
+                  <th className="!text-right">Active credentials</th>
+                  <th>Created</th>
                 </tr>
-              )}
-              {tenants.map((t) => (
-                <tr key={t.id} className="hover:bg-[var(--surface-hover)]">
-                  <td className="px-5 py-3 font-mono text-[12px] text-[var(--fg-default)]">
-                    {t.slug}
-                  </td>
-                  <td className="px-5 py-3 text-[var(--fg-default)]">{t.legalName}</td>
-                  <td className="px-5 py-3 text-[var(--fg-muted)]">{t.tier}</td>
-                  <td className="px-5 py-3">
-                    <Badge tone={t.status === 'active' ? 'success' : 'neutral'}>{t.status}</Badge>
-                  </td>
-                  <td className="tabular px-5 py-3 text-right font-mono text-[12px] text-[var(--fg-default)]">
-                    {t.dppCount.toLocaleString()}
-                  </td>
-                  <td className="tabular px-5 py-3 text-right font-mono text-[12px] text-[var(--fg-default)]">
-                    {t.activeCredentialCount}
-                  </td>
-                  <td className="px-5 py-3 font-mono text-[11px] text-[var(--fg-muted)]">
-                    {t.createdAt.slice(0, 10)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {tenants.map((t) => (
+                  <tr key={t.id}>
+                    <td className="whitespace-nowrap font-medium !text-[var(--fg-default)]">
+                      {t.legalName}
+                    </td>
+                    <td>
+                      <span className="ident">{t.slug}</span>
+                    </td>
+                    <td className="whitespace-nowrap capitalize">{t.tier}</td>
+                    <td>
+                      <Chip tone={t.status === 'active' ? 'success' : 'neutral'}>{t.status}</Chip>
+                    </td>
+                    <td className="tabular text-right">{t.dppCount.toLocaleString()}</td>
+                    <td className="tabular text-right">{t.activeCredentialCount}</td>
+                    <td className="tabular whitespace-nowrap">{t.createdAt.slice(0, 10)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
-      <section className="mb-10">
-        <h2 className="font-display mb-3 text-[20px] font-semibold text-[var(--fg-default)]">
-          Trust list
-        </h2>
-        <p className="mb-3 max-w-2xl text-[12px] text-[var(--fg-muted)]">
-          Distinct verifier DIDs that have ever issued a credential on the platform. Editable
-          allow-list lands in Sprint 8 · for now this is the authoritative ledger.
-        </p>
-        <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)]">
-          <table className="w-full text-[13px]">
-            <thead className="bg-[var(--surface-recessed)] text-[11px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
-              <tr>
-                <th className="px-5 py-3 text-left font-medium">Verifier</th>
-                <th className="px-5 py-3 text-left font-medium">DID</th>
-                <th className="px-5 py-3 text-right font-medium">Credentials</th>
-                <th className="px-5 py-3 text-left font-medium">Latest</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--surface-divider)]">
-              {trust.length === 0 && (
+      <section className="panel mb-6">
+        <header className="panel-head">
+          <div>
+            <p className="panel-title">Trust list</p>
+            <p className="panel-sub">
+              Verifier DIDs that have issued a credential on the platform · the authoritative
+              ledger until the editable allow-list ships
+            </p>
+          </div>
+        </header>
+        {trust.length === 0 ? (
+          <Empty title="No verifiers yet" body="No verifier has signed a credential on this platform." />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <td
-                    colSpan={4}
-                    className="px-5 py-12 text-center text-[14px] text-[var(--fg-subtle)]"
-                  >
-                    No verifier has signed a credential yet.
-                  </td>
+                  <th>Verifier</th>
+                  <th>DID</th>
+                  <th className="!text-right">Credentials</th>
+                  <th>Latest</th>
                 </tr>
-              )}
-              {trust.map((v) => (
-                <tr key={v.did} className="hover:bg-[var(--surface-hover)]">
-                  <td className="px-5 py-3 text-[var(--fg-default)]">{v.name}</td>
-                  <td className="px-5 py-3 font-mono text-[11px] text-[var(--fg-muted)]">
-                    {v.did}
-                  </td>
-                  <td className="tabular px-5 py-3 text-right font-mono text-[12px] text-[var(--fg-default)]">
-                    {v.credentials}
-                  </td>
-                  <td className="px-5 py-3 font-mono text-[11px] text-[var(--fg-muted)]">
-                    {v.latest ? v.latest.slice(0, 10) : '—'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {trust.map((v) => (
+                  <tr key={v.did}>
+                    <td className="whitespace-nowrap font-medium !text-[var(--fg-default)]">
+                      {v.name}
+                    </td>
+                    <td className="max-w-[420px]">
+                      <span className="ident block truncate" title={v.did}>
+                        {v.did}
+                      </span>
+                    </td>
+                    <td className="tabular text-right">{v.credentials}</td>
+                    <td className="tabular whitespace-nowrap">
+                      {v.latest ? v.latest.slice(0, 10) : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
-      <section className="rounded-[var(--radius-md)] border border-dashed border-[var(--surface-border)] bg-[var(--surface-recessed)] p-6">
-        <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-          Pending Sprint 8
-        </p>
-        <ul className="mt-2 space-y-1 text-[13px] text-[var(--fg-muted)]">
-          <li>· Tenant provisioning wizard with first-run config</li>
-          <li>· Stripe Billing for subscription tier + usage metering</li>
-          <li>· Per-tenant feature flag matrix</li>
-          <li>· Schema manifest version manager (DPP 1.0 → 4)</li>
-          <li>· Editable trust list with revocation propagation</li>
-          <li>· Tenant impersonation log + on-call runbooks</li>
+      <section className="panel">
+        <header className="panel-head">
+          <div>
+            <p className="panel-title">Planned for Sprint 8</p>
+            <p className="panel-sub">Not available yet</p>
+          </div>
+        </header>
+        <ul className="grid grid-cols-1 gap-x-8 gap-y-2 px-[18px] py-4 text-[13px] text-[var(--fg-muted)] md:grid-cols-2">
+          {PENDING.map((p) => (
+            <li key={p} className="flex items-start gap-2">
+              <span
+                className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--fg-faint)]"
+                aria-hidden
+              />
+              {p}
+            </li>
+          ))}
         </ul>
       </section>
+    </RoleFrame>
+  )
+}
+
+function Empty({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="px-6 py-12 text-center">
+      <p className="text-[14px] font-medium text-[var(--fg-default)]">{title}</p>
+      <p className="mx-auto mt-1 max-w-md text-[13px] text-[var(--fg-subtle)]">{body}</p>
     </div>
   )
 }

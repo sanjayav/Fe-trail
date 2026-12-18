@@ -5,6 +5,8 @@ import { useState, useTransition } from 'react'
 
 import { Button } from '@dpp/ui'
 
+import { Callout, FIELD_CLS, FIELD_LABEL_CLS, Panel } from '@/components/portal/PageParts'
+
 interface FormDefaults {
   brand: string
   periodFrom: string
@@ -84,15 +86,11 @@ export function IssueCredentialForm({ defaults }: { defaults: FormDefaults }) {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
-      <section className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-6">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <Panel title="Statement" sub="Values are signed exactly as entered">
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Brand">
-            <select
-              value={brand}
-              onChange={(e) => setBrand(e.target.value)}
-              className="w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-2 text-[14px] outline-none focus:border-[var(--color-accent)]"
-            >
+            <select value={brand} onChange={(e) => setBrand(e.target.value)} className={FIELD_CLS}>
               {BRANDS.map((b) => (
                 <option key={b} value={b}>
                   {b}
@@ -104,26 +102,26 @@ export function IssueCredentialForm({ defaults }: { defaults: FormDefaults }) {
             <select
               value={assurance}
               onChange={(e) => setAssurance(e.target.value as 'limited' | 'reasonable')}
-              className="w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-2 text-[14px] outline-none focus:border-[var(--color-accent)]"
+              className={FIELD_CLS}
             >
               <option value="limited">Limited</option>
               <option value="reasonable">Reasonable</option>
             </select>
           </Field>
-          <Field label="Reporting period · from">
+          <Field label="Reporting period from">
             <input
               type="date"
               value={periodFrom}
               onChange={(e) => setPeriodFrom(e.target.value)}
-              className="w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-2 text-[14px]"
+              className={`${FIELD_CLS} tabular`}
             />
           </Field>
-          <Field label="Reporting period · to">
+          <Field label="Reporting period to">
             <input
               type="date"
               value={periodTo}
               onChange={(e) => setPeriodTo(e.target.value)}
-              className="w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-2 text-[14px]"
+              className={`${FIELD_CLS} tabular`}
             />
           </Field>
           <Field label="CFP value (kg CO₂e/t)">
@@ -132,69 +130,66 @@ export function IssueCredentialForm({ defaults }: { defaults: FormDefaults }) {
               value={value}
               onChange={(e) => setValue(e.target.value)}
               step="any"
-              className="tabular w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-2 font-mono text-[14px]"
+              className={`${FIELD_CLS} tabular`}
             />
           </Field>
           <Field label="Statement reference">
             <input
               value={statementRef}
               onChange={(e) => setStatementRef(e.target.value)}
-              className="w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-2 font-mono text-[13px]"
+              className={`${FIELD_CLS} font-mono !text-[12.5px]`}
             />
           </Field>
           <Field label="Verifier name (display)" full>
             <input
               value={verifierName}
               onChange={(e) => setVerifierName(e.target.value)}
-              className="w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-2 text-[14px]"
+              className={FIELD_CLS}
             />
           </Field>
         </div>
         {error && (
-          <p className="mt-4 rounded-[var(--radius-sm)] bg-red-50 p-3 text-[13px] text-red-900">
+          <Callout tone="danger" className="mt-4">
             {error}
-          </p>
+          </Callout>
         )}
-        <div className="mt-6 flex items-center gap-4">
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--surface-divider)] pt-4">
           <Button onClick={submit} disabled={pending} loading={pending}>
             {pending ? 'Issuing…' : 'Issue credential'}
           </Button>
-          <p className="text-[12px] text-[var(--fg-subtle)]">
-            Issuing supersedes the prior active credential for <strong>{brand}</strong>. Rollover is
-            a separate explicit action.
+          <p className="text-[12.5px] text-[var(--fg-subtle)]">
+            Supersedes the active credential for{' '}
+            <span className="font-medium text-[var(--fg-default)]">{brand}</span>. Rollover is a
+            separate step.
           </p>
         </div>
-      </section>
+      </Panel>
 
-      <aside>
-        <div className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-recessed)] p-5 text-[13px]">
-          <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-            Methodology
-          </p>
-          <p className="mt-2 text-[var(--fg-muted)]">
-            ISO 14067:2018 + IAI Carbon Footprint Methodology v2.0 + PCR 2022:08 v1.0. The platform
-            records the full methodology string on the credential.
-          </p>
-        </div>
+      <aside className="space-y-4">
         {result && (
-          <div className="border-[var(--color-green)]/40 mt-5 rounded-[var(--radius-md)] border bg-[#DCFCE7] p-5 text-[13px] text-[#166534]">
-            <p className="font-mono text-[10px] uppercase tracking-[0.15em]">Credential issued</p>
-            <p className="mt-2">
+          <Callout tone="success" title="Credential issued">
+            <p>
               ID #{result.credentialId} · {result.supersededIds.length} prior credential
               {result.supersededIds.length === 1 ? '' : 's'} marked superseded.
             </p>
-            <p className="mt-2">
-              {result.affectedDppCount} active DPP
+            <p className="mt-1">
+              {result.affectedDppCount} active passport
               {result.affectedDppCount === 1 ? '' : 's'} can be rolled forward.
             </p>
             <a
               href={`/verifier/credentials/${result.credentialId}`}
-              className="mt-3 inline-block underline underline-offset-4"
+              className="mt-2 inline-block font-medium underline underline-offset-4"
             >
-              Review affected DPPs →
+              Review affected passports →
             </a>
-          </div>
+          </Callout>
         )}
+        <Panel title="Methodology">
+          <p className="text-[13px] leading-relaxed text-[var(--fg-muted)]">
+            Cradle-to-gate product carbon footprint per ISO 14067:2018. The platform records the
+            full methodology string on the credential.
+          </p>
+        </Panel>
       </aside>
     </div>
   )
@@ -211,10 +206,8 @@ function Field({
 }) {
   return (
     <label className={`block ${full ? 'md:col-span-2' : ''}`}>
-      <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-        {label}
-      </span>
-      <div className="mt-2">{children}</div>
+      <span className={FIELD_LABEL_CLS}>{label}</span>
+      {children}
     </label>
   )
 }

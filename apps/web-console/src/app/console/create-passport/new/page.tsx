@@ -50,16 +50,14 @@ export default async function NewPassportEntryPage() {
   )
 
   return (
-    <div className="min-h-screen bg-[var(--surface-canvas)]">
-      <div className="mx-auto w-full max-w-[1180px] px-7 py-6">
-        <Link
-          href="/console/create-passport"
-          className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--fg-muted)] transition hover:text-[var(--color-accent)]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to passports
-        </Link>
-      </div>
+    <div className="page">
+      <Link
+        href="/console/create-passport"
+        className="inline-flex items-center gap-1.5 text-[13px] text-[var(--fg-subtle)] transition-colors hover:text-[var(--fg-default)]"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Create passport
+      </Link>
 
       {bundles.length === 0 ? (
         <EmptyState portfolio={portfolio} />
@@ -71,28 +69,20 @@ export default async function NewPassportEntryPage() {
 }
 
 function EmptyState({ portfolio }: { portfolio: ProductPortfolio | null }) {
+  const n = portfolio?.products?.length ?? 0
   return (
-    <div className="mx-auto w-full max-w-[760px] px-7 pb-16">
-      <div className="rounded-[var(--radius-lg)] border border-dashed border-[var(--surface-border)] bg-white p-12 text-center">
-        <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--color-accent)]">
-          No featured products
-        </p>
-        <h1 className="mt-2 text-[22px] font-semibold text-[var(--fg-default)]">
-          The portfolio has no featured products with locked DPP configurations.
-        </h1>
-        <p className="mt-2 text-[13px] text-[var(--fg-muted)]">
-          {portfolio?.products?.length ?? 0} product
-          {(portfolio?.products?.length ?? 0) === 1 ? '' : 's'} found, but none flagged{' '}
-          <code>details.featured = true</code>. Visit{' '}
-          <Link
-            href="/console/onboarding"
-            className="font-medium text-[var(--color-accent)] underline"
-          >
-            Onboarding
-          </Link>{' '}
-          to lock a (product, version) pair.
-        </p>
-      </div>
+    <div className="panel mx-auto mt-6 max-w-[640px] px-8 py-12 text-center">
+      <h1 className="text-[16px] font-semibold text-[var(--fg-default)]">
+        No products are ready for authoring
+      </h1>
+      <p className="mx-auto mt-2 max-w-[52ch] text-[13px] leading-relaxed text-[var(--fg-subtle)]">
+        {n} product{n === 1 ? '' : 's'} found, but none is flagged{' '}
+        <code className="ident">details.featured = true</code> with a locked DPP configuration.
+        Lock a product and version in Onboarding first.
+      </p>
+      <Link href="/console/onboarding" className="btn-ghost mt-5">
+        Go to onboarding
+      </Link>
     </div>
   )
 }

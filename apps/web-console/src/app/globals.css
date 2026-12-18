@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 @import '@dpp/ui/tokens.css';
 
+/* Scan the shared component package so classes used only inside @dpp/ui
+   (Badge tones, Button variants) are generated for the console too. */
+@source '../../../../packages/ui/src';
+
 @theme {
   --color-ink: var(--color-ink);
   --color-ink-soft: var(--color-ink-soft);
@@ -21,109 +25,316 @@ html {
   background-color: var(--surface-page);
   color: var(--fg-default);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-size: 14px;
+  line-height: 1.6;
+  font-synthesis: none;
 }
+
+/* Headings — Outfit, tight and balanced (VolTrail DESIGN.md: display for
+   headings and short emphatic labels only, never dense data). */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
 
 body {
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 78% 6%, rgba(15, 76, 129, 0.04), transparent 40%),
-    radial-gradient(circle at 18% 92%, rgba(16, 185, 129, 0.03), transparent 35%),
-    var(--surface-page);
+  background: var(--surface-page);
 }
 
-/* Selection */
 ::selection {
-  background: rgba(15, 76, 129, 0.15);
-  color: var(--color-ink);
+  background: var(--surface-selected);
+  color: var(--fg-default);
 }
 
-/* Scrollbar — thin, Stripe-style */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--color-silver); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--color-graphite); }
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 
-/* Tabular numbers */
+/* Text fields: VolTrail-style soft ring instead of an offset outline. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+/* Scrollbar — thin, quiet */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--surface-border-strong);
+  border-radius: 8px;
+  border: 2px solid var(--surface-page);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--fg-faint); }
+
 .tabular {
   font-feature-settings: 'tnum' 1, 'lnum' 1;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* ── Utility classes ─────────────────────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════════════
+   Visual language · 2026-12 refresh
+   Reference set (Mobbin): Stripe reporting, Linear, Slite tables, Xero
+   status tabs. Rules: hairlines over shadows, one accent, sans labels.
+   Mono stays for identifiers (BPN / DID / hash / UPI) only.
+   ══════════════════════════════════════════════════════════════════════ */
 
-/* Stripe-style elevated card */
+/* Eyebrow / table-header / KPI label. Replaces the old
+   `font-mono text-[10px] uppercase tracking-[0.15em]` pattern. */
+.label-caps {
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  font-weight: 550;
+  line-height: 1.4;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+/* Page header — title + one-line description + actions */
+.page {
+  padding: 32px 36px 72px;
+  max-width: 1400px;
+}
+.page-eyebrow {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-subtle);
+}
+.page-title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--fg-default);
+}
+.page-lede {
+  margin-top: 4px;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--fg-subtle);
+  max-width: 68ch;
+}
+
+/* Panel — the one container. White, hairline, small radius, no lift. */
+.panel,
 .card-elevated {
-  background: var(--color-paper);
-  border: 1px solid var(--color-fog);
+  background: var(--surface-raised);
+  border: 1px solid var(--surface-border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 6px 16px rgba(0,0,0,0.04);
-  transition: box-shadow 240ms var(--ease-standard), transform 240ms var(--ease-standard);
 }
-.card-elevated:hover {
-  box-shadow: 0 2px 6px rgba(0,0,0,0.06), 0 12px 32px rgba(0,0,0,0.08);
-  transform: translateY(-1px);
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--surface-divider);
+}
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--fg-default);
+}
+.panel-sub {
+  font-size: var(--text-xs);
+  color: var(--fg-subtle);
 }
 
-/* Stripe-style soft badge */
+/* KPI strip — unboxed metrics separated by hairlines (Clockwise / Stripe) */
+.kpi-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  background: var(--surface-raised);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+}
+.kpi {
+  padding: 18px 20px;
+  text-align: left;
+  min-width: 0;
+}
+.kpi + .kpi { border-left: 1px solid var(--surface-divider); }
+.kpi-label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-subtle);
+}
+.kpi-value {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--fg-default);
+  font-variant-numeric: tabular-nums;
+}
+.kpi-unit {
+  margin-left: 3px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--fg-subtle);
+  letter-spacing: 0;
+}
+.kpi-meta {
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  color: var(--fg-subtle);
+}
+button.kpi { cursor: pointer; transition: background var(--motion-fast) var(--ease-standard); }
+button.kpi:hover { background: var(--surface-hover); }
+.kpi[aria-pressed='true'] { box-shadow: inset 0 -2px 0 var(--color-accent); }
+.kpi[aria-pressed='true'] .kpi-label { color: var(--color-accent); }
+
+/* Status chip — dot + label, tokenised palette */
+.chip,
 .badge-soft {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
   border-radius: var(--radius-pill);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-fg);
 }
-.badge-blue { background: #e6eef7; color: #0f4c81; }
-.badge-green { background: #d1fae5; color: #065f46; }
-.badge-amber { background: #fef3c7; color: #92400e; }
-.badge-red { background: #fee2e2; color: #991b1b; }
-.badge-gray { background: var(--color-fog); color: var(--color-graphite); }
+.chip::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.85;
+}
+.chip-plain::before { display: none; }
+.chip-success, .badge-green { background: var(--status-success-bg); color: var(--status-success-fg); }
+.chip-warn, .badge-amber { background: var(--status-warn-bg); color: var(--status-warn-fg); }
+.chip-danger, .badge-red { background: var(--status-danger-bg); color: var(--status-danger-fg); }
+.chip-info, .badge-blue { background: var(--status-info-bg); color: var(--status-info-fg); }
+.chip-neutral, .badge-gray { background: var(--status-neutral-bg); color: var(--status-neutral-fg); }
 
-/* Glass button - primary */
-.btn-primary {
+/* Segmented tabs with counts (Xero quotes) */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--surface-recessed);
+  border: 1px solid var(--surface-divider);
+}
+.seg-item {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 6px;
-  padding: 8px 16px;
-  border-radius: var(--radius-md);
-  font-size: 13px;
-  font-weight: 600;
-  color: white;
-  background: linear-gradient(135deg, #0f4c81, #1565a0);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.12);
-  transition: all 150ms var(--ease-standard);
-  cursor: pointer;
-  border: none;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--fg-subtle);
+  white-space: nowrap;
+  transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard);
 }
-.btn-primary:hover {
-  background: linear-gradient(135deg, #0d4070, #1259a0);
-  box-shadow: 0 2px 6px rgba(15,76,129,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
-  transform: translateY(-0.5px);
+.seg-item:hover { color: var(--fg-default); }
+.seg-item[aria-pressed='true'],
+.seg-item[aria-current='page'] {
+  background: var(--surface-raised);
+  color: var(--fg-default);
+  box-shadow: var(--elev-1), 0 0 0 1px var(--surface-border);
 }
+.seg-count {
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-subtle);
+}
+.seg-item[aria-pressed='true'] .seg-count { color: var(--fg-subtle); }
 
-/* Ghost button */
+/* Data table — compact rows, sticky-able header, quiet hover */
+.data-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-sm); }
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 36px;
+  padding: 0 14px;
+  text-align: left;
+  white-space: nowrap;
+  background: var(--surface-recessed);
+  border-bottom: 1px solid var(--surface-border);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-subtle);
+}
+.data-table tbody td {
+  height: 48px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--surface-divider);
+  vertical-align: middle;
+  color: var(--fg-muted);
+}
+.data-table tbody tr:last-child td { border-bottom: 0; }
+.data-table tbody tr { transition: background var(--motion-fast) var(--ease-standard); }
+.data-table tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+
+/* Buttons */
+.btn,
+.btn-primary,
 .btn-ghost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 16px;
+  height: 34px;
+  padding: 0 14px;
   border-radius: var(--radius-md);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--fg-muted);
-  background: transparent;
-  border: 1px solid var(--surface-border);
-  transition: all 150ms var(--ease-standard);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
 }
-.btn-ghost:hover {
-  background: var(--color-fog);
+.btn-primary {
+  color: var(--fg-on-accent);
+  background: var(--color-accent);
+  border: 1px solid transparent;
+  box-shadow: var(--elev-1), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--color-accent-hover); }
+.btn-ghost {
   color: var(--fg-default);
-  border-color: var(--color-graphite);
+  background: var(--surface-raised);
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--elev-1);
+}
+.btn-ghost:hover { background: var(--surface-hover); border-color: var(--surface-border-strong); }
+.btn:disabled, .btn-primary:disabled, .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Identifier — mono, for BPN / DID / UPI / hashes */
+.ident {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  letter-spacing: -0.01em;
+  color: var(--fg-muted);
 }
 
 /* Reduced motion */

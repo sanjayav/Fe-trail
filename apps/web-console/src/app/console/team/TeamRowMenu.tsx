@@ -57,10 +57,8 @@ export function TeamRowMenu({ kind }: { kind: Kind }) {
 
   return (
     <div ref={ref} className="team__menu">
-      <motion.button
+      <button
         type="button"
-        whileHover={{ y: -1 }}
-        whileTap={{ scale: 0.94 }}
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -68,15 +66,15 @@ export function TeamRowMenu({ kind }: { kind: Kind }) {
         className="team__menu-trigger"
       >
         <MoreHorizontal className="h-4 w-4" />
-      </motion.button>
+      </button>
       <AnimatePresence>
         {open && (
           <motion.ul
             key="menu"
-            initial={{ opacity: 0, y: -4, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.96, transition: { duration: 0.12 } }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: -2 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.1 } }}
+            transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
             role="menu"
             className="team__menu-list"
           >
@@ -110,14 +108,15 @@ const MENU_CSS = `
 }
 .team__menu-trigger {
   display: grid; place-items: center;
-  width: 30px; height: 30px;
-  border-radius: 8px;
+  width: 28px; height: 28px;
+  border-radius: var(--radius-md);
   color: var(--fg-subtle);
   cursor: pointer;
   border: 1px solid transparent;
   background: transparent;
   transition: background 120ms, color 120ms, border-color 120ms;
 }
+.team__menu-trigger:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 .team__menu-trigger:hover {
   background: var(--surface-hover);
   color: var(--fg-default);
@@ -127,12 +126,10 @@ const MENU_CSS = `
   position: absolute;
   right: 0; top: calc(100% + 6px);
   min-width: 184px;
-  background: var(--surface-page);
+  background: var(--surface-raised);
   border: 1px solid var(--surface-border);
-  border-radius: 10px;
-  box-shadow:
-    0 18px 36px -12px rgba(15,23,42,0.24),
-    0 4px 8px -4px rgba(15,23,42,0.10);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
   padding: 4px;
   z-index: 50;
   list-style: none;
@@ -141,9 +138,9 @@ const MENU_CSS = `
 .team__menu-item {
   display: block;
   width: 100%;
-  padding: 8px 10px;
-  border-radius: 6px;
-  font-size: 12.5px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
   text-align: left;
   color: var(--fg-default);
   background: transparent;
@@ -151,7 +148,7 @@ const MENU_CSS = `
   cursor: pointer;
   transition: background 120ms;
 }
-.team__menu-item:hover { background: var(--surface-hover); }
-.team__menu-item--danger { color: #B91C1C; }
-.team__menu-item--danger:hover { background: rgba(220,38,38,0.06); }
+.team__menu-item:hover, .team__menu-item:focus-visible { background: var(--surface-hover); outline: none; }
+.team__menu-item--danger { color: var(--status-danger-fg); }
+.team__menu-item--danger:hover { background: var(--status-danger-bg); }
 `

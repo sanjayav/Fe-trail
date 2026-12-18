@@ -4,8 +4,15 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Copy, Trash2 } from 'lucide-react'
 
-import { Badge, Button } from '@dpp/ui'
+import { Button } from '@dpp/ui'
 
+import {
+  BlockEmpty,
+  Callout,
+  FIELD_CLS,
+  FIELD_LABEL_CLS,
+  Panel,
+} from '@/components/portal/PageParts'
 import type { WebhookRow } from '@/lib/customer-api'
 
 interface Props {
@@ -87,112 +94,133 @@ export function WebhookManager({ initialItems, supportedEvents }: Props) {
   return (
     <>
       {revealedSecret && (
-        <div className="border-[var(--color-amber)]/40 mb-6 rounded-[var(--radius-md)] border bg-[#FEF3C7] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#92400E]">
-            Subscription created · save this secret now
-          </p>
-          <div className="mt-2 flex items-center gap-3">
-            <code className="flex-1 break-all font-mono text-[12px] text-[#78350F]">
-              {revealedSecret.secret}
-            </code>
+        <Callout tone="warn" title="Subscription created · save this secret now" className="mb-6">
+          <div className="mt-1.5 flex flex-wrap items-center gap-3">
+            <code className="ident min-w-0 flex-1 break-all !text-current">{revealedSecret.secret}</code>
             <button
+              type="button"
               onClick={() => navigator.clipboard.writeText(revealedSecret.secret)}
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] bg-[#78350F] px-3 py-1.5 text-[12px] text-[#FEF3C7] hover:opacity-90"
+              className="btn-ghost !h-8"
             >
-              <Copy className="h-3 w-3" /> Copy
+              <Copy className="h-3.5 w-3.5" /> Copy
             </button>
           </div>
-          <p className="mt-2 text-[12px] text-[#78350F]">
-            This is the only time the platform will show the plaintext secret. Store it in your
-            secret manager before navigating away.
+          <p className="mt-1.5">
+            This is the only time the plaintext secret is shown. Store it in your secret manager
+            before leaving this page.
           </p>
-        </div>
+        </Callout>
       )}
 
-      <section className="mb-10 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-6">
-        <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-          Register a new endpoint
-        </p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <Field label="Name">
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. BMW · production webhook"
-              className="w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-2 text-[14px] outline-none focus:border-[var(--color-accent)]"
-            />
-          </Field>
-          <Field label="Target URL">
-            <input
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://hooks.bmw.example/dpp"
-              className="w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-2 font-mono text-[13px] outline-none focus:border-[var(--color-accent)]"
-            />
-          </Field>
-        </div>
-        <div className="mt-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-            Events
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {supportedEvents.map((e) => (
-              <button
-                key={e}
-                onClick={() => toggleEvent(e)}
-                className={`rounded-[var(--radius-pill)] px-3 py-1 font-mono text-[11px] transition-colors ${
-                  events.has(e)
-                    ? 'bg-[var(--color-accent)] text-white'
-                    : 'bg-[var(--surface-hover)] text-[var(--fg-muted)] hover:text-[var(--fg-default)]'
-                }`}
-              >
-                {e}
-              </button>
-            ))}
+      <div className="mb-6 grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <Panel title="New endpoint" sub="Name it, point it at an HTTPS URL, pick the events">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="Name">
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. ERP · production"
+                className={FIELD_CLS}
+              />
+            </Field>
+            <Field label="Target URL">
+              <input
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://hooks.example.com/dpp"
+                className={`${FIELD_CLS} font-mono !text-[12.5px]`}
+              />
+            </Field>
           </div>
-        </div>
-        {error && (
-          <p className="mt-3 rounded-[var(--radius-sm)] bg-red-50 p-2 text-[13px] text-red-900">
-            {error}
-          </p>
-        )}
-        <div className="mt-5">
-          <Button onClick={create} disabled={pending} loading={pending}>
-            {pending ? 'Creating…' : 'Create subscription'}
-          </Button>
-        </div>
-      </section>
+          <fieldset className="mt-4">
+            <legend className={FIELD_LABEL_CLS}>Events</legend>
+            {supportedEvents.length === 0 ? (
+              <p className="text-[13px] text-[var(--fg-subtle)]">
+                No event types are available right now — the webhook service didn&apos;t return any.
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {supportedEvents.map((e) => {
+                  const on = events.has(e)
+                  return (
+                    <button
+                      key={e}
+                      type="button"
+                      onClick={() => toggleEvent(e)}
+                      aria-pressed={on}
+                      className={`ident inline-flex h-7 items-center rounded-[var(--radius-md)] border px-2.5 !text-[12px] transition-colors ${
+                        on
+                          ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] !text-[var(--color-accent)]'
+                          : 'border-[var(--surface-border)] bg-[var(--surface-raised)] hover:border-[var(--surface-border-strong)]'
+                      }`}
+                    >
+                      {e}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </fieldset>
+          {error && (
+            <Callout tone="danger" className="mt-4">
+              {error}
+            </Callout>
+          )}
+          <div className="mt-5">
+            <Button onClick={create} disabled={pending} loading={pending}>
+              {pending ? 'Creating…' : 'Create subscription'}
+            </Button>
+          </div>
+        </Panel>
 
-      <section>
-        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-          Active subscriptions
-        </p>
-        {items.length === 0 ? (
-          <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--surface-border)] bg-[var(--surface-recessed)] p-8 text-center text-[14px] text-[var(--fg-subtle)]">
-            No webhooks registered yet.
+        <Panel title="Verifying a delivery">
+          <div className="space-y-2.5 text-[13px] leading-relaxed text-[var(--fg-muted)]">
+            <p>
+              Each request carries an <code className="ident">X-DPP-Signature</code> header:
+            </p>
+            <pre className="overflow-x-auto rounded-[var(--radius-md)] bg-[var(--surface-recessed)] px-3 py-2 font-mono text-[12px] text-[var(--fg-default)]">
+              t=&lt;unix&gt;,v1=&lt;hex-sha256-hmac&gt;
+            </pre>
+            <p>
+              Compute <code className="ident">HMAC-SHA256(secret, &lt;t&gt;.&lt;raw-body&gt;)</code>{' '}
+              and compare in constant time. Reject deliveries older than 5 minutes.
+            </p>
           </div>
+        </Panel>
+      </div>
+
+      <Panel
+        title="Subscriptions"
+        sub={`${items.length} endpoint${items.length === 1 ? '' : 's'}`}
+        flush
+      >
+        {items.length === 0 ? (
+          <BlockEmpty
+            title="No webhooks yet"
+            hint="Create an endpoint above to receive passport events as they happen."
+          />
         ) : (
-          <ul className="space-y-3">
+          <ul className="divide-y divide-[var(--surface-divider)]">
             {items.map((item) => (
-              <li
-                key={item.id}
-                className="flex items-start justify-between gap-4 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-4"
-              >
+              <li key={item.id} className="flex items-start justify-between gap-4 px-[18px] py-3.5">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="font-medium text-[var(--fg-default)]">{item.name}</p>
-                    <Badge tone={item.state === 'active' ? 'success' : 'neutral'}>
-                      {item.state}
-                    </Badge>
+                    <p className="text-[13.5px] font-medium text-[var(--fg-default)]">{item.name}</p>
+                    <span className={`chip ${item.state === 'active' ? 'chip-success' : 'chip-neutral'}`}>
+                      {item.state === 'active' ? 'Active' : item.state}
+                    </span>
+                    {item.failureCount > 0 ? (
+                      <span className="chip chip-danger">
+                        {item.failureCount} failed
+                      </span>
+                    ) : null}
                   </div>
-                  <p className="mt-1 break-all font-mono text-[12px] text-[var(--fg-muted)]">
-                    {item.url}
-                  </p>
+                  <p className="ident mt-1 break-all !text-[12px]">{item.url}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {item.events.map((e) => (
                       <span
                         key={e}
-                        className="rounded-[var(--radius-sm)] bg-[var(--surface-hover)] px-2 py-0.5 font-mono text-[10px] text-[var(--fg-muted)]"
+                        className="ident rounded-[var(--radius-sm)] bg-[var(--surface-recessed)] px-1.5 py-0.5 !text-[11px]"
                       >
                         {e}
                       </span>
@@ -200,9 +228,10 @@ export function WebhookManager({ initialItems, supportedEvents }: Props) {
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => remove(item.id)}
-                  className="rounded-[var(--radius-sm)] p-2 text-[var(--fg-subtle)] hover:bg-[var(--surface-hover)] hover:text-[var(--color-red)]"
-                  aria-label={`delete ${item.name}`}
+                  className="rounded-[var(--radius-md)] p-2 text-[var(--fg-subtle)] transition-colors hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger-fg)]"
+                  aria-label={`Delete ${item.name}`}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -210,7 +239,7 @@ export function WebhookManager({ initialItems, supportedEvents }: Props) {
             ))}
           </ul>
         )}
-      </section>
+      </Panel>
     </>
   )
 }
@@ -218,10 +247,8 @@ export function WebhookManager({ initialItems, supportedEvents }: Props) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-        {label}
-      </span>
-      <div className="mt-2">{children}</div>
+      <span className={FIELD_LABEL_CLS}>{label}</span>
+      {children}
     </label>
   )
 }

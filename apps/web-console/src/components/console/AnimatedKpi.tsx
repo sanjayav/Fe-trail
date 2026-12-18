@@ -66,7 +66,7 @@ export function AnimatedKpi({
       whileHover={{ y: -2 }}
       className="flex flex-col rounded-[var(--radius-sm,8px)] px-1 py-0.5 transition-shadow"
     >
-      <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
+      <span className="label-caps text-[var(--fg-subtle)]">
         {label}
       </span>
       <span className="mt-1 text-[18px] font-semibold leading-tight tracking-tight text-[var(--fg-default)]">

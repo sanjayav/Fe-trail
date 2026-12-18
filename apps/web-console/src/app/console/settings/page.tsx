@@ -1,5 +1,5 @@
-import { Badge } from '@dpp/ui'
-
+import { Chip } from '@/components/console/Chip'
+import { PageHeader } from '@/components/console/PageHeader'
 import { currentUser } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
@@ -23,85 +23,96 @@ export default async function SettingsPage() {
   const env = (process.env.DPP_ENV ?? 'development') as 'development' | 'staging' | 'production'
 
   return (
-    <div className="px-8 py-8">
-      <header className="mb-6">
-        <h1 className="text-[28px] font-semibold leading-tight text-[var(--fg-default)]">
-          Settings
-        </h1>
-        <p className="mt-1 text-[14px] text-[var(--fg-muted)]">
-          Tenant configuration. Editable panels land in Sprint 8; today this is a read-only view of
-          what's currently applied.
-        </p>
-      </header>
+    <div className="page">
+      <PageHeader
+        title="Settings"
+        lede="Tenant configuration currently applied. Read-only until editable panels ship in Sprint 8."
+      />
 
-      <Section title="Tenant profile">
-        <Field label="Slug" value={user.tenantSlug} mono />
-        <Field label="Tenant ID" value={String(user.tenantId)} mono />
-        <Field label="Active session" value={`${user.displayName} · ${user.role}`} />
-      </Section>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <Section title="Tenant profile">
+          <Field label="Slug" value={user.tenantSlug} mono />
+          <Field label="Tenant ID" value={String(user.tenantId)} mono />
+          <Field label="Active session" value={`${user.displayName} · ${user.role}`} />
+        </Section>
 
-      <Section title="Issuer identity">
-        <Field label="Issuer DID" value={issuerDid} mono />
-        <Field label="Signature suite" value="Ed25519Signature2020" />
-        <Field
-          label="Signing provider"
-          value={
-            <span className="flex items-center gap-2">
-              <Badge tone="neutral">configured server-side</Badge>
-              <span className="text-[12px] text-[var(--fg-muted)]">local_file · env · aws_kms</span>
-            </span>
-          }
-        />
-        <Field label="DID document" value={`${apiBase}/.well-known/did.json`} mono link />
-      </Section>
+        <Section title="Authentication">
+          <Field
+            label="JWT verification"
+            value={
+              env === 'production'
+                ? 'JWKS-verified asymmetric (RS256/ES256)'
+                : 'Dev HS256 fallback (boot validator forbids in production)'
+            }
+          />
+          <Field label="Audience" value="dpp-api" mono />
+          <Field
+            label="Tenancy claim"
+            value={
+              <span>
+                <code className="ident">tnt</code> · pinned by IdP, never accepted from headers
+              </span>
+            }
+          />
+        </Section>
 
-      <Section title="Authentication">
-        <Field
-          label="JWT verification"
-          value={
-            env === 'production'
-              ? 'JWKS-verified asymmetric (RS256/ES256)'
-              : 'Dev HS256 fallback (boot validator forbids in production)'
-          }
-        />
-        <Field label="Audience" value="dpp-api" mono />
-        <Field
-          label="Tenancy claim"
-          value={
-            <span>
-              <code className="font-mono text-[12px]">tnt</code> · pinned by IdP, never accepted
-              from headers
-            </span>
-          }
-        />
-      </Section>
+        <Section title="Issuer identity">
+          <Field label="Issuer DID" value={issuerDid} mono />
+          <Field label="Signature suite" value="Ed25519Signature2020" />
+          <Field
+            label="Signing provider"
+            value={
+              <span className="flex flex-wrap items-center gap-2">
+                <Chip tone="neutral">Configured server-side</Chip>
+                <span className="text-[12px] text-[var(--fg-subtle)]">local_file · env · aws_kms</span>
+              </span>
+            }
+          />
+          <Field label="DID document" value={`${apiBase}/.well-known/did.json`} mono link />
+        </Section>
 
-      <Section title="Reference data">
-        <Field label="Schema contract" value="DPP 1.0 manifest (106 attributes)" />
-        <Field label="CFP source" value="reference_cfp table (managed by verifier surface)" />
-        <Field label="Brand presets" value="packages/schema/presets · version-pinned" />
-      </Section>
+        <Section title="Reference data">
+          <Field label="Schema contract" value="DPP 1.0 manifest (106 attributes)" />
+          <Field label="CFP source" value="reference_cfp table (managed by verifier surface)" />
+          <Field label="Brand presets" value="packages/schema/presets · version-pinned" />
+        </Section>
+      </div>
 
-      <Section title="Pending Sprint 8">
-        <ul className="space-y-1 text-[13px] text-[var(--fg-muted)]">
-          <li>· Editable tenant profile (legal entity, GLN, branding)</li>
-          <li>· API keys management with rotation + scoping</li>
-          <li>· Identifier catalogues (GTIN, facility UFI, alloy)</li>
-          <li>· Custom domain white-label for the public viewer</li>
-          <li>· Stripe Billing portal embed</li>
+      <section className="panel mt-6">
+        <header className="panel-head">
+          <div>
+            <p className="panel-title">Planned for Sprint 8</p>
+            <p className="panel-sub">Not available yet</p>
+          </div>
+        </header>
+        <ul className="grid grid-cols-1 gap-x-8 gap-y-2 px-[18px] py-4 text-[13px] text-[var(--fg-muted)] md:grid-cols-2">
+          {PENDING.map((p) => (
+            <li key={p} className="flex items-start gap-2">
+              <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--fg-faint)]" aria-hidden />
+              {p}
+            </li>
+          ))}
         </ul>
-      </Section>
+      </section>
     </div>
   )
 }
 
+const PENDING = [
+  'Editable tenant profile (legal entity, GLN, branding)',
+  'API key management with rotation and scoping',
+  'Identifier catalogues (GTIN, facility UFI, alloy)',
+  'Custom domain white-label for the public viewer',
+  'Stripe Billing portal embed',
+]
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mb-6 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5">
-      <h2 className="mb-4 font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-        {title}
-      </h2>
-      <dl className="grid grid-cols-[200px_1fr] gap-x-6 gap-y-3">{children}</dl>
+    <section className="panel">
+      <header className="panel-head">
+        <p className="panel-title">{title}</p>
+      </header>
+      <dl className="divide-y divide-[var(--surface-divider)]">{children}</dl>
     </section>
   )
 }
@@ -119,23 +130,30 @@ function Field({
 }) {
   const isString = typeof value === 'string'
   return (
-    <>
-      <dt className="text-[12px] text-[var(--fg-muted)]">{label}</dt>
-      <dd
-        className={
-          mono
-            ? 'font-mono text-[12px] text-[var(--fg-default)]'
-            : 'text-[13px] text-[var(--fg-default)]'
-        }
-      >
-        {link && isString ? (
-          <a href={value as string} target="_blank" rel="noreferrer" className="hover:underline">
+    <div className="grid grid-cols-[160px_minmax(0,1fr)] items-baseline gap-4 px-[18px] py-3 max-sm:grid-cols-1 max-sm:gap-1">
+      <dt className="text-[13px] text-[var(--fg-subtle)]">{label}</dt>
+      <dd className="text-[13px] text-[var(--fg-default)]">
+        {mono ? (
+          link && isString ? (
+            <a href={value as string} target="_blank" rel="noreferrer" className="ident break-all !text-[var(--color-accent)] hover:underline">
+              {value}
+            </a>
+          ) : (
+            <span className="ident break-all !text-[var(--fg-default)]">{value}</span>
+          )
+        ) : link && isString ? (
+          <a
+            href={value as string}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[var(--color-accent)] hover:underline"
+          >
             {value}
           </a>
         ) : (
           value
         )}
       </dd>
-    </>
+    </div>
   )
 }

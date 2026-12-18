@@ -1,11 +1,10 @@
 'use client'
 
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   ArrowRightLeft,
   Check,
   ChevronRight,
-  Circle,
   CircleDashed,
   CircleSlash,
   Clock,
@@ -26,7 +25,7 @@ import type { Transfer, TransferKind, TransferState } from './store'
 const KIND_LABEL: Record<TransferKind, string> = {
   ownership: 'Ownership',
   custody: 'Custody',
-  end_of_life: 'End-of-Life',
+  end_of_life: 'End of life',
 }
 
 const KIND_ICON: Record<TransferKind, React.ComponentType<{ className?: string }>> = {
@@ -36,9 +35,9 @@ const KIND_ICON: Record<TransferKind, React.ComponentType<{ className?: string }
 }
 
 const KIND_TINT: Record<TransferKind, { bg: string; fg: string; ring: string }> = {
-  ownership: { bg: 'rgba(15,76,129,0.10)', fg: '#0F4C81', ring: 'rgba(15,76,129,0.28)' },
-  custody: { bg: 'rgba(217,119,6,0.12)', fg: '#B45309', ring: 'rgba(217,119,6,0.28)' },
-  end_of_life: { bg: 'rgba(22,163,74,0.10)', fg: '#16A34A', ring: 'rgba(22,163,74,0.28)' },
+  ownership: { bg: 'var(--status-info-bg)', fg: 'var(--status-info-fg)', ring: 'transparent' },
+  custody: { bg: 'var(--status-warn-bg)', fg: 'var(--status-warn-fg)', ring: 'transparent' },
+  end_of_life: { bg: 'var(--status-success-bg)', fg: 'var(--status-success-fg)', ring: 'transparent' },
 }
 
 interface ColumnDef {
@@ -58,9 +57,9 @@ const COLUMNS: ColumnDef[] = [
     key: 'pending_countersign',
     label: 'Pending countersign',
     hint: 'Waiting on recipient',
-    accent: '#D97706',
-    bg: 'linear-gradient(180deg, rgba(254, 243, 199, 0.65) 0%, rgba(254, 243, 199, 0.10) 100%)',
-    fg: '#92400E',
+    accent: 'var(--color-trail-amber)',
+    bg: 'transparent',
+    fg: 'var(--status-warn-fg)',
     match: (s) => s === 'pending_countersign' || s === 'draft',
     icon: Clock,
   },
@@ -68,9 +67,9 @@ const COLUMNS: ColumnDef[] = [
     key: 'settled',
     label: 'Settled',
     hint: 'VC issued · audit-logged',
-    accent: '#16A34A',
-    bg: 'linear-gradient(180deg, rgba(220, 252, 231, 0.65) 0%, rgba(220, 252, 231, 0.10) 100%)',
-    fg: '#14532D',
+    accent: 'var(--color-accent)',
+    bg: 'transparent',
+    fg: 'var(--status-success-fg)',
     match: (s) => s === 'settled',
     icon: Check,
   },
@@ -78,9 +77,9 @@ const COLUMNS: ColumnDef[] = [
     key: 'closed',
     label: 'Closed',
     hint: 'Rejected · disputed',
-    accent: '#94A3B8',
-    bg: 'linear-gradient(180deg, rgba(241, 245, 249, 0.65) 0%, rgba(241, 245, 249, 0.10) 100%)',
-    fg: '#475569',
+    accent: 'var(--fg-faint)',
+    bg: 'transparent',
+    fg: 'var(--status-neutral-fg)',
     match: (s) => s === 'rejected' || s === 'disputed',
     icon: CircleSlash,
   },
@@ -127,43 +126,27 @@ export function TransferBoard({
               className="ot-col"
               style={{ ['--col-accent' as string]: col.accent }}
             >
-              <header className="ot-col__head" style={{ background: col.bg }}>
+              <header className="ot-col__head">
                 <div className="ot-col__head-left">
                   <span className="ot-col__icon" style={{ color: col.fg }}>
                     <Icon className="h-3.5 w-3.5" />
                   </span>
-                  <div>
-                    <p className="ot-col__label" style={{ color: col.fg }}>
+                  <div className="min-w-0">
+                    <p className="ot-col__label">
                       {col.label}
+                      <span className="ot-col__count">{col.items.length}</span>
                     </p>
                     <p className="ot-col__hint">{col.hint}</p>
                   </div>
                 </div>
-                <span
-                  className="ot-col__count"
-                  style={{
-                    color: col.fg,
-                    background: 'rgba(255,255,255,0.85)',
-                    borderColor: col.accent,
-                  }}
-                >
-                  {col.items.length}
-                </span>
               </header>
 
               <ol className="ot-col__list">
-                <AnimatePresence initial={false}>
-                  {col.items.length === 0 ? (
-                    <motion.li
-                      key={`${col.key}-empty`}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="ot-col__empty"
-                    >
+                {col.items.length === 0 ? (
+                    <li key={`${col.key}-empty`} className="ot-col__empty">
                       <CircleDashed className="h-3.5 w-3.5" />
-                      <span>Nothing here yet</span>
-                    </motion.li>
+                      <span>No transfers in this state</span>
+                    </li>
                   ) : (
                     col.items.map((t, i) => (
                       <TransferCard
@@ -175,7 +158,6 @@ export function TransferBoard({
                       />
                     ))
                   )}
-                </AnimatePresence>
               </ol>
             </section>
           )
@@ -208,22 +190,11 @@ function TransferCard({
   const senderInitial = t.fromOrg.charAt(0).toUpperCase()
 
   return (
-    <motion.li
-      layout
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, x: 30 }}
-      transition={{
-        duration: 0.32,
-        delay: index * 0.03,
-        ease: [0.16, 1, 0.3, 1],
-      }}
-    >
-      <motion.button
+    <li data-index={index}>
+      <button
         type="button"
         onClick={onOpen}
-        whileHover={{ y: -2 }}
-        whileTap={{ scale: 0.99 }}
+        aria-haspopup="dialog"
         className={`ot-card ${isOpen ? 'is-open' : ''}`}
       >
         <div className="ot-card__head">
@@ -237,12 +208,6 @@ function TransferCard({
           {t.state === 'disputed' && (
             <span className="ot-card__badge" title="Disputed · under verifier review">
               <ShieldAlert className="h-3 w-3" />
-            </span>
-          )}
-          {t.state === 'pending_countersign' && (
-            <span className="ot-card__pulse" aria-hidden>
-              <span className="ot-card__pulse-dot" />
-              <span className="ot-card__pulse-ring" />
             </span>
           )}
         </div>
@@ -276,8 +241,8 @@ function TransferCard({
             </span>
           )}
         </div>
-      </motion.button>
-    </motion.li>
+      </button>
+    </li>
   )
 }
 
@@ -291,6 +256,7 @@ function TransferDetailDrawer({
   onClose: () => void
 }) {
   const [pending, startTransition] = useTransition()
+  const reduceMotion = useReducedMotion()
 
   function settle() {
     if (!transfer) return
@@ -351,17 +317,17 @@ function TransferDetailDrawer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.15 }}
             onClick={onClose}
-            className="fixed inset-0 z-[800] bg-[rgba(15,23,42,0.32)] backdrop-blur-[2px]"
+            className="fixed inset-0 z-[800] bg-[var(--surface-overlay)]"
             aria-hidden
           />
           <motion.aside
             key="drawer-panel"
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 360, damping: 36 }}
+            initial={reduceMotion ? { opacity: 0 } : { x: '100%' }}
+            animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { x: '100%' }}
+            transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
             role="dialog"
             aria-modal="true"
             aria-label={`Transfer ${transfer.id}`}
@@ -426,13 +392,7 @@ function DrawerContents({
       <section className="ot-drawer__chain">
         <Party org={transfer.fromOrg} did={transfer.fromDid} role="From" />
         <div className="ot-drawer__chain-arrow" aria-hidden>
-          <motion.span
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <ArrowRightLeft className="h-4 w-4" />
-          </motion.span>
+          <ChevronRight className="h-4 w-4" />
         </div>
         <Party org={transfer.toOrg} did={transfer.toDid} role="To" highlight />
       </section>
@@ -497,52 +457,44 @@ function DrawerContents({
 
       {canAct && transfer.state === 'pending_countersign' && (
         <footer className="ot-drawer__actions">
-          <motion.button
+          <button
             type="button"
             onClick={onSettle}
             disabled={pending}
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.98 }}
             className="ot-drawer__btn ot-drawer__btn--primary"
           >
             <Check className="h-3.5 w-3.5" />
             Counter-sign and settle
-          </motion.button>
-          <motion.button
+          </button>
+          <button
             type="button"
             onClick={onReject}
             disabled={pending}
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.98 }}
             className="ot-drawer__btn ot-drawer__btn--ghost"
           >
             <X className="h-3.5 w-3.5" />
             Reject
-          </motion.button>
-          <motion.button
+          </button>
+          <button
             type="button"
             onClick={onCancel}
             disabled={pending}
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.98 }}
             className="ot-drawer__btn ot-drawer__btn--danger"
           >
             Cancel
-          </motion.button>
+          </button>
         </footer>
       )}
 
       {transfer.state === 'settled' && transfer.credentialId && (
         <footer className="ot-drawer__actions">
-          <motion.a
+          <a
             href="#"
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.98 }}
             className="ot-drawer__btn ot-drawer__btn--primary"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             View VC envelope
-          </motion.a>
+          </a>
         </footer>
       )}
     </>
@@ -586,25 +538,17 @@ function Cell({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-const STATE_CHIP: Record<TransferState, { label: string; bg: string; fg: string }> = {
-  draft: { label: 'Draft', bg: 'rgba(148,163,184,0.18)', fg: '#475569' },
-  pending_countersign: { label: 'Pending countersign', bg: 'rgba(245,158,11,0.14)', fg: '#92400e' },
-  settled: { label: 'Settled', bg: 'rgba(22,163,74,0.14)', fg: '#14532d' },
-  rejected: { label: 'Rejected', bg: 'rgba(148,163,184,0.18)', fg: '#475569' },
-  disputed: { label: 'Disputed', bg: 'rgba(220,38,38,0.12)', fg: '#991b1b' },
+const STATE_CHIP: Record<TransferState, { label: string; cls: string }> = {
+  draft: { label: 'Draft', cls: 'chip-neutral' },
+  pending_countersign: { label: 'Pending countersign', cls: 'chip-warn' },
+  settled: { label: 'Settled', cls: 'chip-success' },
+  rejected: { label: 'Rejected', cls: 'chip-neutral' },
+  disputed: { label: 'Disputed', cls: 'chip-danger' },
 }
 
 function StateChip({ state }: { state: TransferState }) {
   const s = STATE_CHIP[state]
-  return (
-    <span
-      className="ot-drawer__state"
-      style={{ background: s.bg, color: s.fg, borderColor: 'transparent' }}
-    >
-      <Circle className="h-2 w-2 fill-current" />
-      {s.label}
-    </span>
-  )
+  return <span className={`chip ${s.cls}`}>{s.label}</span>
 }
 
 // ── Activity feed ─────────────────────────────────────────────────────────
@@ -616,21 +560,9 @@ export function TransferActivityFeed({ transfers }: { transfers: Transfer[] }) {
     <>
       <style>{ACTIVITY_CSS}</style>
       <ol className="ot-activity">
-        <AnimatePresence initial={false}>
-          {events.map((ev, i) => (
-            <motion.li
-              key={`${ev.transferId}-${ev.kind}-${ev.at}`}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.32, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}
-              className="ot-activity__item"
-            >
-              <span
-                className="ot-activity__pip"
-                style={{ background: ev.color, boxShadow: `0 0 0 4px ${ev.color}26` }}
-                aria-hidden
-              />
+          {events.map((ev) => (
+            <li key={`${ev.transferId}-${ev.kind}-${ev.at}`} className="ot-activity__item">
+              <span className="ot-activity__pip" style={{ background: ev.color }} aria-hidden />
               <div className="min-w-0">
                 <p className="ot-activity__line">
                   <span className="ot-activity__actor">{ev.actor}</span>
@@ -647,9 +579,8 @@ export function TransferActivityFeed({ transfers }: { transfers: Transfer[] }) {
                   )}
                 </p>
               </div>
-            </motion.li>
+            </li>
           ))}
-        </AnimatePresence>
       </ol>
     </>
   )
@@ -676,7 +607,7 @@ function buildActivity(transfers: Transfer[]): ActivityEvent[] {
       actor: t.initiatedBy,
       verb: 'initiated',
       object: `${KIND_LABEL[t.kind]} transfer to ${t.toOrg}`,
-      color: '#3B82F6',
+      color: 'var(--chart-2)',
       ref: t.reference ?? undefined,
     })
     if (t.countersignedAt) {
@@ -696,7 +627,11 @@ function buildActivity(transfers: Transfer[]): ActivityEvent[] {
               ? 'rejected'
               : 'counter-signed',
         object: t.productLabel,
-        color: isSettled ? '#16A34A' : isDispute ? '#DC2626' : '#94A3B8',
+        color: isSettled
+          ? 'var(--color-accent)'
+          : isDispute
+            ? 'var(--status-danger-fg)'
+            : 'var(--fg-faint)',
         ref: t.credentialId ?? undefined,
       })
     }
@@ -740,112 +675,96 @@ const BOARD_CSS = `
 .ot-board {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 28px;
+  gap: 16px;
 }
 @media (max-width: 980px) {
   .ot-board { grid-template-columns: 1fr; }
 }
 
 .ot-col {
+  /* A lane, not a card: it sits on the page so the transfer cards inside
+     read as the raised layer (obsidian ramp: page 0 → card 1). */
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
-  border: 1px solid var(--surface-border);
-  background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--surface-divider);
+  background: color-mix(in srgb, var(--obsidian-1) 40%, transparent);
 }
 .ot-col__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px 12px;
-  border-bottom: 1px solid var(--surface-border);
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--surface-divider);
 }
 .ot-col__head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .ot-col__icon {
   display: grid; place-items: center;
-  width: 26px; height: 26px;
-  border-radius: 7px;
-  background: rgba(255,255,255,0.85);
+  width: 24px; height: 24px;
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
   border: 1px solid var(--surface-border);
+  flex-shrink: 0;
 }
 .ot-col__label {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--fg-default);
 }
 .ot-col__hint {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--fg-subtle);
-  margin-top: 2px;
+  margin-top: 1px;
 }
 .ot-col__count {
-  display: grid; place-items: center;
-  min-width: 28px; height: 26px;
-  padding: 0 8px;
-  border-radius: 9999px;
-  border: 1px solid;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-subtle);
   font-variant-numeric: tabular-nums;
 }
 
 .ot-col__list {
   list-style: none;
   margin: 0;
-  padding: 12px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-height: 200px;
+  gap: 8px;
 }
 .ot-col__empty {
-  display: flex; align-items: center; gap: 8px;
-  padding: 10px 12px;
-  font-family: var(--font-mono);
-  font-size: 11px; letter-spacing: 0.06em;
-  color: var(--fg-subtle);
-  border: 1px dashed var(--surface-border);
-  border-radius: 10px;
-  background: rgba(241, 245, 249, 0.4);
-}
-
-/* Card */
-.ot-card {
-  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  padding: 14px 14px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--surface-border);
-  background: linear-gradient(180deg, #ffffff 0%, #fafbfd 100%);
-  text-align: left;
-  cursor: pointer;
-  box-shadow: 0 1px 2px rgba(15,23,42,0.04);
-  transition: border-color 200ms ease, box-shadow 200ms ease;
-}
-.ot-card:hover {
-  border-color: var(--col-accent, var(--surface-border));
-  box-shadow:
-    0 12px 24px -14px rgba(15,23,42,0.20),
-    0 1px 2px rgba(15,23,42,0.06);
-}
-.ot-card.is-open {
-  border-color: var(--col-accent);
-  background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--col-accent) 8%, #ffffff) 100%);
-  box-shadow:
-    0 0 0 1px var(--col-accent) inset,
-    0 18px 32px -16px color-mix(in srgb, var(--col-accent) 46%, transparent);
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 12px;
+  border: 1px dashed var(--surface-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  color: var(--fg-subtle);
 }
 
+.ot-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--surface-border);
+  background: var(--surface-raised);
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-standard),
+    background var(--motion-fast) var(--ease-standard);
+}
+.ot-card:hover { border-color: var(--surface-border-strong); background: var(--obsidian-2); }
+.ot-card.is-open {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
 .ot-card__head {
   display: flex;
   align-items: center;
@@ -853,156 +772,111 @@ const BOARD_CSS = `
   gap: 8px;
 }
 .ot-card__kind {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 3px 8px;
-  border-radius: 9999px;
-  border: 1px solid;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.10em;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
 }
 .ot-card__badge {
   display: grid; place-items: center;
   width: 22px; height: 22px;
-  border-radius: 9999px;
-  background: rgba(220,38,38,0.10);
-  color: #DC2626;
+  border-radius: var(--radius-pill);
+  background: var(--status-danger-bg);
+  color: var(--status-danger-fg);
 }
-.ot-card__pulse {
-  position: relative;
-  width: 10px; height: 10px;
-  display: inline-block;
-}
-.ot-card__pulse-dot {
-  position: absolute;
-  inset: 2px;
-  border-radius: 9999px;
-  background: #D97706;
-}
-.ot-card__pulse-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: rgba(217,119,6,0.40);
-  animation: ot-pulse 1.6s ease-out infinite;
-}
-@keyframes ot-pulse {
-  0%   { transform: scale(0.7); opacity: 1; }
-  100% { transform: scale(1.8); opacity: 0; }
-}
-
 .ot-card__product {
-  font-size: 13px;
+  margin-top: 8px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--fg-default);
-  line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  line-height: 1.35;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-
 .ot-card__chain {
   display: flex;
   align-items: center;
   gap: 6px;
+  margin-top: 6px;
   min-width: 0;
 }
 .ot-card__avatar {
   display: grid; place-items: center;
-  width: 24px; height: 24px;
-  border-radius: 9999px;
-  background: var(--surface-hover);
-  font-size: 10.5px;
-  font-weight: 700;
+  width: 20px; height: 20px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-recessed);
+  border: 1px solid var(--surface-border);
+  font-size: 10px;
+  font-weight: 600;
   color: var(--fg-muted);
   flex-shrink: 0;
 }
 .ot-card__avatar--recipient {
-  background: var(--col-accent);
-  color: #ffffff;
+  background: var(--status-info-bg);
+  border-color: color-mix(in srgb, var(--status-info-fg) 32%, transparent);
+  color: var(--status-info-fg);
 }
-.ot-card__chain-arrow {
-  color: var(--fg-subtle);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
+.ot-card__chain-arrow { color: var(--fg-faint); display: inline-flex; }
 .ot-card__recipient {
-  font-size: 11.5px;
-  color: var(--fg-default);
-  font-weight: 500;
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
 }
-
 .ot-card__meta {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 10px;
   padding-top: 8px;
-  border-top: 1px dashed var(--surface-border);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  border-top: 1px solid var(--surface-divider);
+  font-size: var(--text-xs);
   color: var(--fg-subtle);
 }
-.ot-card__time, .ot-card__ref {
+.ot-card__time { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.ot-card__ref {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.ot-card__ref { min-width: 0; flex: 1; }
 
-/* Empty board */
 .ot-board-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  padding: 40px 24px;
   text-align: center;
-  gap: 8px;
-  padding: 56px 32px;
-  border-radius: 16px;
   border: 1px dashed var(--surface-border);
-  background: var(--surface-page);
-  margin-bottom: 28px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
 }
-.ot-board-empty__title {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--fg-default);
-}
-.ot-board-empty__sub {
-  font-size: 13px;
-  color: var(--fg-muted);
-  max-width: 480px;
-  line-height: 1.5;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ot-card { transition: none; }
-  .ot-card__pulse-ring { animation: none; }
-}
+.ot-board-empty__title { font-size: var(--text-sm); font-weight: 600; color: var(--fg-default); }
+.ot-board-empty__sub { margin-top: 4px; font-size: var(--text-sm); color: var(--fg-subtle); }
 `
 
 const DRAWER_CSS = `
 .ot-drawer {
   position: fixed;
   top: 0; right: 0; bottom: 0;
-  width: min(560px, 100vw);
-  z-index: 901;
-  background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
-  border-left: 1px solid var(--surface-border);
-  box-shadow: -24px 0 48px -16px rgba(15,23,42,0.20);
+  z-index: 810;
+  width: min(480px, 100vw);
   display: flex;
   flex-direction: column;
+  background: var(--surface-raised);
+  border-left: 1px solid var(--surface-border);
+  box-shadow: var(--shadow-overlay);
   overflow-y: auto;
 }
 .ot-drawer__head {
@@ -1010,293 +884,212 @@ const DRAWER_CSS = `
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 22px 22px 18px;
-  border-bottom: 1px solid var(--surface-border);
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid var(--surface-divider);
 }
-.ot-drawer__head-block { display: flex; gap: 12px; min-width: 0; }
+.ot-drawer__head-block { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
 .ot-drawer__icon {
   display: grid; place-items: center;
-  width: 36px; height: 36px;
-  border-radius: 10px;
-  border: 1px solid;
+  width: 32px; height: 32px;
+  border-radius: var(--radius-md);
   flex-shrink: 0;
 }
-.ot-drawer__eyebrow {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--fg-subtle);
-}
+.ot-drawer__eyebrow { font-size: var(--text-xs); color: var(--fg-subtle); }
 .ot-drawer__title {
-  margin-top: 4px;
-  font-family: var(--font-display);
-  font-size: 18px;
+  margin-top: 2px;
+  font-size: var(--text-lg);
   font-weight: 600;
-  letter-spacing: -0.012em;
-  line-height: 1.2;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
   color: var(--fg-default);
 }
 .ot-drawer__close {
   display: grid; place-items: center;
-  width: 32px; height: 32px;
-  border-radius: 8px;
+  width: 30px; height: 30px;
+  border-radius: var(--radius-md);
   color: var(--fg-subtle);
-  background: transparent;
-  border: 1px solid transparent;
-  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+  flex-shrink: 0;
+  transition: background var(--motion-fast) var(--ease-standard);
 }
-.ot-drawer__close:hover {
-  background: var(--surface-hover);
-  color: var(--fg-default);
-  border-color: var(--surface-border);
-}
+.ot-drawer__close:hover { background: var(--surface-hover); color: var(--fg-default); }
 
 .ot-drawer__chain {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  padding: 18px 22px;
-  border-bottom: 1px solid var(--surface-border);
+  gap: 8px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--surface-divider);
 }
-.ot-drawer__chain-arrow {
-  display: grid; place-items: center;
-  width: 32px; height: 32px;
-  border-radius: 9999px;
-  background: var(--surface-page);
-  border: 1px solid var(--surface-border);
-  color: var(--fg-muted);
-}
-
+.ot-drawer__chain-arrow { display: grid; place-items: center; color: var(--fg-faint); }
 .ot-party {
-  display: flex; align-items: flex-start; gap: 10px;
-  padding: 10px;
-  border-radius: 10px;
-  background: var(--surface-page);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--surface-border);
+  background: var(--surface-recessed);
 }
-.ot-party.is-highlight {
-  background: linear-gradient(180deg, rgba(15,76,129,0.06) 0%, rgba(15,76,129,0.02) 100%);
-  border-color: rgba(15,76,129,0.25);
-}
+.ot-party.is-highlight { background: var(--surface-raised); }
 .ot-party__avatar {
   display: grid; place-items: center;
-  width: 30px; height: 30px;
-  border-radius: 9999px;
-  background: var(--color-accent, #0F4C81);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
+  width: 24px; height: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  border: 1px solid var(--surface-border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-muted);
   flex-shrink: 0;
 }
-.ot-party__role {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--fg-subtle);
+.ot-party.is-highlight .ot-party__avatar {
+  background: var(--status-info-bg);
+  border-color: color-mix(in srgb, var(--status-info-fg) 32%, transparent);
+  color: var(--status-info-fg);
 }
+.ot-party__role { font-size: var(--text-xs); color: var(--fg-subtle); }
 .ot-party__org {
-  margin-top: 2px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--fg-default);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .ot-party__did {
   margin-top: 2px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--fg-muted);
-  word-break: break-all;
+  font-size: 11px;
+  color: var(--fg-subtle);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
 .ot-drawer__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0;
-  padding: 8px 0;
-  margin: 0;
-  border-bottom: 1px solid var(--surface-border);
+  gap: 14px 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--surface-divider);
 }
-.ot-drawer__cell {
-  padding: 14px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-.ot-drawer__cell-label {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--fg-subtle);
-}
+.ot-drawer__cell { min-width: 0; }
+.ot-drawer__cell-label { font-size: var(--text-xs); color: var(--fg-subtle); margin-bottom: 4px; }
 .ot-drawer__cell-value {
-  font-size: 13px;
-  color: var(--fg-default);
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 0;
-  margin: 0;
-}
-.ot-drawer__time {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--fg-default);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-.ot-drawer__sub {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--fg-subtle);
-}
+.ot-drawer__cell-value > .chip { align-self: flex-start; }
+.ot-drawer__time { font-variant-numeric: tabular-nums; }
+.ot-drawer__sub { font-size: var(--text-xs); color: var(--fg-subtle); }
 .ot-drawer__mono {
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--fg-default);
-  background: var(--surface-page);
-  padding: 3px 6px;
-  border-radius: 4px;
-  border: 1px solid var(--surface-border);
-  width: fit-content;
+  font-size: 12px;
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
 }
 .ot-drawer__mono--break { word-break: break-all; }
-.ot-drawer__state {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 3px 9px;
-  border-radius: 9999px;
-  border: 1px solid transparent;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
 
-.ot-drawer__vc, .ot-drawer__note {
-  padding: 16px 22px;
-  border-bottom: 1px solid var(--surface-border);
+.ot-drawer__vc,
+.ot-drawer__note {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--surface-divider);
 }
 .ot-drawer__section-label {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--fg-subtle);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--fg-default);
   margin-bottom: 8px;
 }
 .ot-drawer__vc-row {
-  display: flex; gap: 10px; align-items: center;
-  padding: 6px 0;
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 8px;
+  padding: 4px 0;
+  font-size: var(--text-xs);
 }
-.ot-drawer__vc-key {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--fg-muted);
-  min-width: 84px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-.ot-drawer__note-body {
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--fg-default);
-  white-space: pre-wrap;
-}
+.ot-drawer__vc-key { color: var(--fg-subtle); }
+.ot-drawer__note-body { font-size: var(--text-sm); line-height: 1.55; color: var(--fg-muted); }
 
 .ot-drawer__actions {
+  position: sticky;
+  bottom: 0;
   margin-top: auto;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 18px 22px;
-  border-top: 1px solid var(--surface-border);
-  background: var(--surface-page);
+  padding: 14px 20px;
+  border-top: 1px solid var(--surface-divider);
+  background: var(--surface-raised);
 }
 .ot-drawer__btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  height: 36px;
+  height: 34px;
   padding: 0 14px;
-  border-radius: 9px;
-  font-size: 12px;
-  font-weight: 600;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  white-space: nowrap;
   cursor: pointer;
-  border: 1px solid transparent;
-  transition: opacity 150ms ease;
-}
-.ot-drawer__btn:disabled { opacity: 0.6; cursor: progress; }
-.ot-drawer__btn--primary {
-  background: var(--color-accent, #0F4C81);
-  color: #ffffff;
-  box-shadow: 0 6px 14px -8px rgba(15,76,129,0.5);
-}
-.ot-drawer__btn--ghost {
-  background: var(--surface-page);
-  border-color: var(--surface-border);
+  border: 1px solid var(--surface-border);
+  background: var(--surface-raised);
   color: var(--fg-default);
+  transition: background var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard);
 }
-.ot-drawer__btn--danger {
-  background: transparent;
-  color: #B91C1C;
-  margin-left: auto;
+.ot-drawer__btn:hover { background: var(--surface-hover); }
+.ot-drawer__btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ot-drawer__btn--primary {
+  background: var(--color-accent);
+  border-color: transparent;
+  color: var(--fg-on-accent);
 }
+.ot-drawer__btn--primary:hover { background: var(--color-accent); opacity: 0.92; }
+.ot-drawer__btn--danger { margin-left: auto; color: var(--status-danger-fg); border-color: transparent; }
+.ot-drawer__btn--danger:hover { background: var(--status-danger-bg); }
 `
 
 const ACTIVITY_CSS = `
-.ot-activity {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
+.ot-activity { list-style: none; margin: 0; padding: 0; }
 .ot-activity__item {
   display: grid;
-  grid-template-columns: 18px 1fr;
+  grid-template-columns: 8px minmax(0, 1fr);
   gap: 12px;
-  padding: 12px 0;
-  position: relative;
+  align-items: baseline;
+  padding: 10px 18px;
+  border-top: 1px solid var(--surface-divider);
 }
-.ot-activity__item:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  left: 8px;
-  top: 24px;
-  bottom: -12px;
-  width: 1px;
-  background: var(--surface-border);
-}
+.ot-activity__item:first-child { border-top: 0; }
 .ot-activity__pip {
-  width: 10px; height: 10px;
-  margin-left: 4px;
-  margin-top: 4px;
+  width: 6px; height: 6px;
   border-radius: 9999px;
-  position: relative;
-  z-index: 1;
+  transform: translateY(-2px);
 }
 .ot-activity__line {
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--fg-default);
-  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
 }
-.ot-activity__actor {
-  font-weight: 600;
-}
-.ot-activity__verb { color: var(--fg-muted); }
+.ot-activity__actor { color: var(--fg-default); font-weight: 500; }
+.ot-activity__verb { color: var(--fg-subtle); }
 .ot-activity__object { color: var(--fg-default); }
 .ot-activity__meta {
-  margin-top: 3px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  margin-top: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
   color: var(--fg-subtle);
-  display: flex; align-items: center; gap: 6px;
+  font-variant-numeric: tabular-nums;
 }
-.ot-activity__sep { opacity: 0.5; }
+.ot-activity__meta code { font-family: var(--font-mono); font-size: 11px; }
+.ot-activity__sep { color: var(--fg-faint); }
 `

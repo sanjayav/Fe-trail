@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation'
 import {
   AlertCircle,
   BookOpen,
+  Check,
   CheckCircle2,
   ChevronRight,
   Circle,
+  Clock,
   Copy,
   Database,
   Library,
@@ -58,17 +60,17 @@ const SOURCE_LABEL: Record<EntrySource, string> = {
 }
 
 const STAGE_TIER_PALETTE: Record<string, { bg: string; ring: string; label: string }> = {
-  upstream: { bg: 'bg-[#F5E9D9]', ring: 'ring-[#D4A574]', label: 'Upstream' },
-  production: { bg: 'bg-[#DBEAFE]', ring: 'ring-[#3B82F6]', label: 'Production' },
-  downstream: { bg: 'bg-[#DCFCE7]', ring: 'ring-[#16a34a]', label: 'Downstream' },
-  verification: { bg: 'bg-[#EDE9FE]', ring: 'ring-[#7C3AED]', label: 'Verification' },
+  upstream: { bg: 'bg-[var(--color-trail-amber-soft)]', ring: 'border-[var(--color-trail-amber)]', label: 'Upstream' },
+  production: { bg: 'bg-[var(--status-info-bg)]', ring: 'border-[var(--chart-2)]', label: 'Production' },
+  downstream: { bg: 'bg-[var(--status-success-bg)]', ring: 'border-[var(--color-accent)]', label: 'Downstream' },
+  verification: { bg: 'bg-[var(--status-neutral-bg)]', ring: 'border-[var(--fg-subtle)]', label: 'Verification' },
 }
 
 function stageTierStyle(tier: string) {
   return (
     STAGE_TIER_PALETTE[tier] ?? {
       bg: 'bg-[var(--surface-hover)]',
-      ring: 'ring-[var(--surface-border)]',
+      ring: 'border-[var(--surface-border)]',
       label: tier,
     }
   )
@@ -148,18 +150,24 @@ export function DraftWizard({
       />
 
       {bannerError && (
-        <div className="mx-7 mt-3 flex items-center gap-2 rounded-[var(--radius-sm)] border border-[#FCA5A5] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#991B1B]">
-          <AlertCircle className="h-3.5 w-3.5" />
+        <div
+          role="alert"
+          className="mx-8 mt-3 flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--status-danger-bg)] px-3 py-2 text-[13px] text-[var(--status-danger-fg)]"
+        >
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
           {bannerError}
-          <button onClick={() => setBannerError(null)} className="ml-auto">
+          <button onClick={() => setBannerError(null)} className="ml-auto" aria-label="Dismiss error">
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
 
       {publishResult && (
-        <div className="mx-7 mt-3 flex items-center gap-2 rounded-[var(--radius-sm)] border border-[#86EFAC] bg-[#F0FDF4] px-3 py-2 text-[12px] text-[#166534]">
-          <CheckCircle2 className="h-3.5 w-3.5" />
+        <div
+          role="status"
+          className="mx-8 mt-3 flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--status-success-bg)] px-3 py-2 text-[13px] text-[var(--status-success-fg)]"
+        >
+          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
           Published · DPP record #{publishResult.dppRecordId}.{' '}
           <button onClick={() => router.push('/console/dpps')} className="font-medium underline">
             View in passports list →
@@ -239,82 +247,108 @@ function Header({
 }) {
   const stage = view.draft.state
   return (
-    <header className="border-b border-[var(--surface-border)] bg-white px-7 py-4">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <header className="border-b border-[var(--surface-border)] bg-[var(--surface-raised)] px-8 pb-4 pt-5">
+      <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--color-accent)]">
+          <p className="tabular text-[12px] text-[var(--fg-subtle)]">
             Draft #{view.draft.id} · DPP {view.draft.dppVersion}
           </p>
-          <h1 className="mt-1 text-[20px] font-semibold leading-tight text-[var(--fg-default)]">
-            {view.draft.productName ?? 'Passport'} · Cast {view.draft.castNumber}
+          <h1 className="mt-0.5 text-[20px] font-semibold leading-tight tracking-[-0.015em] text-[var(--fg-default)]">
+            {view.draft.productName ?? 'Passport'}
+            <span className="font-normal text-[var(--fg-subtle)]"> · Cast </span>
+            <span className="ident text-[0.85em] text-[var(--fg-default)]">{view.draft.castNumber}</span>
           </h1>
-          <p className="text-[12px] text-[var(--fg-subtle)]">
-            {view.completion.complete}/{view.completion.total} attributes complete ·{' '}
-            {view.completion.stagesComplete}/{view.completion.stagesTotal} stages green
-          </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <StageStateBadge state={stage} />
+        <div className="flex shrink-0 items-center gap-2">
           {stage === 'entry' && (
             <button
               onClick={onContinueDisclosure}
               disabled={!view.completion.readyForDisclosure || pending}
-              className="flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-4 text-[12px] font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-30"
+              className="btn-primary"
             >
-              {pending ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <ChevronRight className="h-3.5 w-3.5" />
-              )}
-              Continue to Disclosure
+              {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+              Continue to disclosure
+              <ChevronRight className="h-3.5 w-3.5" />
             </button>
           )}
           {stage === 'disclosure' && (
-            <button
-              onClick={onPublish}
-              disabled={pending}
-              className="flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-4 text-[12px] font-medium text-white transition disabled:opacity-30"
-            >
+            <button onClick={onPublish} disabled={pending} className="btn-primary">
               {pending ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
                 <Send className="h-3.5 w-3.5" />
               )}
-              Publish Passport
+              Publish passport
             </button>
           )}
         </div>
       </div>
 
-      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-hover)]">
-        <div
-          className="h-full rounded-full bg-[var(--color-accent)] transition-all duration-500"
-          style={{ width: `${view.completion.pct}%` }}
-        />
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <PhaseIndicator state={stage} />
+        <div className="h-1 min-w-[160px] flex-1 overflow-hidden rounded-full bg-[var(--obsidian-3)]">
+          <div
+            className="h-full rounded-full bg-[var(--color-accent)] transition-[width] duration-500"
+            style={{ width: `${view.completion.pct}%` }}
+          />
+        </div>
+        <p className="tabular shrink-0 text-[12px] text-[var(--fg-subtle)]">
+          {view.completion.complete}/{view.completion.total} attributes ·{' '}
+          {view.completion.stagesComplete}/{view.completion.stagesTotal} stages complete
+        </p>
       </div>
     </header>
   )
 }
 
-function StageStateBadge({ state }: { state: string }) {
-  const map: Record<string, { bg: string; fg: string; label: string }> = {
-    entry: {
-      bg: 'bg-[var(--color-accent-soft)]',
-      fg: 'text-[var(--color-accent)]',
-      label: 'Entry',
-    },
-    disclosure: { bg: 'bg-[#FEF3C7]', fg: 'text-[#92400E]', label: 'Disclosure' },
-    published: { bg: 'bg-[#DCFCE7]', fg: 'text-[#166534]', label: 'Published' },
-    archived: { bg: 'bg-[var(--surface-hover)]', fg: 'text-[var(--fg-muted)]', label: 'Archived' },
-  }
-  const m = map[state] ?? map.entry!
+const PHASES: { id: string; label: string }[] = [
+  { id: 'entry', label: 'Data entry' },
+  { id: 'disclosure', label: 'Disclosure' },
+  { id: 'published', label: 'Published' },
+]
+
+/** Three-phase step indicator: entry → disclosure → published. */
+function PhaseIndicator({ state }: { state: string }) {
+  const current = Math.max(
+    0,
+    PHASES.findIndex((p) => p.id === state),
+  )
+  if (state === 'archived') return <span className="chip chip-neutral">Archived</span>
   return (
-    <span
-      className={`inline-flex h-7 items-center rounded-full ${m.bg} px-3 text-[11px] font-semibold ${m.fg}`}
-    >
-      {m.label}
-    </span>
+    <ol className="flex items-center gap-2" aria-label="Passport phase">
+      {PHASES.map((p, i) => {
+        const done = i < current || state === 'published'
+        const isCurrent = i === current && state !== 'published'
+        return (
+          <li key={p.id} className="flex items-center gap-2">
+            <span
+              aria-current={isCurrent ? 'step' : undefined}
+              className={[
+                'tabular grid h-5 w-5 place-items-center rounded-full text-[11px] font-semibold',
+                isCurrent
+                  ? 'bg-[var(--color-accent)] text-[var(--fg-on-accent)]'
+                  : done
+                    ? 'bg-[var(--status-success-bg)] text-[var(--status-success-fg)]'
+                    : 'border border-[var(--surface-border-strong)] text-[var(--fg-subtle)]',
+              ].join(' ')}
+            >
+              {done ? <Check className="h-3 w-3" /> : i + 1}
+            </span>
+            <span
+              className={`text-[13px] ${
+                isCurrent ? 'font-semibold text-[var(--fg-default)]' : 'text-[var(--fg-subtle)]'
+              }`}
+            >
+              {p.label}
+            </span>
+            {i < PHASES.length - 1 && (
+              <span aria-hidden className="mx-1 h-px w-6 bg-[var(--surface-border-strong)]" />
+            )}
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -337,11 +371,14 @@ function EntryView({
 }) {
   return (
     <div className="grid min-h-0 flex-1 grid-cols-[1fr_460px] overflow-hidden">
-      <section className="overflow-y-auto p-7">
+      <section className="overflow-y-auto px-8 py-6">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-            Process flow · click a stage to fill its attributes
-          </p>
+          <div>
+            <p className="text-[14px] font-semibold text-[var(--fg-default)]">Production stages</p>
+            <p className="text-[12px] text-[var(--fg-subtle)]">
+              Select a stage to fill its attributes.
+            </p>
+          </div>
           <AiAutoFillButton
             draftId={view.draft.id}
             stages={view.stages}
@@ -349,76 +386,68 @@ function EntryView({
             onError={onError}
           />
         </div>
-        <ol className="relative space-y-2 pl-1">
-          {view.stages.map((s, i) => {
+        <ol className="panel relative divide-y divide-[var(--surface-divider)] overflow-hidden">
+          {view.stages.map((s) => {
             const isActive = activeStage?.stepId === s.stepId
             const done = s.completion.isComplete
             const t = stageTierStyle(s.tier)
-            const isLast = i === view.stages.length - 1
             return (
-              <li key={s.stepId} className="relative pl-12">
-                {!isLast && (
-                  <span
-                    aria-hidden
-                    className="absolute left-[18px] top-9 h-full w-px bg-[var(--surface-border)]"
-                  />
-                )}
-                <span
-                  className={[
-                    'absolute left-0 top-1 flex h-9 w-9 items-center justify-center rounded-full ring-2 transition',
-                    done ? 'bg-[#16a34a] text-white ring-[#16a34a]' : `${t.bg} ${t.ring}`,
-                  ].join(' ')}
-                >
-                  {done ? (
-                    <CheckCircle2 className="h-4 w-4" />
-                  ) : (
-                    <span className="text-[11px] font-bold text-[var(--fg-default)]">
-                      {s.ordinal}
-                    </span>
-                  )}
-                </span>
+              <li key={s.stepId} className="relative">
                 <button
                   onClick={() => onPickStage(s.stepId)}
+                  aria-current={isActive ? 'true' : undefined}
                   className={[
-                    'flex w-full items-center justify-between gap-4 rounded-[var(--radius-md)] border-2 p-4 text-left transition',
+                    'relative flex w-full items-center gap-4 px-4 py-3 text-left outline-none transition-colors focus-visible:[box-shadow:inset_0_0_0_2px_var(--color-accent)]',
                     isActive
-                      ? 'border-[var(--color-accent)] bg-white shadow-sm'
-                      : done
-                        ? 'border-[#86EFAC]/60 bg-[#F0FDF4] hover:border-[#16a34a]'
-                        : 'hover:border-[var(--color-accent)]/50 border-[var(--surface-border)] bg-white',
+                      ? 'bg-[var(--surface-selected)]'
+                      : 'hover:bg-[var(--surface-hover)]',
                   ].join(' ')}
                 >
+                  {isActive && (
+                    <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-[var(--color-accent)]" />
+                  )}
+                  <span
+                    className={[
+                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px]',
+                      done
+                        ? 'border-transparent bg-[var(--status-success-bg)] text-[var(--status-success-fg)]'
+                        : `bg-[var(--surface-raised)] ${t.ring}`,
+                    ].join(' ')}
+                  >
+                    {done ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <span className="tabular text-[11px] font-semibold text-[var(--fg-muted)]">
+                        {s.ordinal}
+                      </span>
+                    )}
+                  </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[13px] font-semibold text-[var(--fg-default)]">
-                        {s.ordinal}. {s.name}
+                      <span className="truncate text-[13px] font-semibold text-[var(--fg-default)]">
+                        {s.name}
                       </span>
-                      <span
-                        className={[
-                          'rounded-[var(--radius-pill)] px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider',
-                          t.bg,
-                        ].join(' ')}
-                      >
-                        {t.label}
-                      </span>
+                      <span className="shrink-0 text-[12px] text-[var(--fg-subtle)]">{t.label}</span>
                     </div>
-                    <p className="mt-1 text-[11px] text-[var(--fg-muted)]">
-                      {s.completion.complete}/{s.completion.total} attributes ·{' '}
-                      {done ? 'complete' : `${s.completion.pct}% filled`}
-                    </p>
-                    <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[var(--surface-hover)]">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${
-                          done ? 'bg-[#16a34a]' : 'bg-[var(--color-accent)]'
-                        }`}
-                        style={{ width: `${s.completion.pct}%` }}
-                      />
+                    <div className="mt-1.5 flex items-center gap-3">
+                      <div className="h-1 max-w-[240px] flex-1 overflow-hidden rounded-full bg-[var(--obsidian-3)]">
+                        <div
+                          className={`h-full rounded-full transition-[width] duration-500 ${
+                            done ? 'bg-[var(--status-success-fg)]' : 'bg-[var(--color-accent)]'
+                          }`}
+                          style={{ width: `${s.completion.pct}%` }}
+                        />
+                      </div>
+                      <span className="tabular text-[12px] text-[var(--fg-subtle)]">
+                        {s.completion.complete}/{s.completion.total}
+                        {done ? ' · complete' : ` · ${s.completion.pct}%`}
+                      </span>
                     </div>
                   </div>
                   <ChevronRight
                     className={[
-                      'h-4 w-4 shrink-0 transition',
-                      isActive ? 'text-[var(--color-accent)]' : 'text-[var(--fg-subtle)]',
+                      'h-4 w-4 shrink-0',
+                      isActive ? 'text-[var(--color-accent)]' : 'text-[var(--fg-faint)]',
                     ].join(' ')}
                   />
                 </button>
@@ -428,11 +457,11 @@ function EntryView({
         </ol>
 
         {view.completion.readyForDisclosure && (
-          <div className="mt-7 flex items-start gap-3 rounded-[var(--radius-md)] border border-[#86EFAC] bg-[#F0FDF4] p-4">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 text-[#16a34a]" />
+          <div className="mt-4 flex items-start gap-3 rounded-[var(--radius-md)] bg-[var(--status-success-bg)] px-4 py-3 text-[var(--status-success-fg)]">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
             <div>
-              <p className="text-[13px] font-semibold text-[#166534]">Every stage is green.</p>
-              <p className="text-[11px] text-[#166534]/80">
+              <p className="text-[13px] font-semibold">Every stage is complete.</p>
+              <p className="text-[12px]">
                 Continue to the disclosure step from the top right to choose what each viewer sees.
               </p>
             </div>
@@ -440,29 +469,29 @@ function EntryView({
         )}
       </section>
 
-      <aside className="overflow-y-auto border-l border-[var(--surface-border)] bg-white">
+      <aside className="overflow-y-auto border-l border-[var(--surface-border)] bg-[var(--surface-raised)]">
         {!activeStage ? (
-          <div className="grid h-full place-items-center p-8 text-center text-[12px] text-[var(--fg-subtle)]">
-            Pick a stage on the left to enter its attributes.
+          <div className="grid h-full place-items-center p-8 text-center text-[13px] text-[var(--fg-subtle)]">
+            Select a stage to see and enter its attributes.
           </div>
         ) : (
           <div className="p-5">
-            <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-              Stage · {activeStage.tier}
+            <p className="text-[12px] text-[var(--fg-subtle)]">
+              {stageTierStyle(activeStage.tier).label} stage
             </p>
-            <h2 className="mt-1 text-[16px] font-semibold text-[var(--fg-default)]">
+            <h2 className="mt-0.5 text-[15px] font-semibold text-[var(--fg-default)]">
               {activeStage.name}
             </h2>
-            <p className="mt-0.5 text-[11px] text-[var(--fg-subtle)]">
+            <p className="tabular mt-0.5 text-[12px] text-[var(--fg-subtle)]">
               {activeStage.completion.complete}/{activeStage.completion.total} complete
             </p>
 
-            <ul className="mt-4 space-y-1.5">
+            <ul className="mt-4 divide-y divide-[var(--surface-divider)] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--surface-border)]">
               {activeStage.attributes.map((a) => (
                 <li key={a.manifestAttrId}>
                   <button
                     onClick={() => onPickAttribute(a)}
-                    className="group flex w-full items-start justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-white p-3 text-left transition hover:border-[var(--color-accent)] hover:bg-[var(--color-fog)]"
+                    className="group flex w-full items-start justify-between gap-3 px-3 py-2.5 text-left outline-none transition-colors hover:bg-[var(--surface-hover)] focus-visible:[box-shadow:inset_0_0_0_2px_var(--color-accent)]"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
@@ -471,31 +500,31 @@ function EntryView({
                           {a.label}
                         </span>
                         {a.necessity === 'mandatory' && (
-                          <span className="rounded-[var(--radius-pill)] bg-[#FEF3C7] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#92400E]">
-                            Req
+                          <span className="chip chip-plain chip-warn !h-[18px] !px-1.5 !text-[11px]">
+                            Required
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 break-all font-mono text-[10px] text-[var(--fg-subtle)]">
+                      <p className="font-mono tracking-[-0.01em] mt-0.5 break-all pl-[22px] text-[11px] text-[var(--fg-subtle)]">
                         {a.attributePath}
                       </p>
                       {a.value !== null && a.value !== undefined && (
-                        <p className="mt-1 truncate text-[11px] text-[var(--fg-muted)]">
+                        <p className="mt-1 truncate pl-[22px] text-[12px] text-[var(--fg-muted)]">
                           {a.source !== 'manual' && (
-                            <span className="mr-1 font-mono text-[9px] uppercase text-[var(--fg-subtle)]">
-                              [{SOURCE_LABEL[a.source]}]
+                            <span className="mr-1.5 text-[11px] font-medium text-[var(--fg-subtle)]">
+                              {SOURCE_LABEL[a.source]} ·
                             </span>
                           )}
                           {formatValue(a.value)}
                         </p>
                       )}
                       {a.assignment && a.assignment.status !== 'revoked' && (
-                        <p className="mt-1 text-[10px] text-[var(--color-accent)]">
+                        <p className="mt-1 pl-[22px] text-[12px] text-[var(--fg-subtle)]">
                           Assigned to {a.assignment.assigneeEmail} ({a.assignment.status})
                         </p>
                       )}
                     </div>
-                    <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-[var(--fg-subtle)] transition group-hover:text-[var(--color-accent)]" />
+                    <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-[var(--fg-faint)] group-hover:text-[var(--fg-muted)]" />
                   </button>
                 </li>
               ))}
@@ -511,10 +540,18 @@ function EntryView({
 }
 
 function StatusDot({ status }: { status: 'empty' | 'pending' | 'complete' }) {
-  if (status === 'complete') return <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#16a34a]" />
+  if (status === 'complete')
+    return (
+      <CheckCircle2
+        className="h-3.5 w-3.5 shrink-0 text-[var(--status-success-fg)]"
+        aria-label="Complete"
+      />
+    )
   if (status === 'pending')
-    return <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--color-accent)]" />
-  return <Circle className="h-3.5 w-3.5 shrink-0 text-[var(--fg-subtle)]" />
+    return (
+      <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--status-warn-fg)]" aria-label="Pending" />
+    )
+  return <Circle className="h-3.5 w-3.5 shrink-0 text-[var(--fg-faint)]" aria-label="Empty" />
 }
 
 function formatValue(v: unknown): string {
@@ -771,21 +808,12 @@ function AiAutoFillButton({
         type="button"
         onClick={handleClick}
         disabled={busy}
-        className={[
-          'group relative inline-flex h-9 items-center gap-2 overflow-hidden rounded-[var(--radius-sm)] px-3.5 text-[12px] font-semibold text-white transition',
-          'bg-gradient-to-r from-[var(--color-accent)] via-[#2a6cb8] to-[#0f4c81]',
-          'shadow-[0_2px_8px_rgba(15,76,129,0.25)] hover:shadow-[0_4px_12px_rgba(15,76,129,0.35)]',
-          'disabled:cursor-not-allowed disabled:opacity-70',
-        ].join(' ')}
+        className="btn-ghost"
       >
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-        />
         {busy ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
         ) : (
-          <Sparkles className="h-3.5 w-3.5" />
+          <Sparkles className="h-3.5 w-3.5 text-[var(--color-accent)]" />
         )}
         <span>
           {busy && progress && phase === 'library'
@@ -800,16 +828,16 @@ function AiAutoFillButton({
 
       {picker && (
         <Modal title="Pick a preset for AI auto-fill" onClose={() => setPicker(null)}>
-          <p className="mb-3 text-[12px] text-[var(--fg-muted)]">
-            Multiple library presets match this product. Pick one · its values will fill every stage
-            in the draft.
+          <p className="mb-3 text-[13px] text-[var(--fg-subtle)]">
+            Several library presets match this product. Its values will fill every stage in the
+            draft.
           </p>
           <ul className="space-y-1.5">
             {picker.map((p) => (
               <li key={p.id}>
                 <button
                   onClick={() => run(p.id)}
-                  className="flex w-full items-start justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-white p-3 text-left transition hover:border-[var(--color-accent)] hover:bg-[var(--color-fog)]"
+                  className="flex w-full items-start justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)] px-3 py-2.5 text-left transition-colors hover:border-[var(--surface-border-strong)] hover:bg-[var(--surface-hover)]"
                 >
                   <div className="min-w-0">
                     <p className="text-[13px] font-medium text-[var(--fg-default)]">{p.label}</p>
@@ -851,15 +879,13 @@ function StageBulkActions({ stage, draftId }: { stage: DraftStage; draftId: numb
   }
 
   return (
-    <div className="mt-5 border-t border-[var(--surface-border)] pt-4">
-      <p className="mb-2 font-mono text-[9px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-        Bulk pull for stage
-      </p>
+    <div className="mt-5 border-t border-[var(--surface-divider)] pt-4">
+      <p className="mb-2 text-[12px] font-medium text-[var(--fg-subtle)]">Fill the whole stage</p>
       <div className="flex gap-2">
         <button
           onClick={openLibrary}
           disabled={busy}
-          className="flex h-8 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-white px-3 text-[12px] font-medium text-[var(--fg-default)] hover:bg-[var(--surface-hover)]"
+          className="btn-ghost !h-8 !px-3 !text-[12px]"
         >
           <Library className="h-3.5 w-3.5" />
           Pull library preset
@@ -867,7 +893,7 @@ function StageBulkActions({ stage, draftId }: { stage: DraftStage; draftId: numb
         <button
           onClick={openIot}
           disabled={busy}
-          className="flex h-8 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-white px-3 text-[12px] font-medium text-[var(--fg-default)] hover:bg-[var(--surface-hover)]"
+          className="btn-ghost !h-8 !px-3 !text-[12px]"
         >
           <Plug className="h-3.5 w-3.5" />
           Pull from IoT
@@ -892,7 +918,7 @@ function StageBulkActions({ stage, draftId }: { stage: DraftStage; draftId: numb
                         router.refresh()
                       }
                     }}
-                    className="w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] p-3 text-left transition hover:border-[var(--color-accent)] hover:bg-[var(--color-fog)]"
+                    className="w-full rounded-[var(--radius-md)] border border-[var(--surface-border)] px-3 py-2.5 text-left transition-colors hover:border-[var(--surface-border-strong)] hover:bg-[var(--surface-hover)]"
                   >
                     <p className="text-[13px] font-medium text-[var(--fg-default)]">{p.label}</p>
                     {p.summary && (
@@ -952,7 +978,7 @@ function IotPicker({
             <li key={c.id}>
               <button
                 onClick={() => onPick(c.id)}
-                className="w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] p-3 text-left transition hover:border-[var(--color-accent)] hover:bg-[var(--color-fog)]"
+                className="w-full rounded-[var(--radius-md)] border border-[var(--surface-border)] px-3 py-2.5 text-left transition-colors hover:border-[var(--surface-border-strong)] hover:bg-[var(--surface-hover)]"
               >
                 <p className="text-[13px] font-medium text-[var(--fg-default)]">{c.name}</p>
                 <p className="mt-0.5 text-[11px] text-[var(--fg-subtle)]">
@@ -967,13 +993,13 @@ function IotPicker({
 
       <button
         onClick={() => setShowNew((v) => !v)}
-        className="mt-3 text-[12px] font-medium text-[var(--color-accent)] underline"
+        className="mt-3 text-[13px] font-medium text-[var(--color-accent)] hover:underline"
       >
         {showNew ? 'Cancel new connection' : '+ Register new IoT connection'}
       </button>
 
       {showNew && (
-        <div className="mt-3 space-y-3 border-t border-[var(--surface-border)] pt-3">
+        <div className="mt-3 space-y-3 border-t border-[var(--surface-divider)] pt-3">
           <Input label="Name" value={name} onChange={setName} placeholder="HZL Smelter SCADA" />
           <Select
             label="Kind"
@@ -994,15 +1020,18 @@ function IotPicker({
             placeholder="https://historian.hzlindia.local/api/casts"
           />
           <div>
-            <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
-              Attribute map (JSON: path → value)
+            <label className="mb-1.5 block text-[13px] font-medium text-[var(--fg-default)]">
+              Attribute map
             </label>
             <textarea
               value={mapText}
               onChange={(e) => setMapText(e.target.value)}
               rows={6}
-              className="w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-white p-2 font-mono text-[11px]"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)] p-2.5 font-mono text-[12px] text-[var(--fg-default)] outline-none transition-colors hover:border-[var(--surface-border-strong)] focus-visible:border-[var(--color-accent)] focus-visible:[box-shadow:var(--shadow-focus)]"
             />
+            <p className="mt-1.5 text-[12px] text-[var(--fg-subtle)]">
+              JSON object of attribute path → value.
+            </p>
           </div>
           <button
             disabled={busy || !name}
@@ -1030,7 +1059,7 @@ function IotPicker({
                 setEndpoint('')
               }
             }}
-            className="h-8 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-3 text-[12px] font-medium text-white disabled:opacity-30"
+            className="btn-primary"
           >
             {busy ? 'Saving…' : 'Register connection'}
           </button>
@@ -1125,20 +1154,20 @@ function AttributeDrawer({
   const tier = stageTierStyle(stage.tier)
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white">
-      {/* Backdrop wash · guaranteed opacity, premium dim */}
-      <div
-        className="absolute inset-0 bg-gradient-to-b from-white via-white to-[#F7F8FA]"
-        aria-hidden
-      />
+    <div
+      className="fixed inset-0 z-50 flex flex-col bg-[var(--surface-page)]"
+      role="dialog"
+      aria-modal="true"
+      aria-label={attribute.label}
+    >
 
       {/* Header · slim, premium, breathable */}
-      <div className="relative z-10 shrink-0 border-b border-[var(--surface-border)] bg-white/95 backdrop-blur-sm">
+      <div className="relative z-10 shrink-0 border-b border-[var(--surface-border)] bg-[var(--surface-raised)]">
         <div className="mx-auto flex max-w-[1320px] items-center gap-3 px-8 py-3">
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-2 py-1 text-[12px] font-medium text-[var(--fg-muted)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--fg-default)]"
+            className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] px-2 py-1 text-[13px] font-medium text-[var(--fg-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--fg-default)]"
           >
             <ChevronRight className="h-3.5 w-3.5 rotate-180" />
             All attributes
@@ -1146,28 +1175,23 @@ function AttributeDrawer({
           <span className="h-4 w-px bg-[var(--surface-border)]" aria-hidden />
           <span
             className={[
-              'inline-flex h-5 items-center gap-1.5 rounded-[var(--radius-pill)] px-2 font-mono text-[10px] uppercase tracking-[0.12em] ring-1 ring-inset',
+              'inline-flex h-[22px] items-center rounded-[var(--radius-pill)] px-2 text-[12px] font-medium text-[var(--fg-default)]',
               tier.bg,
-              tier.ring,
-              'text-[var(--fg-default)]',
             ].join(' ')}
           >
             {stage.name}
           </span>
-          <span className="hidden truncate font-mono text-[10px] text-[var(--fg-subtle)] md:inline">
+          <span className="font-mono tracking-[-0.01em] hidden truncate text-[11px] text-[var(--fg-subtle)] md:inline">
             {attribute.attributePath}
           </span>
           <div className="ml-auto flex items-center gap-1">
             {isFilled && (
-              <span className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-medium text-[#166534]">
-                <CheckCircle2 className="h-3 w-3" />
-                Filed
-              </span>
+              <span className="chip chip-success">Filed</span>
             )}
             <button
               onClick={onClose}
               aria-label="Close"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--fg-subtle)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--fg-default)]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] text-[var(--fg-subtle)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--fg-default)]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -1182,21 +1206,21 @@ function AttributeDrawer({
           <section className="min-w-0 overflow-y-auto px-8 py-8 lg:border-r lg:border-[var(--surface-border)]">
             {/* Hero */}
             <div className="max-w-[680px]">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-accent)]">
-                Attribute · {attribute.necessity === 'mandatory' ? 'Mandatory' : 'Recommended'}
+              <p className="text-[12px] font-medium text-[var(--fg-subtle)]">
+                {attribute.necessity === 'mandatory' ? 'Mandatory attribute' : 'Recommended attribute'}
               </p>
-              <h1 className="mt-2 text-[32px] font-semibold leading-[1.15] tracking-[-0.015em] text-[var(--fg-default)]">
+              <h1 className="mt-1 text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--fg-default)]">
                 {attribute.label}
               </h1>
               <div className="mt-4 flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex h-6 items-center rounded-[var(--radius-pill)] bg-[var(--surface-hover)] px-2 font-mono text-[10px] text-[var(--fg-muted)]">
+                <span className="chip chip-plain chip-neutral">
                   Unit · {insight.unit ?? 'free-form'}
                 </span>
-                <span className="inline-flex h-6 items-center rounded-[var(--radius-pill)] bg-[var(--surface-hover)] px-2 font-mono text-[10px] text-[var(--fg-muted)]">
+                <span className="chip chip-plain chip-neutral capitalize">
                   Scope · {stage.tier}
                 </span>
                 {attribute.regulatoryAnchor && (
-                  <span className="inline-flex h-6 items-center rounded-[var(--radius-pill)] bg-[#FEF3C7] px-2 text-[10px] font-medium text-[#92400E]">
+                  <span className="chip chip-plain chip-info">
                     {attribute.regulatoryAnchor}
                   </span>
                 )}
@@ -1207,21 +1231,19 @@ function AttributeDrawer({
             <div className="mt-8 grid grid-cols-1 gap-x-10 gap-y-7 md:grid-cols-2">
               <div>
                 <div className="flex items-center gap-1.5">
-                  <BookOpen className="h-3 w-3 text-[var(--color-accent)]" />
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-accent)]">
-                    Definition
-                  </p>
+                  <BookOpen className="h-3.5 w-3.5 text-[var(--fg-subtle)]" />
+                  <p className="text-[13px] font-semibold text-[var(--fg-default)]">Definition</p>
                 </div>
-                <p className="mt-2 text-[14px] leading-[1.65] text-[var(--fg-default)]">
+                <p className="mt-1.5 text-[14px] leading-[1.65] text-[var(--fg-muted)]">
                   {insight.definition}
                 </p>
               </div>
               {insight.calcMethod && (
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
+                  <p className="text-[13px] font-semibold text-[var(--fg-default)]">
                     Calculation method
                   </p>
-                  <p className="mt-2 text-[14px] leading-[1.65] text-[var(--fg-muted)]">
+                  <p className="mt-1.5 text-[14px] leading-[1.65] text-[var(--fg-muted)]">
                     {insight.calcMethod}
                   </p>
                 </div>
@@ -1229,15 +1251,11 @@ function AttributeDrawer({
             </div>
 
             {/* Insight · clean lozenge, no overlap */}
-            <div className="mt-7 flex items-start gap-3 rounded-[var(--radius-lg)] bg-[var(--color-fog)] p-4">
-              <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[var(--color-accent)] shadow-[0_1px_2px_rgba(15,23,42,0.08)]">
-                <Sparkles className="h-3 w-3" />
-              </span>
+            <div className="mt-7 flex items-start gap-3 rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-raised)] p-4">
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent)]" />
               <div className="min-w-0">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-accent)]">
-                  Insight
-                </p>
-                <p className="mt-1 text-[13px] leading-[1.65] text-[var(--fg-default)]">
+                <p className="text-[13px] font-semibold text-[var(--fg-default)]">Insight</p>
+                <p className="mt-1 text-[13px] leading-[1.65] text-[var(--fg-muted)]">
                   {insight.aiInsight}
                 </p>
               </div>
@@ -1247,10 +1265,10 @@ function AttributeDrawer({
             <div className="mt-9">
               <div className="flex items-baseline justify-between gap-3">
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
+                  <p className="text-[13px] font-semibold text-[var(--fg-default)]">
                     Compare sources
                   </p>
-                  <p className="mt-1 text-[12px] text-[var(--fg-muted)]">
+                  <p className="mt-0.5 text-[12px] text-[var(--fg-subtle)]">
                     Cross-reference before filing.
                   </p>
                 </div>
@@ -1258,34 +1276,31 @@ function AttributeDrawer({
                   <Sparkline points={insight.history.map((h) => h.value)} />
                 )}
               </div>
-              <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2">
+              <dl className="mt-3 grid grid-cols-1 border-t border-[var(--surface-divider)] sm:grid-cols-2">
                 {compareSources.map((s, i) => (
                   <div
                     key={s.key}
                     className={[
-                      'flex items-baseline gap-4 border-b border-[var(--surface-border)] py-3',
+                      'flex items-baseline gap-4 border-b border-[var(--surface-divider)] py-3',
                       i % 2 === 0 ? 'sm:pr-6' : 'sm:border-l sm:pl-6',
                     ].join(' ')}
                   >
-                    <div className="w-24 shrink-0">
-                      <p className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--fg-subtle)]">
-                        {s.icon && <s.icon className="h-2.5 w-2.5" />}
-                        {s.tag}
-                      </p>
-                      <p className="mt-0.5 text-[11px] font-medium text-[var(--fg-muted)]">
+                    <div className="w-28 shrink-0">
+                      <p className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--fg-subtle)]">
+                        {s.icon && <s.icon className="h-3 w-3" />}
                         {s.label}
                       </p>
                     </div>
                     <div className="min-w-0 flex-1">
                       <p
                         className={[
-                          'break-words font-mono text-[16px] font-semibold tabular-nums leading-tight',
-                          s.value === '—' ? 'text-[var(--fg-subtle)]' : 'text-[var(--fg-default)]',
+                          'break-words text-[15px] font-semibold tabular-nums leading-tight',
+                          s.value === '—' ? 'text-[var(--fg-faint)]' : 'text-[var(--fg-default)]',
                         ].join(' ')}
                       >
                         {s.value}
                       </p>
-                      <p className="mt-1 text-[11px] leading-[1.5] text-[var(--fg-subtle)]">
+                      <p className="mt-1 text-[12px] leading-[1.5] text-[var(--fg-subtle)]">
                         {s.hint}
                       </p>
                     </div>
@@ -1297,22 +1312,20 @@ function AttributeDrawer({
             {/* History · only when data exists */}
             {insight.history.length > 0 && (
               <div className="mt-9">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
-                  Year-by-year (illustrative)
+                <p className="text-[13px] font-semibold text-[var(--fg-default)]">
+                  Year by year <span className="font-normal text-[var(--fg-subtle)]">· illustrative</span>
                 </p>
                 <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {insight.history.map((h) => (
                     <li
                       key={h.year}
-                      className="flex flex-col rounded-[var(--radius-md)] bg-[var(--color-fog)] px-3 py-2.5"
+                      className="flex flex-col rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)] px-3 py-2.5"
                     >
-                      <span className="font-mono text-[10px] text-[var(--fg-subtle)]">
-                        {h.year}
-                      </span>
-                      <span className="font-mono text-[15px] font-semibold tabular-nums text-[var(--fg-default)]">
+                      <span className="tabular text-[12px] text-[var(--fg-subtle)]">{h.year}</span>
+                      <span className="text-[15px] font-semibold tabular-nums text-[var(--fg-default)]">
                         {h.value.toFixed(2)}
                       </span>
-                      <span className="text-[10px] text-[var(--fg-muted)]">{h.label}</span>
+                      <span className="text-[12px] text-[var(--fg-subtle)]">{h.label}</span>
                     </li>
                   ))}
                 </ul>
@@ -1321,29 +1334,24 @@ function AttributeDrawer({
           </section>
 
           {/* RIGHT · submission form (sticky, primary) */}
-          <aside className="bg-[var(--color-fog)]/30 min-w-0 overflow-y-auto px-8 py-8">
+          <aside className="min-w-0 overflow-y-auto bg-[var(--surface-recessed)] px-8 py-8">
             <div className="sticky top-0">
               {/* Currently filed indicator */}
-              <div className="rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <div className="panel p-5">
                 <div className="flex items-baseline justify-between gap-3">
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
-                      Currently filed
-                    </p>
-                    <p className="mt-1 font-mono text-[24px] font-semibold tabular-nums leading-none text-[var(--fg-default)]">
+                    <p className="text-[12px] font-medium text-[var(--fg-subtle)]">Current value</p>
+                    <p className="mt-1.5 text-[22px] font-semibold tabular-nums leading-none text-[var(--fg-default)]">
                       {isFilled ? formatValue(attribute.value) : '—'}
                     </p>
-                    <p className="mt-1.5 text-[11px] text-[var(--fg-muted)]">
+                    <p className="mt-1.5 text-[12px] text-[var(--fg-subtle)]">
                       {isFilled
                         ? `via ${SOURCE_LABEL[attribute.source!]}${attribute.enteredBy ? ` · ${attribute.enteredBy}` : ''}`
                         : 'No value submitted yet.'}
                     </p>
                   </div>
                   {isFilled && (
-                    <span className="inline-flex h-6 items-center gap-1 rounded-[var(--radius-pill)] bg-[#DCFCE7] px-2 text-[10px] font-medium text-[#166534]">
-                      <CheckCircle2 className="h-3 w-3" />
-                      Filed
-                    </span>
+                    <span className="chip chip-success">Filed</span>
                   )}
                 </div>
               </div>
@@ -1351,13 +1359,13 @@ function AttributeDrawer({
               {/* Submission form */}
               <div className="mt-4">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-accent)]">
+                  <p className="text-[13px] font-semibold text-[var(--fg-default)]">
                     {isFilled ? 'Replace value' : 'Submit value'}
                   </p>
-                  <p className="text-[11px] text-[var(--fg-subtle)]">Pick a source</p>
+                  <p className="text-[12px] text-[var(--fg-subtle)]">Choose a source</p>
                 </div>
 
-                <div className="mt-2 grid grid-cols-4 gap-1 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-white p-1">
+                <div className="seg mt-2 grid w-full grid-cols-4" role="tablist" aria-label="Value source">
                   {(['manual', 'iot', 'library', 'external'] as EntrySource[]).map((m) => {
                     const Icon = SOURCE_ICON[m]
                     const active = mode === m
@@ -1365,12 +1373,10 @@ function AttributeDrawer({
                       <button
                         key={m}
                         onClick={() => onPickMode(m)}
-                        className={[
-                          'inline-flex h-9 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] text-[12px] font-medium transition',
-                          active
-                            ? 'bg-[var(--color-accent)] text-white shadow-[0_1px_2px_rgba(15,76,129,0.2)]'
-                            : 'text-[var(--fg-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg-default)]',
-                        ].join(' ')}
+                        role="tab"
+                        aria-selected={active}
+                        aria-pressed={active}
+                        className="seg-item justify-center !text-[12px]"
                       >
                         <Icon className="h-3.5 w-3.5" />
                         {SOURCE_LABEL[m]}
@@ -1379,18 +1385,15 @@ function AttributeDrawer({
                   })}
                 </div>
 
-                <div className="mt-4 rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-white p-5">
+                <div className="panel mt-3 p-5">
                   {mode === null && (
-                    <div className="flex flex-col items-center justify-center py-10 text-center">
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-fog)] text-[var(--fg-subtle)]">
-                        <Sparkles className="h-4 w-4" />
-                      </span>
-                      <p className="mt-3 text-[13px] font-medium text-[var(--fg-default)]">
-                        Pick a source to begin
+                    <div className="flex flex-col items-center justify-center py-8 text-center">
+                      <p className="text-[13px] font-medium text-[var(--fg-default)]">
+                        Choose a source to begin
                       </p>
-                      <p className="mt-1 max-w-[280px] text-[11px] leading-[1.5] text-[var(--fg-muted)]">
-                        Use the tabs above to enter the value manually, pull from IoT, apply a
-                        library preset, or assign to a colleague.
+                      <p className="mt-1 max-w-[300px] text-[12px] leading-[1.5] text-[var(--fg-subtle)]">
+                        Enter the value manually, pull it from IoT, apply a library preset, or
+                        assign it to a colleague or supplier.
                       </p>
                     </div>
                   )}
@@ -1685,10 +1688,13 @@ function ManualEntry({
 
   return (
     <div className="space-y-3">
-      <Input label="Value" value={text} onChange={setText} placeholder="Type the value" />
-      <p className="text-[10px] text-[var(--fg-subtle)]">
-        Numeric and boolean strings are coerced. Use JSON for objects (e.g. {`{"foo": 1}`}).
-      </p>
+      <Input
+        label="Value"
+        value={text}
+        onChange={setText}
+        placeholder="Type the value"
+        hint={`Numbers and true/false are converted automatically. Use JSON for objects, e.g. {"foo": 1}.`}
+      />
       <button
         disabled={busy}
         onClick={async () => {
@@ -1698,7 +1704,7 @@ function ManualEntry({
           if ('error' in r) onError(r.error)
           else onSaved()
         }}
-        className="h-9 w-full rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-3 text-[12px] font-medium text-white disabled:opacity-30"
+        className="btn-primary w-full"
       >
         {busy ? 'Saving…' : 'Save value'}
       </button>
@@ -1748,9 +1754,9 @@ function LibraryEntry({
 
   return (
     <div>
-      <p className="mb-2 text-[12px] text-[var(--fg-muted)]">
-        Pulling a preset will fill every matching attribute on stage <strong>{stepId}</strong> ·
-        including <code className="font-mono text-[10px]">{attribute.attributePath}</code>.
+      <p className="mb-3 text-[13px] text-[var(--fg-subtle)]">
+        A preset fills every matching attribute on stage {stepId}, including{' '}
+        <code className="font-mono tracking-[-0.01em] text-[12px]">{attribute.attributePath}</code>.
       </p>
       <ul className="space-y-2">
         {presets.map((p) => (
@@ -1764,7 +1770,7 @@ function LibraryEntry({
                 if ('error' in r) onError(r.error)
                 else onSaved()
               }}
-              className="w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] p-3 text-left transition hover:border-[var(--color-accent)] hover:bg-[var(--color-fog)]"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--surface-border)] px-3 py-2.5 text-left transition-colors hover:border-[var(--surface-border-strong)] hover:bg-[var(--surface-hover)]"
             >
               <p className="text-[13px] font-medium text-[var(--fg-default)]">{p.label}</p>
               {p.summary && (
@@ -1848,7 +1854,7 @@ function ExternalEntry({
   if (existing && existing.status !== 'revoked' && !token) {
     return (
       <div className="space-y-3">
-        <p className="rounded-[var(--radius-sm)] bg-[var(--color-fog)] p-3 text-[12px] text-[var(--fg-muted)]">
+        <p className="rounded-[var(--radius-md)] bg-[var(--surface-recessed)] px-3 py-2.5 text-[13px] text-[var(--fg-muted)]">
           Currently assigned to <strong>{existing.assigneeEmail}</strong> (
           {existing.assigneeOrg ?? 'no org'}) · status <strong>{existing.status}</strong>.
         </p>
@@ -1864,7 +1870,7 @@ function ExternalEntry({
             if ('error' in r) onError(r.error)
             else onSaved()
           }}
-          className="h-9 rounded-[var(--radius-sm)] border border-[var(--surface-border)] px-3 text-[12px] font-medium text-[var(--fg-default)] hover:bg-[var(--surface-hover)] disabled:opacity-30"
+          className="btn-ghost !text-[var(--status-danger-fg)]"
         >
           Revoke assignment
         </button>
@@ -1875,19 +1881,19 @@ function ExternalEntry({
   if (token) {
     return (
       <div className="space-y-3">
-        <div className="rounded-[var(--radius-sm)] border border-[#86EFAC] bg-[#F0FDF4] p-3">
-          <p className="text-[12px] font-semibold text-[#166534]">Assignment created.</p>
-          <p className="mt-1 break-all font-mono text-[10px] text-[#166534]/80">{link(token)}</p>
+        <div className="rounded-[var(--radius-md)] bg-[var(--status-success-bg)] px-3 py-2.5 text-[var(--status-success-fg)]">
+          <p className="text-[13px] font-semibold">Assignment created</p>
+          <p className="font-mono tracking-[-0.01em] mt-1 break-all text-[11px] text-[var(--status-success-fg)]">{link(token)}</p>
         </div>
         <button
           onClick={() => navigator.clipboard.writeText(link(token))}
-          className="flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--surface-border)] px-3 text-[12px] font-medium text-[var(--fg-default)] hover:bg-[var(--surface-hover)]"
+          className="btn-ghost w-full"
         >
           <Copy className="h-3.5 w-3.5" /> Copy access link
         </button>
         <button
           onClick={onSaved}
-          className="h-9 w-full rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-3 text-[12px] font-medium text-white"
+          className="btn-primary w-full"
         >
           Done
         </button>
@@ -1936,7 +1942,7 @@ function ExternalEntry({
           if ('error' in r) onError(r.error)
           else if ('accessToken' in r && r.accessToken) setToken(r.accessToken)
         }}
-        className="h-9 w-full rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-3 text-[12px] font-medium text-white disabled:opacity-30"
+        className="btn-primary w-full"
       >
         {busy ? 'Creating…' : 'Create assignment'}
       </button>
@@ -1965,32 +1971,33 @@ function DisclosureView({
   }, [disclosure])
 
   return (
-    <div className="flex-1 overflow-y-auto p-7">
-      <div className="mb-5 flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-white p-4">
-        <ShieldCheck className="mt-0.5 h-5 w-5 text-[var(--color-accent)]" />
+    <div className="flex-1 overflow-y-auto px-8 py-6">
+      <div className="mb-4 flex items-start gap-3">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--fg-subtle)]" />
         <div>
           <p className="text-[14px] font-semibold text-[var(--fg-default)]">
-            Disclosure review {published && '— published'}
+            Disclosure review
+            {published && <span className="chip chip-success ml-2 align-middle">Published</span>}
           </p>
-          <p className="mt-1 max-w-2xl text-[12px] text-[var(--fg-muted)]">
-            Choose which attributes each viewer sees on the published passport. Authority and
-            verifier access defaults to everything; public + customer surfaces hide operational
+          <p className="mt-1 max-w-[80ch] text-[13px] text-[var(--fg-subtle)]">
+            Choose which attributes each audience sees on the published passport. Authority and
+            verifier access default to everything; public and customer views hide operational
             telemetry by default.{' '}
             {published
-              ? 'This passport has been published · visibility is now read-only.'
-              : 'Toggle anything before publishing.'}
+              ? 'This passport is published, so visibility is read-only.'
+              : 'Change anything before publishing.'}
           </p>
         </div>
       </div>
 
-      <div className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-white">
-        <table className="w-full text-[12px]">
-          <thead className="border-b border-[var(--surface-border)] bg-[var(--color-fog)] text-[10px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
+      <div className="panel overflow-x-auto">
+        <table className="data-table">
+          <thead>
             <tr>
-              <th className="p-3 text-left font-mono">Attribute</th>
-              <th className="p-3 text-left font-mono">Value</th>
+              <th>Attribute</th>
+              <th>Value</th>
               {AUDIENCES.map((a) => (
-                <th key={a} className="p-3 text-center font-mono capitalize">
+                <th key={a} className="w-[96px] !text-center capitalize">
                   {a}
                 </th>
               ))}
@@ -1999,35 +2006,31 @@ function DisclosureView({
           <tbody>
             {groups.map((g) => (
               <Fragment key={`g-${g.stepId}`}>
-                <tr className="bg-[var(--color-fog)]/40">
+                <tr>
                   <td
                     colSpan={2 + AUDIENCES.length}
-                    className="px-3 py-2 font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--color-accent)]"
+                    className="!h-8 bg-[var(--surface-recessed)] text-[12px] font-semibold !text-[var(--fg-default)]"
                   >
                     {g.name}
                   </td>
                 </tr>
                 {g.rows.map((r) => (
-                  <tr
-                    key={`${g.stepId}-${r.attributePath}`}
-                    className="border-t border-[var(--surface-border)]"
-                  >
-                    <td className="p-3 align-top">
+                  <tr key={`${g.stepId}-${r.attributePath}`}>
+                    <td className="min-w-[240px]">
                       <p className="font-medium text-[var(--fg-default)]">{r.label}</p>
-                      <p className="mt-0.5 break-all font-mono text-[10px] text-[var(--fg-subtle)]">
+                      <p className="font-mono tracking-[-0.01em] mt-0.5 break-all text-[11px] text-[var(--fg-subtle)]">
                         {r.attributePath}
                       </p>
                     </td>
-                    <td className="max-w-[200px] truncate p-3 align-top text-[var(--fg-muted)]">
-                      {formatValue(r.value)}
-                    </td>
+                    <td className="tabular max-w-[220px] truncate">{formatValue(r.value)}</td>
                     {AUDIENCES.map((a) => (
-                      <td key={a} className="p-3 text-center align-top">
+                      <td key={a} className="text-center">
                         <input
                           type="checkbox"
                           checked={r.visibility[a]}
                           disabled={published}
                           onChange={(e) => onToggle(r, a, e.target.checked)}
+                          aria-label={`Show ${r.label} to ${a}`}
                           className="h-4 w-4 cursor-pointer accent-[var(--color-accent)] disabled:cursor-not-allowed"
                         />
                       </td>
@@ -2056,18 +2059,22 @@ function Modal({
 }) {
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/40 backdrop-blur-sm"
+      className="fixed inset-0 z-50 grid place-items-center bg-[var(--surface-overlay)]"
       onClick={onClose}
     >
       <div
-        className="max-h-[80vh] w-[420px] overflow-y-auto rounded-[var(--radius-lg)] bg-white p-5 shadow-xl"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="max-h-[80vh] w-[440px] max-w-[calc(100vw-32px)] overflow-y-auto rounded-[var(--radius-xl)] border border-[var(--surface-border)] bg-[var(--surface-raised)] p-5 shadow-[var(--shadow-overlay)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-4 flex items-start justify-between">
-          <h3 className="text-[14px] font-semibold text-[var(--fg-default)]">{title}</h3>
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <h3 className="text-[15px] font-semibold text-[var(--fg-default)]">{title}</h3>
           <button
             onClick={onClose}
-            className="text-[var(--fg-subtle)] hover:text-[var(--fg-default)]"
+            aria-label="Close"
+            className="grid h-7 w-7 place-items-center rounded-[var(--radius-md)] text-[var(--fg-subtle)] hover:bg-[var(--surface-hover)] hover:text-[var(--fg-default)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -2083,24 +2090,25 @@ function Input({
   value,
   onChange,
   placeholder,
+  hint,
 }: {
   label: string
   value: string
   onChange: (v: string) => void
   placeholder?: string
+  hint?: string
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
-        {label}
-      </span>
+      <span className="mb-1.5 block text-[13px] font-medium text-[var(--fg-default)]">{label}</span>
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-9 w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-white px-3 text-[13px]"
+        className="h-9 w-full rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)] px-3 text-[13px] text-[var(--fg-default)] outline-none transition-colors placeholder:text-[var(--fg-faint)] hover:border-[var(--surface-border-strong)] focus-visible:border-[var(--color-accent)] focus-visible:[box-shadow:var(--shadow-focus)]"
       />
+      {hint && <span className="mt-1.5 block text-[12px] text-[var(--fg-subtle)]">{hint}</span>}
     </label>
   )
 }
@@ -2118,13 +2126,11 @@ function Select({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
-        {label}
-      </span>
+      <span className="mb-1.5 block text-[13px] font-medium text-[var(--fg-default)]">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-white px-3 text-[13px]"
+        className="h-9 w-full rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)] px-3 text-[13px] text-[var(--fg-default)] outline-none transition-colors placeholder:text-[var(--fg-faint)] hover:border-[var(--surface-border-strong)] focus-visible:border-[var(--color-accent)] focus-visible:[box-shadow:var(--shadow-focus)]"
       >
         {options.map((o) => (
           <option key={o.v} value={o.v}>

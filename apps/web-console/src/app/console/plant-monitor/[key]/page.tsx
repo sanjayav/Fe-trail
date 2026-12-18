@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   Database,
   Factory,
   Gauge,
@@ -13,12 +14,15 @@ import {
   Zap,
 } from 'lucide-react'
 
+import type { BadgeTone } from '@dpp/ui'
+
+import { Chip } from '@/components/console/Chip'
+import { PageHeader } from '@/components/console/PageHeader'
 import {
   fetchSignalDetail,
   type BreachEvent,
   type PipelineStop,
   type Provenance,
-  type SignalDetail,
   type SignalSeriesPoint,
   type SignalStatus,
   type SourceKind,
@@ -77,11 +81,11 @@ export default async function SignalDetailPage({ params, searchParams }: PagePro
 
   if (detail.accessDenied) {
     return (
-      <div className="px-8 py-12">
-        <div className="mx-auto max-w-2xl rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-10 text-center">
-          <AlertTriangle className="mx-auto h-8 w-8 text-[var(--color-amber,#d97706)]" />
-          <h1 className="mt-3 text-[20px] font-semibold text-[var(--fg-default)]">Access denied</h1>
-          <p className="mt-2 text-[13px] text-[var(--fg-muted)]">
+      <div className="page">
+        <div className="panel mx-auto max-w-xl px-8 py-12 text-center">
+          <AlertTriangle className="mx-auto h-6 w-6 text-[var(--status-warn-fg)]" aria-hidden />
+          <h1 className="mt-3 text-[16px] font-semibold text-[var(--fg-default)]">Access denied</h1>
+          <p className="mt-1 text-[13px] text-[var(--fg-subtle)]">
             Signal detail is restricted to tenant auditors and admins.
           </p>
         </div>
@@ -97,157 +101,148 @@ export default async function SignalDetailPage({ params, searchParams }: PagePro
     (r.targetMax === null || r.value <= r.targetMax)
   const isLive = r.provenance.realData
 
+  const back = (
+    <Link
+      href="/console/plant-monitor"
+      className="mb-3 inline-flex items-center gap-1.5 text-[13px] text-[var(--fg-subtle)] hover:text-[var(--fg-default)]"
+    >
+      <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+      Plant monitor
+    </Link>
+  )
+
   // Stand-in signals get a different layout — no fake chart, no fake stats,
   // no fake breach trail. Just the operating-band spec, the regulatory
   // anchor, and the planned data lineage.
   if (!isLive) {
     return (
-      <div className="px-8 py-8">
-        <Link
-          href="/console/plant-monitor"
-          className="inline-flex items-center gap-1.5 text-[12px] text-[var(--fg-muted)] hover:text-[var(--fg-default)]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Plant Monitor
-        </Link>
-
-        <header className="mt-3 flex flex-wrap items-baseline justify-between gap-4">
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
-              Reference target · {r.group} · sensor not yet commissioned
-            </p>
-            <h1 className="mt-1 text-[28px] font-semibold leading-tight text-[var(--fg-default)]">
-              {r.label}
-            </h1>
-            <p className="mt-1 max-w-3xl text-[14px] text-[var(--fg-muted)]">{r.description}</p>
-          </div>
-          <span className="pmd-pill" style={{ borderColor: 'var(--fg-subtle)', color: 'var(--fg-subtle)' }}>
-            Pre-instrumentation
-          </span>
-        </header>
+      <div className="page">
+        {back}
+        <PageHeader
+          eyebrow={`Reference target · ${r.group}`}
+          title={r.label}
+          lede={r.description}
+          actions={<Chip tone="neutral">Sensor not yet commissioned</Chip>}
+        />
 
         {/* Spec card · operating band + regulatory anchor */}
-        <section className="mt-6 rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-            Operating band
-          </p>
-          <p className="tabular mt-2 font-mono text-[32px] font-semibold leading-none text-[var(--fg-default)]">
-            {formatBand(r.targetMin, r.targetMax, r.unit)}
-          </p>
-          <p className="mt-2 text-[12px] text-[var(--fg-muted)]">
-            Once the sensor described below comes online, values inside this band render green;
-            outside, the platform raises an alert and links the breach in the Compliance Report.
-          </p>
-          {r.regulatoryAnchor && (
-            <p className="mt-3 rounded-[var(--radius-sm)] bg-[var(--surface-recessed)] px-3 py-2 text-[12px] italic text-[var(--fg-muted)]">
-              Regulatory anchor: <span className="not-italic">{r.regulatoryAnchor}</span>
+        <section className="panel mb-6">
+          <header className="panel-head">
+            <p className="panel-title">Operating band</p>
+          </header>
+          <div className="px-[18px] py-4">
+            <p className="kpi-value !mt-0 !text-[28px]">{formatBand(r.targetMin, r.targetMax, r.unit)}</p>
+            <p className="mt-2 max-w-2xl text-[13px] text-[var(--fg-muted)]">
+              Once the sensor described below comes online, values inside this band are marked in
+              band; outside it, the platform raises an alert and links the breach in the Compliance
+              Report.
             </p>
-          )}
+            {r.regulatoryAnchor && (
+              <p className="mt-3 text-[13px] text-[var(--fg-subtle)]">
+                Regulatory anchor · <span className="text-[var(--fg-default)]">{r.regulatoryAnchor}</span>
+              </p>
+            )}
+          </div>
         </section>
 
         {/* Planned provenance — same component, but the headline reads
          * differently because `realData=false` */}
         <ProvenancePanel provenance={r.provenance} />
-
-        <style>{PMD_CSS}</style>
       </div>
     )
   }
 
-  return (
-    <div className="px-8 py-8">
-      <Link
-        href="/console/plant-monitor"
-        className="inline-flex items-center gap-1.5 text-[12px] text-[var(--fg-muted)] hover:text-[var(--fg-default)]"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Plant Monitor
-      </Link>
+  const stats: [string, number | undefined][] = [
+    ['Min', detail.stats.min],
+    ['Max', detail.stats.max],
+    ['Mean', detail.stats.mean],
+    ['p50', detail.stats.p50],
+    ['p95', detail.stats.p95],
+    ['Std dev', detail.stats.stddev],
+  ]
 
-      <header className="mt-3 flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-accent)]">
-            Signal · {r.group} · live data
-          </p>
-          <h1 className="mt-1 text-[28px] font-semibold leading-tight text-[var(--fg-default)]">
-            {r.label}
-          </h1>
-          <p className="mt-1 max-w-3xl text-[14px] text-[var(--fg-muted)]">{r.description}</p>
-        </div>
-        <span className={`pmd-pill pmd-pill--${r.status}`}>
-          <span className={`pmd-dot pmd-dot--${r.status}`} aria-hidden />
-          {STATUS_LABEL[r.status]}
-        </span>
-      </header>
+  return (
+    <div className="page">
+      {back}
+      <PageHeader
+        eyebrow={`Live signal · ${r.group}`}
+        title={r.label}
+        lede={r.description}
+        actions={<Chip tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Chip>}
+      />
 
       {/* Hero metric + range chooser + chart */}
-      <section className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[1fr_2.2fr]">
-        <article className="rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-            Current value
-          </p>
-          <p className="tabular mt-2 font-mono text-[44px] font-semibold leading-none text-[var(--fg-default)]">
-            {formatNumber(r.value)}{' '}
-            <span className="text-[16px] font-normal text-[var(--fg-muted)]">{r.unit}</span>
-          </p>
-          <p className="mt-2 text-[12px] text-[var(--fg-muted)]">
-            Target: <span className="font-mono">{formatBand(r.targetMin, r.targetMax, r.unit)}</span>
-          </p>
-          <p className="mt-1 text-[12px] text-[var(--fg-muted)]">
-            {inBand ? '✓ inside the operating band' : '⚠ outside the operating band'}
-          </p>
-
-          <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
-            {Object.entries({
-              Min: detail.stats.min,
-              Max: detail.stats.max,
-              Mean: detail.stats.mean,
-              p50: detail.stats.p50,
-              p95: detail.stats.p95,
-              Stddev: detail.stats.stddev,
-            }).map(([k, v]) => (
-              <Stat key={k} label={k} value={v === undefined ? '—' : formatNumber(v)} />
+      <section className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)]">
+        <article className="panel">
+          <header className="panel-head">
+            <p className="panel-title">Current value</p>
+          </header>
+          <div className="px-[18px] py-4">
+            <p className="kpi-value !mt-0 !text-[34px]">
+              {formatNumber(r.value)}
+              <span className="kpi-unit">{r.unit}</span>
+            </p>
+            <p className="tabular mt-2 text-[13px] text-[var(--fg-subtle)]">
+              Target {formatBand(r.targetMin, r.targetMax, r.unit)}
+            </p>
+            <p
+              className={`mt-1 text-[13px] ${
+                inBand ? 'text-[var(--status-success-fg)]' : 'text-[var(--status-danger-fg)]'
+              }`}
+            >
+              {inBand ? 'Inside the operating band' : 'Outside the operating band'}
+            </p>
+          </div>
+          <dl className="grid grid-cols-3 border-t border-[var(--surface-divider)]">
+            {stats.map(([k, v], i) => (
+              <div
+                key={k}
+                className={`px-[18px] py-2.5 ${i % 3 !== 0 ? 'border-l border-[var(--surface-divider)]' : ''} ${
+                  i >= 3 ? 'border-t border-[var(--surface-divider)]' : ''
+                }`}
+              >
+                <dt className="text-[12px] text-[var(--fg-subtle)]">{k}</dt>
+                <dd className="tabular text-[13px] font-medium text-[var(--fg-default)]">
+                  {v === undefined ? '—' : formatNumber(v)}
+                </dd>
+              </div>
             ))}
           </dl>
-
           {r.regulatoryAnchor && (
-            <p className="mt-4 rounded-[var(--radius-sm)] bg-[var(--surface-recessed)] px-3 py-2 text-[11px] italic text-[var(--fg-muted)]">
-              Regulatory anchor: <span className="not-italic">{r.regulatoryAnchor}</span>
+            <p className="border-t border-[var(--surface-divider)] px-[18px] py-3 text-[12px] text-[var(--fg-subtle)]">
+              Regulatory anchor · <span className="text-[var(--fg-default)]">{r.regulatoryAnchor}</span>
             </p>
           )}
         </article>
 
-        <article className="rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5">
-          <div className="mb-4 flex items-baseline justify-between gap-3">
+        <article className="panel">
+          <header className="panel-head !items-center">
             <div>
-              <h2 className="text-[14px] font-semibold text-[var(--fg-default)]">Trend</h2>
-              <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-                {detail.rangeLabel}
-              </p>
+              <p className="panel-title">Trend</p>
+              <p className="panel-sub">{detail.rangeLabel}</p>
             </div>
-            <nav className="flex gap-1.5">
+            <nav className="seg" aria-label="Range">
               {RANGE_OPTIONS.map((o) => (
                 <Link
                   key={o.key}
                   href={`/console/plant-monitor/${encodeURIComponent(r.key)}?range=${o.key}` as Route}
-                  className={[
-                    'rounded-[var(--radius-pill)] border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider',
-                    o.key === range
-                      ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
-                      : 'border-[var(--surface-border)] bg-[var(--surface-page)] text-[var(--fg-muted)] hover:text-[var(--fg-default)]',
-                  ].join(' ')}
+                  className="seg-item"
+                  aria-current={o.key === range ? 'page' : undefined}
                 >
                   {o.label}
                 </Link>
               ))}
             </nav>
+          </header>
+          <div className="px-[18px] py-4">
+            <BigChart series={detail.series} status={r.status} targetMin={r.targetMin} targetMax={r.targetMax} />
+            {detail.breachEvents.length > 0 && (
+              <p className="mt-2 text-[12px] text-[var(--status-danger-fg)]">
+                {detail.breachEvents.length} breach event{detail.breachEvents.length === 1 ? '' : 's'} in
+                this window
+              </p>
+            )}
           </div>
-          <BigChart series={detail.series} status={r.status} targetMin={r.targetMin} targetMax={r.targetMax} />
-          {detail.breachEvents.length > 0 && (
-            <p className="mt-2 text-[11px] text-[var(--color-red,#dc2626)]">
-              {detail.breachEvents.length} breach event{detail.breachEvents.length === 1 ? '' : 's'} in this window
-            </p>
-          )}
         </article>
       </section>
 
@@ -256,148 +251,140 @@ export default async function SignalDetailPage({ params, searchParams }: PagePro
 
       {/* Breach trail */}
       {detail.breachEvents.length > 0 && (
-        <section className="mt-6 rounded-[var(--radius-lg)] border border-[var(--color-red,#dc2626)] bg-[color:rgba(220,38,38,0.04)] p-5">
-          <h2 className="text-[14px] font-semibold text-[var(--color-red,#dc2626)]">
-            Breach events in this window
-          </h2>
-          <ul className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
-            {detail.breachEvents.map((b, i) => (
-              <BreachItem key={i} event={b} unit={r.unit} />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* Recycled-content extra: per-batch breakdown */}
-      {detail.recentBatches && detail.recentBatches.length > 0 && (
-        <section className="mt-8 rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5">
-          <h2 className="text-[14px] font-semibold text-[var(--fg-default)]">
-            Recent batches contributing to this number
-          </h2>
-          <p className="mt-1 text-[12px] text-[var(--fg-muted)]">
-            Each row is a published DPP. The 24h rolling number above is the volume-weighted mean
-            of every cast issued since the cut-off, sourced directly from the signed envelope.
-          </p>
-          <table className="pmd-table mt-3">
+        <section className="panel mt-6 overflow-hidden">
+          <header className="panel-head">
+            <div>
+              <p className="panel-title">Breach events in this window</p>
+              <p className="panel-sub">Contiguous periods outside the operating band</p>
+            </div>
+            <Chip tone="critical">{detail.breachEvents.length}</Chip>
+          </header>
+          <table className="data-table">
             <thead>
               <tr>
-                <th>UPI</th>
-                <th>Brand</th>
-                <th>Cast number</th>
-                <th>Recycled %</th>
-                <th>Issued</th>
+                <th>From</th>
+                <th>To</th>
+                <th className="!text-right">Extreme</th>
               </tr>
             </thead>
             <tbody>
-              {detail.recentBatches.map((b) => (
-                <tr key={b.upi}>
-                  <td className="break-all font-mono text-[11px]">{b.upi}</td>
-                  <td>{b.brand}</td>
-                  <td className="font-mono text-[11px]">{b.castNumber}</td>
-                  <td className="tabular font-mono">{b.recycledContentPct.toFixed(1)}%</td>
-                  <td className="font-mono text-[11px] text-[var(--fg-muted)]">
-                    {relTime(b.issuedAt)}
-                  </td>
-                </tr>
+              {detail.breachEvents.map((b, i) => (
+                <BreachItem key={i} event={b} unit={r.unit} />
               ))}
             </tbody>
           </table>
         </section>
       )}
 
-      <style>{PMD_CSS}</style>
+      {/* Recycled-content extra: per-batch breakdown */}
+      {detail.recentBatches && detail.recentBatches.length > 0 && (
+        <section className="panel mt-6 overflow-hidden">
+          <header className="panel-head">
+            <div>
+              <p className="panel-title">Recent batches contributing to this number</p>
+              <p className="panel-sub">
+                Each row is a published passport. The rolling figure is the volume-weighted mean of
+                every cast issued since the cut-off, read from the signed envelope.
+              </p>
+            </div>
+          </header>
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>UPI</th>
+                  <th>Product</th>
+                  <th>Cast number</th>
+                  <th className="!text-right">Recycled</th>
+                  <th>Issued</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail.recentBatches.map((b) => (
+                  <tr key={b.upi}>
+                    <td className="max-w-[320px]">
+                      <span className="ident block truncate" title={b.upi}>
+                        {b.upi}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap !text-[var(--fg-default)]">{b.brand}</td>
+                    <td>
+                      <span className="ident">{b.castNumber}</span>
+                    </td>
+                    <td className="tabular text-right">{b.recycledContentPct.toFixed(1)}%</td>
+                    <td className="whitespace-nowrap">{relTime(b.issuedAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </div>
   )
 }
 
+const STATUS_TONE: Record<SignalStatus, BadgeTone> = {
+  ok: 'success',
+  warn: 'warning',
+  breach: 'critical',
+  no_data: 'neutral',
+}
+
 function ProvenancePanel({ provenance }: { provenance: Provenance }) {
   return (
-    <section className="mt-8 rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5">
-      <header className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+    <section className="panel overflow-hidden">
+      <header className="panel-head">
         <div>
-          <h2 className="text-[14px] font-semibold text-[var(--fg-default)]">
-            How we collect this
-          </h2>
-          <p className="mt-0.5 text-[12px] text-[var(--fg-muted)]">
-            The live data lineage from instrument to dashboard.
-          </p>
+          <p className="panel-title">How we collect this</p>
+          <p className="panel-sub">Data lineage from instrument to dashboard</p>
         </div>
-        <div className="flex items-center gap-2">
-          {provenance.realData ? (
-            <span className="rounded-[var(--radius-pill)] bg-[color:rgba(22,163,74,0.10)] px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--color-green,#16a34a)]">
-              Live data
-            </span>
-          ) : (
-            <span className="rounded-[var(--radius-pill)] bg-[var(--surface-recessed)] px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-              Stand-in (sensor not yet wired)
-            </span>
-          )}
-        </div>
+        {provenance.realData ? (
+          <Chip tone="success">Live data</Chip>
+        ) : (
+          <Chip tone="neutral">Planned · not yet wired</Chip>
+        )}
       </header>
 
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-[12px] sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-            Source
-          </dt>
-          <dd className="mt-0.5 text-[var(--fg-default)]">
-            {SOURCE_KIND_LABEL[provenance.sourceKind] ?? provenance.sourceKind}
-          </dd>
-          <dd className="mt-0.5 text-[11px] text-[var(--fg-muted)]">{provenance.sourceLabel}</dd>
-        </div>
-        <div>
-          <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-            Read frequency
-          </dt>
-          <dd className="mt-0.5 font-mono text-[var(--fg-default)]">
-            {humanFrequency(provenance.frequencySeconds)}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-            End-to-end latency (p50)
-          </dt>
-          <dd className="mt-0.5 font-mono text-[var(--fg-default)]">
-            {humanDuration(provenance.latencySecondsP50)}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-            Pipeline hops
-          </dt>
-          <dd className="mt-0.5 font-mono text-[var(--fg-default)]">{provenance.pipeline.length}</dd>
-        </div>
+      <dl className="grid grid-cols-1 gap-px bg-[var(--surface-divider)] sm:grid-cols-2 lg:grid-cols-4">
+        <ProvFact label="Source">
+          {SOURCE_KIND_LABEL[provenance.sourceKind] ?? provenance.sourceKind}
+          <span className="mt-0.5 block text-[12px] font-normal text-[var(--fg-subtle)]">
+            {provenance.sourceLabel}
+          </span>
+        </ProvFact>
+        <ProvFact label="Read frequency">{humanFrequency(provenance.frequencySeconds)}</ProvFact>
+        <ProvFact label="End-to-end latency (p50)">{humanDuration(provenance.latencySecondsP50)}</ProvFact>
+        <ProvFact label="Pipeline hops">{provenance.pipeline.length}</ProvFact>
       </dl>
 
       {/* Pipeline diagram */}
-      <ol className="pmd-pipeline mt-5">
+      <ol className="flex flex-wrap items-stretch gap-y-3 border-t border-[var(--surface-divider)] px-[18px] py-4">
         {provenance.pipeline.map((stop, i) => {
           const Icon = KIND_ICON[stop.kind] ?? Workflow
           return (
-            <li key={`${stop.name}-${i}`} className="pmd-pipeline-stop">
-              <span className={`pmd-pipeline-step pmd-pipeline-step--${stop.kind}`}>
-                <Icon className="h-3.5 w-3.5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[12px] font-medium text-[var(--fg-default)]">{stop.name}</p>
-                <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-                  {stop.kind}
-                </p>
-                {stop.note && (
-                  <p className="mt-0.5 text-[11px] text-[var(--fg-muted)]">{stop.note}</p>
-                )}
+            <li key={`${stop.name}-${i}`} className="flex min-w-[180px] flex-1 items-center">
+              <div className="flex min-w-0 flex-1 items-start gap-2.5 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)] px-3 py-2.5">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--surface-recessed)] text-[var(--fg-muted)]">
+                  <Icon className="h-3.5 w-3.5" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-medium leading-snug text-[var(--fg-default)]">{stop.name}</p>
+                  <p className="text-[12px] capitalize text-[var(--fg-subtle)]">{stop.kind}</p>
+                  {stop.note && <p className="mt-0.5 text-[12px] text-[var(--fg-muted)]">{stop.note}</p>}
+                </div>
               </div>
-              {i < provenance.pipeline.length - 1 && <span className="pmd-pipeline-arrow" aria-hidden />}
+              {i < provenance.pipeline.length - 1 && (
+                <ArrowRight className="mx-1.5 h-3.5 w-3.5 shrink-0 text-[var(--fg-faint)]" aria-hidden />
+              )}
             </li>
           )
         })}
       </ol>
 
       {provenance.dataQuality && (
-        <p className="mt-5 rounded-[var(--radius-sm)] bg-[var(--surface-recessed)] px-3 py-2 text-[12px] text-[var(--fg-muted)]">
-          <span className="font-mono uppercase tracking-wider text-[var(--fg-subtle)]">
-            Data quality:
-          </span>{' '}
+        <p className="border-t border-[var(--surface-divider)] px-[18px] py-3 text-[13px] text-[var(--fg-muted)]">
+          <span className="text-[var(--fg-subtle)]">Data quality · </span>
           {provenance.dataQuality}
         </p>
       )}
@@ -405,6 +392,22 @@ function ProvenancePanel({ provenance }: { provenance: Provenance }) {
   )
 }
 
+function ProvFact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="bg-[var(--surface-raised)] px-[18px] py-3">
+      <dt className="text-[12px] text-[var(--fg-subtle)]">{label}</dt>
+      <dd className="tabular mt-0.5 text-[13px] font-medium text-[var(--fg-default)]">{children}</dd>
+    </div>
+  )
+}
+
+/**
+ * Dense process-signal chart. Same construction as the shared LineChart
+ * (SVG strokes, HTML labels so text never distorts) but without per-point
+ * markers — these series carry 96–720 points — and with the operating band
+ * shaded. The y-range is fitted to data ∪ band, as is usual for process
+ * monitoring; the band keeps the scale honest.
+ */
 function BigChart({
   series,
   status,
@@ -416,166 +419,145 @@ function BigChart({
   targetMin: number | null
   targetMax: number | null
 }) {
+  const height = 224
   if (series.length < 2) {
     return (
-      <div className="grid h-48 place-items-center text-[12px] text-[var(--fg-muted)]">
+      <div
+        className="grid place-items-center rounded-[var(--radius-md)] border border-dashed border-[var(--surface-border)] text-[13px] text-[var(--fg-subtle)]"
+        style={{ height }}
+      >
         Not enough data to plot.
       </div>
     )
   }
   const values = series.map((p) => p.value)
-  const includeBands = [targetMin, targetMax].filter((v): v is number => v !== null)
-  const yMin = Math.min(...values, ...includeBands)
-  const yMax = Math.max(...values, ...includeBands)
-  const ySpan = yMax - yMin || 1
-  const padY = ySpan * 0.08
-  const minY = yMin - padY
-  const maxY = yMax + padY
-  const span = maxY - minY
-
-  const w = 720
-  const h = 220
-  const padL = 40
-  const padR = 12
-  const padT = 10
-  const padB = 24
-  const innerW = w - padL - padR
-  const innerH = h - padT - padB
-
-  const xFor = (i: number) => padL + (innerW * i) / Math.max(1, series.length - 1)
-  const yFor = (v: number) => padT + innerH - ((v - minY) / span) * innerH
-
-  const linePts = series.map((p, i) => `${xFor(i).toFixed(1)},${yFor(p.value).toFixed(1)}`).join(' ')
-
+  const bands = [targetMin, targetMax].filter((v): v is number => v !== null)
+  const dataMin = Math.min(...values, ...bands)
+  const dataMax = Math.max(...values, ...bands)
+  const raw = (dataMax - dataMin || Math.abs(dataMax) || 1) / 4
+  const mag = 10 ** Math.floor(Math.log10(raw))
+  const norm = raw / mag
+  const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag
+  const lo = Math.floor(dataMin / step) * step
+  const hi = Math.ceil(dataMax / step) * step || lo + step
+  const ticks: number[] = []
+  for (let t = lo; t <= hi + step / 2; t += step) ticks.push(t)
+  const W = 1000
+  const H = 100
+  const n = series.length
+  const x = (i: number) => (i / (n - 1)) * W
+  const yPct = (v: number) => 100 - ((v - lo) / (hi - lo || 1)) * 100
+  const line = values.map((v, i) => `${x(i).toFixed(1)},${((yPct(v) / 100) * H).toFixed(2)}`).join(' ')
   const stroke =
     status === 'breach'
-      ? 'var(--color-red, #dc2626)'
+      ? 'var(--status-danger-fg)'
       : status === 'warn'
-        ? 'var(--color-amber, #d97706)'
+        ? 'var(--status-warn-fg)'
         : status === 'no_data'
           ? 'var(--fg-subtle)'
           : 'var(--color-accent)'
-  const fill =
-    status === 'breach'
-      ? 'rgba(220,38,38,0.08)'
-      : status === 'warn'
-        ? 'rgba(217,119,6,0.08)'
-        : 'rgba(15,76,129,0.08)'
-
-  // X-axis ticks: 5 evenly spaced
-  const tickCount = 5
-  const ticks = Array.from({ length: tickCount }, (_, i) =>
-    series[Math.round(((series.length - 1) * i) / (tickCount - 1))],
-  ).filter(Boolean) as SignalSeriesPoint[]
+  const bandTop = targetMax !== null ? yPct(targetMax) : 0
+  const bandBottom = targetMin !== null ? yPct(targetMin) : 100
+  const every = Math.max(1, Math.ceil(n / 6))
+  const xIdx = series.map((_, i) => i).filter((i) => i % every === 0 && n - 1 - i >= every / 2)
+  xIdx.push(n - 1)
+  const decimals = step >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(step)))
+  const first = series[0]
+  const last = series[n - 1]
+  const multiDay =
+    first && last ? Date.parse(last.ts) - Date.parse(first.ts) > 36 * 3600 * 1000 : false
 
   return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      preserveAspectRatio="none"
-      className="h-56 w-full"
-      role="img"
-      aria-label="signal trend"
-    >
-      {/* Target band */}
-      {targetMin !== null && targetMax !== null && (
-        <rect
-          x={padL}
-          y={yFor(targetMax)}
-          width={innerW}
-          height={Math.max(0, yFor(targetMin) - yFor(targetMax))}
-          fill="rgba(22,163,74,0.07)"
-          stroke="rgba(22,163,74,0.30)"
-          strokeDasharray="3 3"
-        />
-      )}
-      {/* Threshold lines for one-sided bounds */}
-      {targetMin !== null && targetMax === null && (
-        <line
-          x1={padL}
-          y1={yFor(targetMin)}
-          x2={padL + innerW}
-          y2={yFor(targetMin)}
-          stroke="rgba(22,163,74,0.5)"
-          strokeDasharray="3 3"
-        />
-      )}
-      {targetMax !== null && targetMin === null && (
-        <line
-          x1={padL}
-          y1={yFor(targetMax)}
-          x2={padL + innerW}
-          y2={yFor(targetMax)}
-          stroke="rgba(22,163,74,0.5)"
-          strokeDasharray="3 3"
-        />
-      )}
-      {/* Y axis */}
-      <line x1={padL} y1={padT} x2={padL} y2={padT + innerH} stroke="var(--surface-border)" />
-      {/* X axis */}
-      <line
-        x1={padL}
-        y1={padT + innerH}
-        x2={padL + innerW}
-        y2={padT + innerH}
-        stroke="var(--surface-border)"
-      />
-      {/* Y-axis labels */}
-      <text x={padL - 6} y={yFor(maxY) + 4} fontSize="9" textAnchor="end" fill="var(--fg-muted)">
-        {formatNumber(maxY)}
-      </text>
-      <text
-        x={padL - 6}
-        y={yFor(minY) + 4}
-        fontSize="9"
-        textAnchor="end"
-        fill="var(--fg-muted)"
-      >
-        {formatNumber(minY)}
-      </text>
-      {/* X-axis ticks */}
-      {ticks.map((p, i) => {
-        const x = xFor(Math.round(((series.length - 1) * i) / (tickCount - 1)))
-        return (
-          <g key={p.ts}>
-            <line x1={x} y1={padT + innerH} x2={x} y2={padT + innerH + 4} stroke="var(--surface-border)" />
-            <text x={x} y={padT + innerH + 16} fontSize="9" textAnchor="middle" fill="var(--fg-muted)">
-              {tickLabel(p.ts)}
-            </text>
-          </g>
-        )
-      })}
-      {/* Area fill under the line */}
-      <polygon
-        points={`${padL},${padT + innerH} ${linePts} ${padL + innerW},${padT + innerH}`}
-        fill={fill}
-      />
-      {/* Line */}
-      <polyline points={linePts} fill="none" stroke={stroke} strokeWidth="1.6" />
-    </svg>
+    <>
+      <div className="flex gap-2" role="img" aria-label={`Signal trend, ${n} points`}>
+        <div className="relative w-12 shrink-0" style={{ height }}>
+          {ticks.map((t) => (
+            <span
+              key={t}
+              className="tabular absolute right-0 -translate-y-1/2 text-[11px] text-[var(--fg-subtle)]"
+              style={{ top: `${yPct(t)}%` }}
+            >
+              {t.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
+            </span>
+          ))}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="relative" style={{ height }}>
+            {bands.length > 0 ? (
+              <div
+                className="absolute inset-x-0 border-y border-dashed border-[var(--status-success-fg)] bg-[var(--status-success-bg)] opacity-60"
+                style={{ top: `${bandTop}%`, height: `${Math.max(0, bandBottom - bandTop)}%` }}
+                aria-hidden
+              />
+            ) : null}
+            <svg
+              viewBox={`0 0 ${W} ${H}`}
+              preserveAspectRatio="none"
+              width="100%"
+              height="100%"
+              className="absolute inset-0 overflow-visible"
+              aria-hidden
+            >
+              {ticks.map((t, i) => (
+                <line
+                  key={t}
+                  x1={0}
+                  x2={W}
+                  y1={(yPct(t) / 100) * H}
+                  y2={(yPct(t) / 100) * H}
+                  stroke={i === 0 ? 'var(--surface-border-strong)' : 'var(--surface-divider)'}
+                  strokeWidth="1"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+              <polyline
+                points={line}
+                stroke={stroke}
+                strokeWidth="1.75"
+                fill="none"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          </div>
+          <div className="relative mt-2 h-4">
+            {xIdx.map((i) => {
+              const pt = series[i]
+              return pt ? (
+                <span
+                  key={i}
+                  className="tabular absolute -translate-x-1/2 whitespace-nowrap text-[11px] text-[var(--fg-subtle)]"
+                  style={{ left: `${(i / (n - 1)) * 100}%` }}
+                >
+                  {multiDay ? dayLabel(pt.ts) : tickLabel(pt.ts)}
+                </span>
+              ) : null
+            })}
+          </div>
+        </div>
+      </div>
+      {bands.length > 0 ? (
+        <p className="mt-3 flex items-center gap-1.5 text-[12px] text-[var(--fg-subtle)]">
+          <span
+            className="inline-block h-2.5 w-3.5 rounded-[2px] border border-dashed border-[var(--status-success-fg)] bg-[var(--status-success-bg)]"
+            aria-hidden
+          />
+          Operating band
+        </p>
+      ) : null}
+    </>
   )
 }
 
 function BreachItem({ event, unit }: { event: BreachEvent; unit: string }) {
   return (
-    <li className="rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-2 text-[12px]">
-      <p className="font-medium text-[var(--fg-default)]">
-        {fullTime(event.from)} → {fullTime(event.to)}
-      </p>
-      <p className="mt-0.5 font-mono text-[11px] text-[var(--fg-muted)]">
-        Extreme: {formatNumber(event.extreme)} {unit}
-      </p>
-    </li>
-  )
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <>
-      <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-        {label}
-      </dt>
-      <dd className="font-mono text-[var(--fg-default)]">{value}</dd>
-    </>
+    <tr>
+      <td className="tabular whitespace-nowrap">{fullTime(event.from)}</td>
+      <td className="tabular whitespace-nowrap">{fullTime(event.to)}</td>
+      <td className="tabular whitespace-nowrap text-right !text-[var(--fg-default)]">
+        {formatNumber(event.extreme)} <span className="text-[12px] text-[var(--fg-subtle)]">{unit}</span>
+      </td>
+    </tr>
   )
 }
 
@@ -598,6 +580,10 @@ function tickLabel(iso: string): string {
   const hh = String(d.getHours()).padStart(2, '0')
   const mm = String(d.getMinutes()).padStart(2, '0')
   return `${hh}:${mm}`
+}
+
+function dayLabel(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 }
 
 function fullTime(iso: string): string {
@@ -636,93 +622,3 @@ function relTime(iso: string): string {
   const days = Math.round(hrs / 24)
   return `${days}d ago`
 }
-
-const PMD_CSS = `
-.pmd-dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 9999px;
-  background: var(--surface-border);
-}
-.pmd-dot--ok      { background: var(--color-green, #16a34a); }
-.pmd-dot--warn    { background: var(--color-amber, #d97706); }
-.pmd-dot--breach  { background: var(--color-red, #dc2626); }
-.pmd-dot--no_data { background: var(--fg-subtle); }
-
-.pmd-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border: 1px solid var(--surface-border);
-}
-.pmd-pill--ok     { border-color: var(--color-green, #16a34a); color: var(--color-green, #16a34a); background: color-mix(in srgb, var(--color-green, #16a34a) 8%, transparent); }
-.pmd-pill--warn   { border-color: var(--color-amber, #d97706); color: var(--color-amber, #d97706); background: color-mix(in srgb, var(--color-amber, #d97706) 8%, transparent); }
-.pmd-pill--breach { border-color: var(--color-red, #dc2626); color: var(--color-red, #dc2626); background: color-mix(in srgb, var(--color-red, #dc2626) 8%, transparent); }
-.pmd-pill--no_data{ color: var(--fg-subtle); }
-
-.pmd-pipeline {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.pmd-pipeline-stop {
-  position: relative;
-  display: flex;
-  gap: 10px;
-  padding: 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--surface-border);
-  background: var(--surface-recessed);
-}
-.pmd-pipeline-step {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9999px;
-  flex-shrink: 0;
-  border: 2px solid var(--surface-border);
-  background: var(--surface-page);
-}
-.pmd-pipeline-step--device     { border-color: var(--color-accent, #0F4C81); color: var(--color-accent, #0F4C81); }
-.pmd-pipeline-step--system     { border-color: #6366f1; color: #6366f1; }
-.pmd-pipeline-step--api        { border-color: #14b8a6; color: #14b8a6; }
-.pmd-pipeline-step--store      { border-color: #d97706; color: #d97706; }
-.pmd-pipeline-step--aggregator { border-color: #a855f7; color: #a855f7; }
-.pmd-pipeline-step--dashboard  { border-color: #16a34a; color: #16a34a; }
-
-.pmd-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.pmd-table th {
-  text-align: left;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--fg-subtle);
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--surface-border);
-}
-.pmd-table td {
-  padding: 10px;
-  border-bottom: 1px solid var(--surface-border);
-  font-size: 12px;
-  color: var(--fg-default);
-}
-.pmd-table tr:last-child td { border-bottom: 0; }
-.pmd-table tr:hover td { background: var(--surface-hover); }
-`

@@ -151,75 +151,80 @@ export function NewPassportWizard({ bundles, canonicalChain }: Props) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1180px] px-7 pb-16">
-      <Header stepIndex={stepIndex} />
+    <div className="mt-4">
+      <Header
+        stepIndex={stepIndex}
+        stepId={stepId}
+        setStepId={setStepId}
+        furthestReached={furthestStep(stepIndex, productId, bundle)}
+      />
 
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[260px_1fr]">
-        <Sidebar
-          stepId={stepId}
-          setStepId={setStepId}
-          furthestReached={furthestStep(stepIndex, productId, bundle)}
-        />
-
-        <div className="min-w-0">
-          <div className="rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-white p-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-            {stepId === 'product' && (
-              <ProductStep
-                bundles={bundles}
-                productId={productId}
-                onPick={(id) => {
-                  setProductId(id)
-                  // Default to first locked version of that product if any
-                  const b = bundles.find((x) => x.product.id === id)
-                  if (b && b.availableVersions.length > 0) setVersion(b.availableVersions[0]!)
-                }}
-              />
-            )}
-            {stepId === 'process' && bundle && (
-              <ProcessStepView bundle={bundle} canonicalChain={canonicalChain} />
-            )}
-            {stepId === 'version' && bundle && (
-              <VersionStep bundle={bundle} version={version} setVersion={setVersion} />
-            )}
-            {stepId === 'parameters' && bundle && (
-              <ParametersStep bundle={bundle} version={version} />
-            )}
-            {stepId === 'cast' && bundle && (
-              <CastStep
-                bundle={bundle}
-                version={version}
-                castNumber={castNumber}
-                setCastNumber={setCastNumber}
-                itemSerial={itemSerial}
-                setItemSerial={setItemSerial}
-              />
-            )}
-          </div>
-
-          {submitErr && (
-            <div className="mt-3 flex items-center gap-2 rounded-[var(--radius-md)] border border-[#FCA5A5] bg-[#FEF2F2] p-3 text-[12px] text-[#991B1B]">
-              <CircleAlert className="h-4 w-4 shrink-0" />
-              <span>{submitErr}</span>
-            </div>
+      <div className="mt-6 min-w-0">
+        <div className="panel p-6">
+          {stepId === 'product' && (
+            <ProductStep
+              bundles={bundles}
+              productId={productId}
+              onPick={(id) => {
+                setProductId(id)
+                // Default to first locked version of that product if any
+                const b = bundles.find((x) => x.product.id === id)
+                if (b && b.availableVersions.length > 0) setVersion(b.availableVersions[0]!)
+              }}
+            />
           )}
+          {stepId === 'process' && bundle && (
+            <ProcessStepView bundle={bundle} canonicalChain={canonicalChain} />
+          )}
+          {stepId === 'version' && bundle && (
+            <VersionStep bundle={bundle} version={version} setVersion={setVersion} />
+          )}
+          {stepId === 'parameters' && bundle && (
+            <ParametersStep bundle={bundle} version={version} />
+          )}
+          {stepId === 'cast' && bundle && (
+            <CastStep
+              bundle={bundle}
+              version={version}
+              castNumber={castNumber}
+              setCastNumber={setCastNumber}
+              itemSerial={itemSerial}
+              setItemSerial={setItemSerial}
+            />
+          )}
+        </div>
 
-          <div className="mt-5 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => go('prev')}
-              disabled={stepIndex === 0 || pending}
-              className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-white px-4 text-[13px] font-medium text-[var(--fg-default)] transition hover:bg-[var(--color-fog)] disabled:cursor-not-allowed disabled:opacity-30"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back
-            </button>
+        {submitErr && (
+          <div
+            role="alert"
+            className="mt-3 flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--status-danger-bg)] bg-[var(--status-danger-bg)] px-3 py-2.5 text-[13px] text-[var(--status-danger-fg)]"
+          >
+            <CircleAlert className="h-4 w-4 shrink-0" />
+            <span>{submitErr}</span>
+          </div>
+        )}
 
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => go('prev')}
+            disabled={stepIndex === 0 || pending}
+            className="btn-ghost"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back
+          </button>
+
+          <div className="flex items-center gap-3">
+            <span className="tabular hidden text-[12px] text-[var(--fg-subtle)] sm:inline">
+              Step {stepIndex + 1} of {STEPS.length}
+            </span>
             {stepIndex < STEPS.length - 1 ? (
               <button
                 type="button"
                 onClick={() => go('next')}
                 disabled={!canAdvance || pending}
-                className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-5 text-[13px] font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-30"
+                className="btn-primary"
               >
                 Continue
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -229,13 +234,9 @@ export function NewPassportWizard({ bundles, canonicalChain }: Props) {
                 type="button"
                 onClick={submit}
                 disabled={!canAdvance || pending}
-                className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-5 text-[13px] font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-30"
+                className="btn-primary"
               >
-                {pending ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Sparkles className="h-3.5 w-3.5" />
-                )}
+                {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
                 Create draft
               </button>
             )}
@@ -246,89 +247,80 @@ export function NewPassportWizard({ bundles, canonicalChain }: Props) {
   )
 }
 
-// ── Header ─────────────────────────────────────────────────────────────────
+// ── Header + step indicator ────────────────────────────────────────────────
 
-function Header({ stepIndex }: { stepIndex: number }) {
-  const pct = ((stepIndex + 1) / STEPS.length) * 100
-  return (
-    <div>
-      <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--color-accent)]">
-        New passport · step {stepIndex + 1} of {STEPS.length}
-      </p>
-      <h1 className="mt-1 text-[28px] font-semibold leading-tight text-[var(--fg-default)]">
-        {STEPS[stepIndex]?.label}{' '}
-        <span className="text-[var(--fg-muted)]">— {STEPS[stepIndex]?.subtitle}</span>
-      </h1>
-      <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-[var(--surface-hover)]">
-        <div
-          className="h-full rounded-full bg-[var(--color-accent)] transition-[width] duration-500"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-    </div>
-  )
-}
-
-// ── Sidebar stepper ─────────────────────────────────────────────────────────
-
-function Sidebar({
+function Header({
+  stepIndex,
   stepId,
   setStepId,
   furthestReached,
 }: {
+  stepIndex: number
   stepId: StepId
   setStepId: (s: StepId) => void
   furthestReached: number
 }) {
   return (
-    <nav aria-label="Wizard steps" className="hidden lg:block">
-      <ol className="space-y-1">
-        {STEPS.map((s, i) => {
-          const Icon = s.icon
-          const isCurrent = stepId === s.id
-          const isPast = i < furthestReached
-          const reachable = i <= furthestReached
-          return (
-            <li key={s.id}>
-              <button
-                type="button"
-                disabled={!reachable}
-                onClick={() => setStepId(s.id)}
-                className={[
-                  'group flex w-full items-center gap-3 rounded-[var(--radius-md)] border px-3 py-2.5 text-left transition',
-                  isCurrent
-                    ? 'border-[var(--color-accent)] bg-[var(--color-fog)]'
-                    : reachable
-                      ? 'border-transparent hover:bg-[var(--color-fog)]'
-                      : 'cursor-not-allowed border-transparent opacity-40',
-                ].join(' ')}
-              >
-                <span
-                  className={[
-                    'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold',
-                    isPast
-                      ? 'bg-[#16a34a] text-white'
-                      : isCurrent
-                        ? 'bg-[var(--color-accent)] text-white'
-                        : 'bg-[var(--surface-hover)] text-[var(--fg-subtle)]',
-                  ].join(' ')}
+    <div>
+      <h1 className="page-title">New passport</h1>
+      <p className="page-lede">
+        Five steps to a draft passport. Nothing is saved until you create the draft.
+      </p>
+
+      <nav aria-label="Wizard steps" className="mt-5">
+        <ol className="flex items-center">
+          {STEPS.map((s, i) => {
+            const isCurrent = stepId === s.id
+            const isPast = i < furthestReached && !isCurrent
+            const reachable = i <= furthestReached
+            return (
+              <li key={s.id} className={`flex items-center ${i < STEPS.length - 1 ? 'flex-1' : ''}`}>
+                <button
+                  type="button"
+                  disabled={!reachable}
+                  onClick={() => setStepId(s.id)}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className="group flex shrink-0 items-center gap-2 rounded-[var(--radius-md)] py-1 pr-1 text-left outline-none focus-visible:[box-shadow:var(--shadow-focus)] disabled:cursor-not-allowed"
                 >
-                  {isPast ? <Check className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[12px] font-semibold text-[var(--fg-default)]">
+                  <span
+                    className={[
+                      'tabular grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] font-semibold transition-colors',
+                      isCurrent
+                        ? 'bg-[var(--color-accent)] text-[var(--fg-on-accent)]'
+                        : isPast
+                          ? 'bg-[var(--status-success-bg)] text-[var(--status-success-fg)]'
+                          : 'border border-[var(--surface-border-strong)] bg-[var(--surface-raised)] text-[var(--fg-subtle)]',
+                    ].join(' ')}
+                  >
+                    {isPast ? <Check className="h-3.5 w-3.5" /> : i + 1}
+                  </span>
+                  <span
+                    className={[
+                      'hidden whitespace-nowrap text-[13px] md:inline',
+                      isCurrent
+                        ? 'font-semibold text-[var(--fg-default)]'
+                        : reachable
+                          ? 'font-medium text-[var(--fg-muted)] group-hover:text-[var(--fg-default)]'
+                          : 'font-medium text-[var(--fg-subtle)]',
+                    ].join(' ')}
+                  >
                     {s.label}
                   </span>
-                  <span className="block truncate text-[11px] text-[var(--fg-muted)]">
-                    {s.subtitle}
-                  </span>
-                </span>
-              </button>
-            </li>
-          )
-        })}
-      </ol>
-    </nav>
+                </button>
+                {i < STEPS.length - 1 && (
+                  <span
+                    aria-hidden
+                    className={`mx-3 h-px flex-1 ${
+                      i < furthestReached ? 'bg-[var(--color-accent)]' : 'bg-[var(--surface-border)]'
+                    }`}
+                  />
+                )}
+              </li>
+            )
+          })}
+        </ol>
+      </nav>
+    </div>
   )
 }
 
@@ -358,15 +350,15 @@ function ProductStep({
 }) {
   return (
     <section>
-      <h2 className="text-[18px] font-semibold text-[var(--fg-default)]">
+      <h2 className="text-[15px] font-semibold text-[var(--fg-default)]">
         Which Hindustan Zinc product is this passport for?
       </h2>
-      <p className="mt-1 text-[13px] text-[var(--fg-muted)]">
+      <p className="mt-1 max-w-[72ch] text-[13px] text-[var(--fg-subtle)]">
         Each product has its own production chain, grade specification, and locked Chem-X attribute
         roster across the six EF&nbsp;3.1 sustainability categories.
       </p>
 
-      <ul className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
+      <ul className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {bundles.map((b) => {
           const p = b.product
           const isSelected = productId === p.id
@@ -390,48 +382,42 @@ function ProductStep({
                 type="button"
                 onClick={() => onPick(p.id)}
                 className={[
-                  'flex h-full w-full flex-col items-stretch overflow-hidden rounded-[var(--radius-md)] border-2 bg-white text-left transition',
+                  'relative flex h-full w-full flex-col items-stretch overflow-hidden rounded-[var(--radius-lg)] border bg-[var(--surface-raised)] text-left outline-none transition-colors focus-visible:[box-shadow:var(--shadow-focus)]',
                   isSelected
-                    ? 'border-[var(--color-accent)] shadow-[0_0_0_4px_var(--color-fog)]'
-                    : 'hover:border-[var(--color-accent)]/50 border-[var(--surface-border)]',
+                    ? 'border-[var(--color-accent)] [box-shadow:inset_0_0_0_1px_var(--color-accent)]'
+                    : 'border-[var(--surface-border)] hover:border-[var(--surface-border-strong)]',
                 ].join(' ')}
               >
                 {imageSrc && (
-                  <div className="relative h-32 w-full overflow-hidden bg-[var(--surface-hover)]">
+                  <div className="relative h-28 w-full overflow-hidden border-b border-[var(--surface-divider)] bg-[var(--surface-recessed)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={imageSrc} alt={p.name} className="h-full w-full object-cover" />
-                    <span className="absolute left-3 top-3 inline-flex h-6 items-center gap-1.5 rounded-[var(--radius-pill)] bg-white/90 px-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--fg-default)] backdrop-blur">
-                      {p.brand}
-                    </span>
+                    {isSelected && (
+                      <span className="absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full bg-[var(--color-accent)] text-[var(--fg-on-accent)]">
+                        <Check className="h-3 w-3" />
+                      </span>
+                    )}
                   </div>
                 )}
-                <div className="flex h-full flex-col items-start p-5">
-                  {!imageSrc && (
-                    <span
-                      className={[
-                        'mb-3 inline-flex h-7 items-center gap-1.5 rounded-[var(--radius-pill)] px-2.5 text-[10px] font-semibold uppercase tracking-wider',
-                        p.brand === 'EcoZen'
-                          ? 'bg-[#DCFCE7] text-[#166534]'
-                          : p.brand === 'CGG' || p.brand === 'CGG Jumbo'
-                            ? 'bg-[#FEF3C7] text-[#92400E]'
-                            : p.brand === 'Vedanta 99.99'
-                              ? 'bg-[#E0E7FF] text-[#3730A3]'
-                              : 'bg-[var(--surface-hover)] text-[var(--fg-default)]',
-                      ].join(' ')}
-                    >
-                      {p.brand}
-                    </span>
-                  )}
-                  <h3 className="text-[15px] font-semibold text-[var(--fg-default)]">{p.name}</h3>
-                  <p className="mt-1 font-mono text-[10px] text-[var(--fg-subtle)]">
+                <div className="flex h-full flex-col items-start p-4">
+                  <span className="mb-1 flex w-full items-center justify-between gap-2 text-[12px] font-medium text-[var(--fg-subtle)]">
+                    {p.brand}
+                    {!imageSrc && isSelected && (
+                      <span className="grid h-5 w-5 place-items-center rounded-full bg-[var(--color-accent)] text-[var(--fg-on-accent)]">
+                        <Check className="h-3 w-3" />
+                      </span>
+                    )}
+                  </span>
+                  <h3 className="text-[14px] font-semibold leading-snug text-[var(--fg-default)]">{p.name}</h3>
+                  <p className="mt-0.5 text-[12px] text-[var(--fg-subtle)]">
                     {p.alloyFamily}
                   </p>
                   {p.description && (
-                    <p className="mt-3 line-clamp-3 text-[12px] leading-5 text-[var(--fg-muted)]">
+                    <p className="mt-2 line-clamp-2 text-[12px] leading-5 text-[var(--fg-muted)]">
                       {p.description}
                     </p>
                   )}
-                  <dl className="mt-auto grid w-full grid-cols-2 gap-x-2 gap-y-1 pt-4 text-[11px]">
+                  <dl className="mt-auto grid w-full grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-[var(--surface-divider)] pt-3 text-[12px]">
                     {site && (
                       <>
                         <dt className="text-[var(--fg-subtle)]">Site</dt>
@@ -462,7 +448,7 @@ function ProductStep({
                         b.availableVersions.map((v) => (
                           <span
                             key={v}
-                            className="rounded-[var(--radius-pill)] bg-[var(--color-fog)] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[var(--fg-default)]"
+                            className="tabular rounded-[var(--radius-sm)] bg-[var(--surface-recessed)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--fg-muted)]"
                           >
                             v{v}
                           </span>
@@ -483,17 +469,17 @@ function ProductStep({
 // ── Step 2: Process ─────────────────────────────────────────────────────────
 
 const TIER_PALETTE: Record<string, { bg: string; ring: string; label: string }> = {
-  upstream: { bg: 'bg-[#F5E9D9]', ring: 'ring-[#D4A574]', label: 'Upstream' },
-  production: { bg: 'bg-[#DBEAFE]', ring: 'ring-[#3B82F6]', label: 'Production' },
-  downstream: { bg: 'bg-[#DCFCE7]', ring: 'ring-[#16a34a]', label: 'Downstream' },
-  verification: { bg: 'bg-[#EDE9FE]', ring: 'ring-[#7C3AED]', label: 'Verification' },
+  upstream: { bg: 'bg-[var(--color-trail-amber-soft)]', ring: 'border-[var(--color-trail-amber)]', label: 'Upstream' },
+  production: { bg: 'bg-[var(--status-info-bg)]', ring: 'border-[var(--chart-2)]', label: 'Production' },
+  downstream: { bg: 'bg-[var(--status-success-bg)]', ring: 'border-[var(--color-accent)]', label: 'Downstream' },
+  verification: { bg: 'bg-[var(--status-neutral-bg)]', ring: 'border-[var(--fg-subtle)]', label: 'Verification' },
 }
 
 function tierStyle(tier: string) {
   return (
     TIER_PALETTE[tier] ?? {
       bg: 'bg-[var(--surface-hover)]',
-      ring: 'ring-[var(--surface-border)]',
+      ring: 'border-[var(--surface-border)]',
       label: tier,
     }
   )
@@ -577,28 +563,25 @@ function ProcessStepView({
       <style>{PROCESS_3D_CSS}</style>
 
       {heroSrc && (
-        <div className="relative mb-5 h-40 overflow-hidden rounded-[var(--radius-md)] bg-[var(--surface-hover)]">
+        <div className="relative mb-5 h-32 overflow-hidden rounded-[var(--radius-lg)] bg-[var(--surface-recessed)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={heroSrc} alt={bundle.product.name} className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+          {/* Legibility scrim for the caption, not decoration */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
           <div className="absolute bottom-0 left-0 p-5 text-white">
-            <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-white/80">
+            <p className="text-[12px] text-white/80">
               {bundle.product.brand} · {bundle.product.alloyFamily}
             </p>
-            <p className="mt-1 text-[18px] font-semibold leading-tight">{bundle.product.name}</p>
+            <p className="mt-0.5 text-[16px] font-semibold leading-tight">{bundle.product.name}</p>
           </div>
         </div>
       )}
 
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[18px] font-semibold text-[var(--fg-default)]">
-          {bundle.product.name} · production chain
-        </h2>
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
-          {chain.length} stages
-        </p>
+        <h2 className="text-[15px] font-semibold text-[var(--fg-default)]">Production chain</h2>
+        <p className="tabular text-[12px] text-[var(--fg-subtle)]">{chain.length} stages</p>
       </div>
-      <p className="mt-1 text-[13px] text-[var(--fg-muted)]">
+      <p className="mt-1 max-w-[72ch] text-[13px] text-[var(--fg-subtle)]">
         Every ingot has a lineage. Click any stage to focus its branch — mining and power
         converge into smelting, casting feeds packaging through QC, and verification sits as a
         side-branch validating the dispatch. Each node feeds attributes into the passport you
@@ -719,14 +702,14 @@ function buildTree(chain: ProductChainStep[]): {
 
 function tierAccent(tier: string): string {
   return tier === 'upstream'
-    ? '#D4A574'
+    ? 'var(--color-trail-amber)'
     : tier === 'production'
-      ? '#3B82F6'
+      ? 'var(--chart-2)'
       : tier === 'downstream'
-        ? '#16a34a'
+        ? 'var(--color-accent)'
         : tier === 'verification'
-          ? '#7C3AED'
-          : '#94a3b8'
+          ? 'var(--fg-subtle)'
+          : 'var(--fg-faint)'
 }
 
 /**
@@ -843,14 +826,12 @@ function ProcessGenealogyTree({
         >
           <defs>
             <linearGradient id="tree-edge-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#94a3b8" stopOpacity="0.85" />
+              <stop offset="0%" stopColor="var(--surface-border-strong)" />
+              <stop offset="100%" stopColor="var(--surface-border-strong)" />
             </linearGradient>
             <linearGradient id="tree-edge-active" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#D4A574" />
-              <stop offset="40%" stopColor="#3B82F6" />
-              <stop offset="80%" stopColor="#16a34a" />
-              <stop offset="100%" stopColor="#7C3AED" />
+              <stop offset="0%" stopColor="var(--color-accent)" />
+              <stop offset="100%" stopColor="var(--color-accent)" />
             </linearGradient>
           </defs>
           {tree.edges.map(({ fromId, toId }) => {
@@ -959,63 +940,50 @@ function ProcessFocusedDetail({
   return (
     <article className="proc3d-detail">
       <div className="proc3d-detail-head">
-        <span className={['proc3d-detail-icon', t.bg, t.ring].join(' ')}>
-          <Icon className="h-5 w-5 text-[var(--fg-default)]" />
+        <span className={['proc3d-detail-icon', t.bg].join(' ')}>
+          <Icon className="h-4 w-4 text-[var(--fg-default)]" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-accent)]">
-            Stage {step.ordinal} of {totalSteps} · {t.label}
+          <p className="tabular text-[12px] text-[var(--fg-subtle)]">
+            Stage {step.ordinal} of {totalSteps}
           </p>
-          <h3 className="mt-1 text-[20px] font-semibold leading-tight text-[var(--fg-default)]">
+          <h3 className="text-[15px] font-semibold leading-tight text-[var(--fg-default)]">
             {step.name}
           </h3>
         </div>
-        <span
-          className={[
-            'rounded-[var(--radius-pill)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider',
-            t.bg,
-          ].join(' ')}
-        >
-          {t.label}
-        </span>
+        <span className="chip chip-neutral">{t.label}</span>
       </div>
       {step.description && (
-        <p className="mt-3 text-[13px] leading-6 text-[var(--fg-default)]">{step.description}</p>
+        <p className="mt-3 text-[13px] leading-6 text-[var(--fg-muted)]">{step.description}</p>
       )}
-      {step.notes && <p className="mt-2 text-[12px] italic text-[var(--fg-muted)]">{step.notes}</p>}
+      {step.notes && <p className="mt-2 text-[12px] text-[var(--fg-subtle)]">{step.notes}</p>}
 
       {/* Dynamic attributes + monitoring summary */}
-      <dl className="mt-4 grid grid-cols-3 divide-x divide-[var(--surface-border)] rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-canvas)]">
+      <dl className="mt-4 grid grid-cols-3 divide-x divide-[var(--surface-divider)] rounded-[var(--radius-md)] border border-[var(--surface-border)]">
         <div className="px-4 py-3">
-          <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
-            Attributes
-          </dt>
-          <dd className="tabular mt-1 font-mono text-[18px] font-semibold text-[var(--fg-default)]">
+          <dt className="text-[12px] text-[var(--fg-subtle)]">Attributes</dt>
+          <dd className="tabular mt-1 text-[18px] font-semibold text-[var(--fg-default)]">
             {attrCount}
           </dd>
-          <p className="mt-0.5 text-[11px] text-[var(--fg-muted)]">
-            locked at this DPP version
-          </p>
+          <p className="mt-0.5 text-[12px] text-[var(--fg-subtle)]">locked at this DPP version</p>
         </div>
         <div className="px-4 py-3">
-          <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
-            Data sources
-          </dt>
-          <dd className="tabular mt-1 font-mono text-[18px] font-semibold text-[var(--fg-default)]">
+          <dt className="text-[12px] text-[var(--fg-subtle)]">Data sources</dt>
+          <dd className="tabular mt-1 text-[18px] font-semibold text-[var(--fg-default)]">
             {sources.length}
           </dd>
-          <p className="mt-0.5 text-[11px] text-[var(--fg-muted)]">
+          <p className="mt-0.5 text-[12px] text-[var(--fg-subtle)]">
             {granted} granted · {sources.length - granted} pending / denied
           </p>
         </div>
         <div className="px-4 py-3">
-          <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
-            Sync health
-          </dt>
-          <dd className="tabular mt-1 font-mono text-[18px] font-semibold text-[var(--fg-default)]">
+          <dt className="text-[12px] text-[var(--fg-subtle)]">Sync health</dt>
+          <dd className="tabular mt-1 text-[18px] font-semibold text-[var(--fg-default)]">
             {sources.length === 0 ? '—' : `${healthy}/${sources.length}`}
           </dd>
-          <p className="mt-0.5 text-[11px] text-[var(--fg-muted)]">last sync succeeded</p>
+          <p className="mt-0.5 text-[12px] text-[var(--fg-subtle)]">
+            {sources.length === 0 ? 'no sources to sync' : 'last sync succeeded'}
+          </p>
         </div>
       </dl>
 
@@ -1025,25 +993,25 @@ function ProcessFocusedDetail({
           {sources.map((s) => (
             <li
               key={s.id}
-              className="flex flex-wrap items-center gap-3 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3 py-2 text-[12px]"
+              className="flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-[var(--surface-border)] px-3 py-2 text-[13px]"
             >
               <span
                 className={`proc-tile-dot is-${monitorTone(s)} h-2.5 w-2.5 shrink-0`}
                 aria-hidden
               />
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--fg-subtle)]">
+              <span className="text-[12px] font-medium capitalize text-[var(--fg-subtle)]">
                 {connectorLabel(s)}
               </span>
               <span className="text-[var(--fg-default)]">
                 {s.supplierName ?? (s.origin === 'internal' ? 'Internal capture' : 'Third-party')}
               </span>
               {s.supplierDid && (
-                <span className="font-mono text-[10px] text-[var(--fg-subtle)]">
+                <span className="font-mono tracking-[-0.01em] text-[11px]">
                   {s.supplierDid}
                 </span>
               )}
-              <span className="ml-auto flex items-center gap-2 text-[11px] text-[var(--fg-muted)]">
-                <span className="rounded-[var(--radius-pill)] bg-[var(--surface-recessed)] px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider">
+              <span className="ml-auto flex items-center gap-2 text-[12px] text-[var(--fg-subtle)]">
+                <span className="chip chip-neutral chip-plain capitalize">
                   {s.permissionState.replace(/_/g, ' ')}
                 </span>
                 <span title={s.lastSyncAt ?? 'never'}>
@@ -1054,8 +1022,8 @@ function ProcessFocusedDetail({
           ))}
         </ul>
       ) : (
-        <p className="mt-3 rounded-[var(--radius-sm)] border border-dashed border-[var(--surface-border)] bg-[var(--color-fog)] px-3 py-2 text-[12px] text-[var(--fg-muted)]">
-          No data source wired to this stage yet. Connect one in <em>Integrations → Data Sources</em>{' '}
+        <p className="mt-3 rounded-[var(--radius-md)] border border-dashed border-[var(--surface-border)] px-3 py-2.5 text-[12px] text-[var(--fg-subtle)]">
+          No data source wired to this stage yet. Connect one in Integrations → Data sources{' '}
           to start monitoring this step's attributes automatically.
         </p>
       )}
@@ -1089,139 +1057,8 @@ function relTime(iso: string): string {
 }
 
 const PROCESS_3D_CSS = `
-/* Stage grid — uses --cols (set inline) for the column count.
- * 12 stages settle into 6×2; smaller chains take fewer columns. */
-.proc-grid {
-  margin-top: 22px;
-  display: grid;
-  grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
-  gap: 10px;
-  list-style: none;
-  padding: 0;
-}
-@media (max-width: 880px) {
-  .proc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 600px) {
-  .proc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-.proc-tile {
-  animation: proc-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 28ms);
-}
-@keyframes proc-rise {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; }
-}
-
-.proc-tile-btn {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  min-height: 142px;
-  padding: 12px 12px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--surface-border);
-  background: linear-gradient(160deg, #ffffff 0%, #f7f8fb 100%);
-  box-shadow:
-    0 4px 12px -8px rgba(15,23,42,0.12),
-    0 1px 2px rgba(15,23,42,0.04);
-  text-align: left;
-  cursor: pointer;
-  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
-}
-.proc-tile-btn:hover {
-  transform: translateY(-2px);
-  border-color: var(--surface-border-strong, var(--surface-border));
-  box-shadow: 0 8px 18px -10px rgba(15,23,42,0.20);
-}
-.proc-tile.is-focused .proc-tile-btn {
-  border-color: var(--color-accent);
-  box-shadow:
-    0 12px 28px -12px rgba(15,76,129,0.36),
-    0 0 0 1px var(--color-accent) inset;
-  transform: translateY(-2px);
-}
-.proc-tile.tier-upstream .proc-tile-btn {
-  background: linear-gradient(160deg, #ffffff, #fff7e7);
-}
-.proc-tile.tier-production .proc-tile-btn {
-  background: linear-gradient(160deg, #ffffff, var(--color-accent-soft));
-}
-.proc-tile.tier-downstream .proc-tile-btn {
-  background: linear-gradient(160deg, #ffffff, #ecfdf5);
-}
-.proc-tile.tier-verification .proc-tile-btn {
-  background: linear-gradient(160deg, #ffffff, #f3e8ff);
-}
-
-.proc-tile-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.proc-tile-icon {
-  display: grid; place-items: center;
-  width: 28px; height: 28px;
-  border-radius: 9999px;
-  border-width: 2px;
-  border-style: solid;
-  border-color: var(--ring-color, var(--surface-border));
-  flex-shrink: 0;
-}
-.proc-tile-num {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--fg-subtle);
-}
-.proc-tile-name {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--fg-default);
-  line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.proc-tile-tier {
-  align-self: flex-start;
-  margin-top: auto;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-/* Tile monitoring strip — attribute count + per-source health dots. */
-.proc-tile-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: 2px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--fg-subtle);
-}
-.proc-tile-attrs {
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.proc-tile-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
+/* Calm pass (2026-12): hairline cards, static connectors, no lift / pulse /
+ * marching dashes. Tier colour survives only as a 3px leading bar + icon ring. */
 .proc-tile-dot {
   display: inline-block;
   width: 7px;
@@ -1229,111 +1066,56 @@ const PROCESS_3D_CSS = `
   border-radius: 9999px;
   background: var(--surface-border);
 }
-.proc-tile-dot.is-ok    { background: var(--color-green, #16a34a); }
-.proc-tile-dot.is-warn  { background: var(--color-amber, #d97706); }
-.proc-tile-dot.is-error { background: var(--color-red, #dc2626); }
-.proc-tile-dot.is-idle  { background: var(--fg-subtle); }
-.proc-tile-dot.is-empty {
-  background: transparent;
-  border: 1px dashed var(--fg-subtle);
-}
-.proc-tile-dot-overflow {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--fg-muted);
-  margin-left: 2px;
-}
+.proc-tile-dot.is-ok    { background: var(--status-success-fg); }
+.proc-tile-dot.is-warn  { background: var(--color-trail-amber); }
+.proc-tile-dot.is-error { background: var(--status-danger-fg); }
+.proc-tile-dot.is-idle  { background: var(--fg-faint); }
+.proc-tile-dot.is-empty { background: transparent; border: 1px dashed var(--fg-faint); }
 
 /* Focused detail panel */
 .proc3d-detail {
-  margin-top: 18px;
-  padding: 18px 20px 20px;
+  margin-top: 16px;
+  padding: 16px 18px 18px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--surface-border);
-  background: var(--surface-page);
-  box-shadow: 0 1px 2px rgba(15,23,42,0.04);
-  animation: proc3d-detail-fade 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--surface-raised);
 }
-@keyframes proc3d-detail-fade {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.proc3d-detail-head { display: flex; align-items: flex-start; gap: 14px; }
+.proc3d-detail-head { display: flex; align-items: center; gap: 12px; }
 .proc3d-detail-icon {
   display: grid; place-items: center;
-  width: 44px; height: 44px;
+  width: 36px; height: 36px;
   border-radius: 9999px;
-  border-width: 2px;
-  border-style: solid;
   flex-shrink: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .proc-tile { animation: none; }
-  .proc-tile-btn { transition: none; }
-  .proc-tile-btn:hover, .proc-tile.is-focused .proc-tile-btn { transform: none; }
-  .proc3d-detail { animation: none; }
-}
-
-/* ── Genealogy tree visualisation ──────────────────────────────────────
- * Two-dimensional tree where mining + power converge into smelting,
- * the production trunk runs vertically, and lab QC + third-party
- * verification branch off as side-validators. Curved bezier connectors
- * carry an animated dashed flow; the focused node lights up its full
- * ancestor + descendant lineage. */
-
-.tree-wrap {
-  margin-top: 24px;
-  padding: 6px 0 4px;
-}
+/* ── Genealogy tree ───────────────────────────────────────────────────── */
+.tree-wrap { margin-top: 20px; }
 .tree-canvas {
   position: relative;
   margin: 0 auto;
-  border-radius: 18px;
-  background:
-    radial-gradient(ellipse at 20% 0%, rgba(212,165,116,0.10) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 0%, rgba(59,130,246,0.10) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 100%, rgba(124,58,237,0.10) 0%, transparent 60%),
-    linear-gradient(180deg, #fbfcfe 0%, #f4f6fa 100%);
+  border-radius: var(--radius-lg);
+  background: var(--surface-recessed);
   border: 1px solid var(--surface-border);
   overflow: hidden;
 }
-
-/* Vertical tier lanes painted as soft horizontal bands */
-.tree-lanes {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
+.tree-lanes { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .tree-lane {
   position: absolute;
   left: 0; right: 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-right: 18px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  border-top: 1px dashed transparent;
+  padding-right: 14px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-subtle);
+  border-top: 1px solid var(--surface-divider);
 }
-.tree-lane em {
-  font-style: normal;
-  padding: 4px 12px;
-  border-radius: 9999px;
-  background: rgba(255,255,255,0.85);
-  border: 1px solid var(--surface-border);
-}
-.tree-lane.tier-upstream     { background: linear-gradient(90deg, rgba(245,233,217,0.55), rgba(245,233,217,0.10) 80%); color: #8B5A1A; }
-.tree-lane.tier-production   { background: linear-gradient(90deg, rgba(219,234,254,0.55), rgba(219,234,254,0.10) 80%); color: #1E40AF; border-top-color: rgba(59,130,246,0.30); }
-.tree-lane.tier-downstream   { background: linear-gradient(90deg, rgba(220,252,231,0.55), rgba(220,252,231,0.10) 80%); color: #14532D; border-top-color: rgba(22,163,74,0.30); }
-.tree-lane.tier-verification { background: linear-gradient(90deg, rgba(237,233,254,0.55), rgba(237,233,254,0.10) 80%); color: #5B21B6; border-top-color: rgba(124,58,237,0.30); }
+.tree-lane.tier-upstream { border-top-color: transparent; }
+/* Lane label sits vertically in the right gutter so it never collides with
+ * a node in the third column. */
+.tree-lane em { font-style: normal; writing-mode: vertical-rl; transform: rotate(180deg); }
 
-/* SVG layer for the curved bezier connectors */
 .tree-svg {
   position: absolute;
   top: 0; left: 0;
@@ -1342,97 +1124,50 @@ const PROCESS_3D_CSS = `
   overflow: visible;
 }
 .tree-edge-bg {
-  stroke: rgba(148,163,184,0.45);
-  stroke-width: 1.5;
+  stroke: var(--surface-border-strong);
+  stroke-width: 1.25;
   fill: none;
   stroke-linecap: round;
 }
 .tree-edge-flow {
-  stroke: rgba(148,163,184,0.85);
+  stroke: transparent;
   stroke-width: 1.5;
   fill: none;
   stroke-linecap: round;
-  stroke-dasharray: 4 7;
-  animation: tree-edge-march 5s linear infinite;
-  transition: stroke 220ms ease, stroke-width 220ms ease, opacity 220ms ease;
-  opacity: 0.7;
+  transition: stroke var(--motion-fast) var(--ease-standard);
 }
-.tree-edge-flow.is-active {
-  stroke: url(#tree-edge-active);
-  stroke-width: 2.6;
-  stroke-dasharray: 5 5;
-  animation: tree-edge-march 1.6s linear infinite;
-  opacity: 1;
-  filter: drop-shadow(0 0 6px rgba(59,130,246,0.45));
-}
-@keyframes tree-edge-march {
-  to { stroke-dashoffset: -120; }
-}
+.tree-edge-flow.is-active { stroke: var(--color-accent); stroke-width: 1.75; }
 
-/* Node cards */
 .tree-node {
   position: absolute;
   z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 14px 10px;
-  border-radius: 14px;
+  padding: 10px 12px 9px 14px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--surface-border);
-  background: linear-gradient(180deg, #ffffff 0%, #f8f9fc 100%);
+  background: var(--surface-raised);
   text-align: left;
   cursor: pointer;
-  --accent: #94a3b8;
-  box-shadow:
-    0 4px 12px -10px rgba(15,23,42,0.20),
-    0 1px 2px rgba(15,23,42,0.04);
-  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease,
-    background 220ms ease;
-  animation: tree-node-rise 480ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 36ms);
-}
-@keyframes tree-node-rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; }
+  --accent: var(--fg-faint);
+  outline: none;
+  transition: border-color var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard);
 }
 .tree-node::before {
-  /* Tier-coloured leading bar on the left edge */
   content: "";
   position: absolute;
-  top: 14px; bottom: 14px; left: 0;
+  top: 10px; bottom: 10px; left: 0;
   width: 3px;
   background: var(--accent);
-  border-radius: 0 4px 4px 0;
-  opacity: 0.9;
+  border-radius: 0 3px 3px 0;
 }
-.tree-node:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent);
-  box-shadow: 0 12px 26px -14px rgba(15,23,42,0.28);
-}
+.tree-node:hover { border-color: var(--surface-border-strong); }
+.tree-node:focus-visible { box-shadow: var(--shadow-focus); }
 .tree-node.is-focused {
-  transform: translateY(-3px) scale(1.02);
-  border-color: var(--accent);
-  background: linear-gradient(180deg, #ffffff 0%,
-    color-mix(in srgb, var(--accent) 9%, #ffffff) 100%);
-  box-shadow:
-    0 18px 32px -16px color-mix(in srgb, var(--accent) 60%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent) inset;
-}
-.tree-node.is-focused::before { width: 4px; }
-.tree-node.is-focused::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  pointer-events: none;
-  animation: tree-node-pulse 2.2s ease-out infinite;
-}
-@keyframes tree-node-pulse {
-  0%   { transform: scale(0.98); opacity: 0.85; }
-  70%  { transform: scale(1.06); opacity: 0; }
-  100% { transform: scale(1.06); opacity: 0; }
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
 .tree-node-head {
@@ -1442,50 +1177,34 @@ const PROCESS_3D_CSS = `
   gap: 8px;
 }
 .tree-node-num {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
+  font-size: var(--text-label);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: var(--fg-subtle);
 }
 .tree-node-tier {
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  padding: 2px 7px;
-  border-radius: 9999px;
-  color: color-mix(in srgb, var(--accent) 75%, #1e293b);
-  background: color-mix(in srgb, var(--accent) 14%, #ffffff);
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--fg-subtle);
 }
-
-.tree-node-icon-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 2px;
-}
+.tree-node-icon-row { display: flex; align-items: center; gap: 8px; }
 .tree-node-icon {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 32px; height: 32px;
+  width: 26px; height: 26px;
   border-radius: 9999px;
-  background: #ffffff;
-  border: 2px solid var(--accent);
-  color: var(--fg-default);
-  box-shadow: 0 2px 6px rgba(15,23,42,0.06);
-  transition: background 220ms ease, color 220ms ease, transform 220ms ease;
+  background: var(--surface-raised);
+  border: 1.5px solid var(--accent);
+  color: var(--fg-muted);
 }
 .tree-node.is-focused .tree-node-icon {
-  background: var(--accent);
-  color: #ffffff;
-  transform: scale(1.06);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--fg-on-accent);
 }
 .tree-node-name {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--fg-default);
   line-height: 1.25;
@@ -1494,92 +1213,60 @@ const PROCESS_3D_CSS = `
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-
 .tree-node-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
   margin-top: auto;
-  padding-top: 8px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
+  padding-top: 7px;
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
   color: var(--fg-subtle);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border-top: 1px dashed var(--surface-border);
+  border-top: 1px solid var(--surface-divider);
 }
-.tree-node-attrs { font-weight: 700; }
-.tree-node-dots {
-  display: inline-flex;
-  gap: 3px;
-  align-items: center;
-}
+.tree-node-attrs { font-weight: 500; }
+.tree-node-dots { display: inline-flex; gap: 3px; align-items: center; }
 .tree-node-dot {
   display: inline-block;
   width: 6px; height: 6px;
   border-radius: 9999px;
-  background: var(--fg-subtle);
+  background: var(--fg-faint);
 }
-.tree-node-dot.is-ok    { background: var(--color-green, #16a34a); }
-.tree-node-dot.is-warn  { background: var(--color-amber, #d97706); }
-.tree-node-dot.is-error { background: var(--color-red, #dc2626); }
-.tree-node-dot.is-idle  { background: var(--fg-subtle); }
-.tree-node-dot.is-empty { background: transparent; border: 1px dashed var(--fg-subtle); }
+.tree-node-dot.is-ok    { background: var(--status-success-fg); }
+.tree-node-dot.is-warn  { background: var(--color-trail-amber); }
+.tree-node-dot.is-error { background: var(--status-danger-fg); }
+.tree-node-dot.is-idle  { background: var(--fg-faint); }
+.tree-node-dot.is-empty { background: transparent; border: 1px dashed var(--fg-faint); }
 
-/* Legend pill below the canvas */
 .tree-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 16px;
   align-items: center;
   justify-content: center;
-  margin: 14px auto 0;
-  padding: 8px 14px;
-  border-radius: 9999px;
-  border: 1px solid var(--surface-border);
-  background: #fff;
-  width: fit-content;
+  margin-top: 12px;
 }
 .tree-legend-item {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  color: var(--fg-subtle);
 }
 .tree-legend-item i {
   display: inline-block;
-  width: 10px; height: 10px;
-  border-radius: 9999px;
-  border: 2px solid var(--fg-subtle);
-  background: #fff;
+  width: 3px; height: 12px;
+  border-radius: 2px;
+  background: var(--fg-faint);
 }
-.tree-legend-item.tier-upstream     i { border-color: #D4A574; }
-.tree-legend-item.tier-production   i { border-color: #3B82F6; }
-.tree-legend-item.tier-downstream   i { border-color: #16a34a; }
-.tree-legend-item.tier-verification i { border-color: #7C3AED; }
+.tree-legend-item.tier-upstream     i { background: var(--color-trail-amber); }
+.tree-legend-item.tier-production   i { background: var(--chart-2); }
+.tree-legend-item.tier-downstream   i { background: var(--color-accent); }
+.tree-legend-item.tier-verification i { background: var(--fg-subtle); }
 
-/* Horizontal scroll on narrow viewports — keeps the tree intact. */
-@media (max-width: 880px) {
-  .tree-wrap {
-    overflow-x: auto;
-    padding-bottom: 12px;
-    scrollbar-width: thin;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tree-node { animation: none; }
-  .tree-node, .tree-node-icon { transition: none; }
-  .tree-node:hover, .tree-node.is-focused, .tree-node.is-focused .tree-node-icon { transform: none; }
-  .tree-edge-flow, .tree-edge-flow.is-active { animation: none; }
-  .tree-node.is-focused::after { animation: none; }
-}
+/* The tree keeps its geometry; scroll horizontally when it doesn't fit. */
+.tree-wrap { overflow-x: auto; scrollbar-width: thin; }
 `
 
 // ── Step 3: Version ─────────────────────────────────────────────────────────
@@ -1669,160 +1356,137 @@ function VersionStep({
 
   return (
     <section>
-      <style>{VERSION_ATLAS_CSS}</style>
-
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-accent)]">
-            Version atlas
-          </p>
-          <h2 className="mt-1 text-[20px] font-semibold leading-tight text-[var(--fg-default)]">
-            Choose your DPP schema
+          <h2 className="text-[15px] font-semibold text-[var(--fg-default)]">
+            Choose the DPP schema version
           </h2>
-          <p className="mt-1 max-w-[640px] text-[13px] text-[var(--fg-muted)]">
-            Every version is cumulative · each step on the path layers new attributes onto the
-            prior. Hover any tile to peek; click to lock it in for{' '}
+          <p className="mt-1 max-w-[68ch] text-[13px] text-[var(--fg-subtle)]">
+            Versions are cumulative: each one layers new attributes onto the previous. Hover a
+            version to preview it; select one to use it for{' '}
             <span className="font-medium text-[var(--fg-default)]">{bundle.product.name}</span>.
           </p>
         </div>
-        <div className="hidden shrink-0 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-canvas)] px-3 py-2 text-right md:block">
-          <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-            Currently locked
-          </p>
-          <p className="mt-0.5 font-mono text-[14px] font-semibold text-[var(--fg-default)]">
-            DPP {version}
-          </p>
+        <div className="hidden shrink-0 text-right md:block">
+          <p className="text-[12px] text-[var(--fg-subtle)]">Selected</p>
+          <p className="tabular text-[14px] font-semibold text-[var(--fg-default)]">DPP {version}</p>
         </div>
       </div>
 
-      {/* 3D animated timeline */}
+      {/* Version selector */}
       <div
-        className="version-atlas-stage mt-7 rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-gradient-to-b from-[var(--color-fog)] to-white px-5 py-10"
+        className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
+        role="radiogroup"
+        aria-label="DPP version"
         onMouseLeave={() => setHovered(null)}
       >
-        <div className="version-atlas-track">
-          <span className="version-atlas-rail" aria-hidden />
-          <span
-            className="version-atlas-progress"
-            aria-hidden
-            style={{ width: `${(focusIndex / (ALL_DPP_VERSIONS.length - 1)) * 100}%` }}
-          />
-          {ALL_DPP_VERSIONS.map((v, i) => {
-            const enabled = available.has(v.id)
-            const isSelected = version === v.id
-            const isHovered = hovered === v.id
-            const isLocked = focusIndex >= i
-            const counts = totalsByVersion[v.id] ?? { total: 0, mandatory: 0, addedHere: 0 }
-            return (
-              <button
-                key={v.id}
-                type="button"
-                disabled={!enabled}
-                onClick={() => enabled && setVersion(v.id)}
-                onMouseEnter={() => setHovered(v.id)}
-                onFocus={() => setHovered(v.id)}
-                onBlur={() => setHovered(null)}
-                aria-pressed={isSelected}
-                aria-label={`${v.label} · ${v.tagline}`}
-                className={[
-                  'version-atlas-tile',
-                  isSelected ? 'is-selected' : '',
-                  isHovered ? 'is-hovered' : '',
-                  enabled ? '' : 'is-disabled',
-                  isLocked ? 'is-locked' : '',
-                ].join(' ')}
-                style={{ animationDelay: `${i * 60}ms` }}
-              >
-                <span className="version-atlas-tile-orbit" aria-hidden />
-                <span className="version-atlas-tile-face">
-                  <span className="version-atlas-tile-id">
-                    v{v.id === '2' || v.id === '3' || v.id === '4' ? `${v.id}.0` : v.id}
-                  </span>
-                  <span className="version-atlas-tile-label">{v.label}</span>
-                  <span className="version-atlas-tile-meta">
-                    {counts.total > 0 ? `${counts.total} attrs` : '—'}
-                  </span>
-                  {counts.addedHere > 0 && i > 0 && (
-                    <span className="version-atlas-tile-delta">+{counts.addedHere} new</span>
-                  )}
-                  <span className="version-atlas-tile-status">
-                    {isSelected ? (
-                      <span className="version-atlas-pill version-atlas-pill--accent">
-                        <Check className="h-2.5 w-2.5" />
-                        Selected
-                      </span>
-                    ) : enabled && v.status === 'available' ? (
-                      <span className="version-atlas-pill version-atlas-pill--ready">Ready</span>
-                    ) : (
-                      <span className="version-atlas-pill version-atlas-pill--soon">
-                        <Lock className="h-2.5 w-2.5" />
-                        Soon
-                      </span>
-                    )}
-                  </span>
+        {ALL_DPP_VERSIONS.map((v, i) => {
+          const enabled = available.has(v.id)
+          const isSelected = version === v.id
+          const isHovered = hovered === v.id
+          const counts = totalsByVersion[v.id] ?? { total: 0, mandatory: 0, addedHere: 0 }
+          return (
+            <button
+              key={v.id}
+              type="button"
+              role="radio"
+              disabled={!enabled}
+              onClick={() => enabled && setVersion(v.id)}
+              onMouseEnter={() => setHovered(v.id)}
+              onFocus={() => setHovered(v.id)}
+              onBlur={() => setHovered(null)}
+              aria-checked={isSelected}
+              aria-label={`${v.label} · ${v.tagline}`}
+              className={[
+                'flex min-h-[112px] flex-col items-start gap-1 rounded-[var(--radius-lg)] border bg-[var(--surface-raised)] p-3 text-left outline-none transition-colors focus-visible:[box-shadow:var(--shadow-focus)]',
+                isSelected
+                  ? 'border-[var(--color-accent)] [box-shadow:inset_0_0_0_1px_var(--color-accent)]'
+                  : isHovered && enabled
+                    ? 'border-[var(--surface-border-strong)]'
+                    : 'border-[var(--surface-border)]',
+                enabled ? 'cursor-pointer' : 'cursor-not-allowed bg-[var(--surface-recessed)]',
+              ].join(' ')}
+            >
+              <span className="flex w-full items-center justify-between gap-2">
+                <span
+                  className={`text-[14px] font-semibold ${
+                    enabled ? 'text-[var(--fg-default)]' : 'text-[var(--fg-subtle)]'
+                  }`}
+                >
+                  {v.label}
                 </span>
-              </button>
-            )
-          })}
-        </div>
-
-        <p className="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
-          {hovered ? 'previewing' : 'flow · cumulative attributes'}
-        </p>
+                {isSelected ? (
+                  <span className="grid h-5 w-5 place-items-center rounded-full bg-[var(--color-accent)] text-[var(--fg-on-accent)]">
+                    <Check className="h-3 w-3" />
+                  </span>
+                ) : !enabled || v.status !== 'available' ? (
+                  <Lock className="h-3.5 w-3.5 text-[var(--fg-faint)]" aria-hidden />
+                ) : null}
+              </span>
+              <span className="tabular text-[12px] text-[var(--fg-subtle)]">
+                {counts.total > 0 ? `${counts.total} attributes` : '—'}
+                {counts.addedHere > 0 && i > 0 ? (
+                  <span className="text-[var(--color-accent)]"> · +{counts.addedHere}</span>
+                ) : null}
+              </span>
+              <span className="mt-auto pt-2">
+                {enabled && v.status === 'available' ? (
+                  <span className="chip chip-success">Available</span>
+                ) : (
+                  <span className="chip chip-neutral">Planned</span>
+                )}
+              </span>
+            </button>
+          )
+        })}
       </div>
 
       {/* Comparison panel */}
       <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr]">
-        <article className="rounded-[var(--radius-lg)] border-2 border-[var(--color-accent)] bg-white p-5 shadow-[0_2px_8px_rgba(15,76,129,0.08)]">
+        <article className="rounded-[var(--radius-lg)] border border-[var(--surface-border)] p-5">
           <div className="flex items-center justify-between gap-2">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-accent)]">
+            <p className="text-[12px] font-medium text-[var(--fg-subtle)]">
               {hovered && hovered !== version ? 'Previewing' : 'Selected'}
             </p>
-            <span className="font-mono text-[10px] text-[var(--fg-subtle)]">
-              {focusVersion.status === 'available' ? 'Locked & ready' : 'Coming soon'}
+            <span
+              className={`chip ${focusVersion.status === 'available' ? 'chip-success' : 'chip-neutral'}`}
+            >
+              {focusVersion.status === 'available' ? 'Locked and ready' : 'Coming soon'}
             </span>
           </div>
-          <h3 className="mt-1 flex items-baseline gap-2 text-[24px] font-semibold leading-tight text-[var(--fg-default)]">
+          <h3 className="mt-1 text-[18px] font-semibold leading-tight text-[var(--fg-default)]">
             {focusVersion.label}
-            <span className="text-[13px] font-normal text-[var(--fg-muted)]">
-              {focusDelta.headline}
-            </span>
           </h3>
+          <p className="text-[13px] text-[var(--fg-subtle)]">{focusDelta.headline}</p>
 
-          <dl className="mt-4 grid grid-cols-3 divide-x divide-[var(--surface-border)] rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-canvas)]">
+          <dl className="mt-4 grid grid-cols-3 divide-x divide-[var(--surface-divider)] rounded-[var(--radius-md)] border border-[var(--surface-border)]">
             <div className="px-3 py-2.5">
-              <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--fg-subtle)]">
-                Attributes
-              </dt>
-              <dd className="mt-0.5 font-mono text-[18px] font-semibold tabular-nums text-[var(--fg-default)]">
+              <dt className="text-[12px] text-[var(--fg-subtle)]">Attributes</dt>
+              <dd className="tabular mt-0.5 text-[18px] font-semibold text-[var(--fg-default)]">
                 {focusCounts.total || '—'}
               </dd>
             </div>
             <div className="px-3 py-2.5">
-              <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--fg-subtle)]">
-                Mandatory
-              </dt>
-              <dd className="mt-0.5 font-mono text-[18px] font-semibold tabular-nums text-[var(--fg-default)]">
+              <dt className="text-[12px] text-[var(--fg-subtle)]">Mandatory</dt>
+              <dd className="tabular mt-0.5 text-[18px] font-semibold text-[var(--fg-default)]">
                 {focusCounts.mandatory || '—'}
               </dd>
             </div>
             <div className="px-3 py-2.5">
-              <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--fg-subtle)]">
-                New here
-              </dt>
-              <dd className="mt-0.5 font-mono text-[18px] font-semibold tabular-nums text-[var(--color-accent)]">
+              <dt className="text-[12px] text-[var(--fg-subtle)]">New in this version</dt>
+              <dd className="tabular mt-0.5 text-[18px] font-semibold text-[var(--fg-default)]">
                 {focusCounts.addedHere ? `+${focusCounts.addedHere}` : '—'}
               </dd>
             </div>
           </dl>
 
-          <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--fg-subtle)]">
-            What this version unlocks
+          <p className="mt-4 text-[12px] font-medium text-[var(--fg-subtle)]">
+            What this version adds
           </p>
-          <ul className="mt-2 space-y-1.5 text-[12px] text-[var(--fg-default)]">
+          <ul className="mt-2 space-y-1.5 text-[13px] text-[var(--fg-muted)]">
             {focusDelta.bullets.map((b) => (
               <li key={b} className="flex items-start gap-2">
-                <span className="mt-1.5 inline-block h-1 w-1 shrink-0 rounded-full bg-[var(--color-accent)]" />
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--fg-faint)]" />
                 <span>{b}</span>
               </li>
             ))}
@@ -1832,22 +1496,21 @@ function VersionStep({
             <button
               type="button"
               onClick={() => setVersion(focusVersion.id)}
-              className="mt-5 inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-3 text-[12px] font-semibold text-white transition hover:opacity-90"
+              className="btn-ghost mt-5"
             >
-              Lock {focusVersion.label}
-              <ArrowRight className="h-3.5 w-3.5" />
+              Use {focusVersion.label}
             </button>
           )}
         </article>
 
-        <article className="rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[var(--surface-canvas)] p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
-            What other versions add on top
-          </p>
-          <p className="mt-1 text-[12px] text-[var(--fg-muted)]">
-            Cumulative roadmap · locking a lower version doesn&rsquo;t close these doors.
-          </p>
-          <ul className="mt-4 space-y-2.5">
+        <article className="rounded-[var(--radius-lg)] border border-[var(--surface-border)]">
+          <div className="border-b border-[var(--surface-divider)] px-4 py-3">
+            <p className="text-[13px] font-semibold text-[var(--fg-default)]">Roadmap</p>
+            <p className="text-[12px] text-[var(--fg-subtle)]">
+              Choosing a lower version doesn&rsquo;t rule out the later ones.
+            </p>
+          </div>
+          <ul className="divide-y divide-[var(--surface-divider)]">
             {ALL_DPP_VERSIONS.map((v, i) => {
               const counts = totalsByVersion[v.id] ?? { total: 0, mandatory: 0, addedHere: 0 }
               const delta = VERSION_DELTAS[v.id] ?? { headline: '', bullets: [] }
@@ -1856,39 +1519,22 @@ function VersionStep({
               return (
                 <li
                   key={v.id}
-                  className={[
-                    'rounded-[var(--radius-md)] border bg-white p-3 transition',
-                    isFocus
-                      ? 'border-[var(--color-accent)] shadow-[0_1px_4px_rgba(15,76,129,0.1)]'
-                      : 'border-[var(--surface-border)]',
-                  ].join(' ')}
+                  className={`flex items-center gap-3 px-4 py-2.5 ${
+                    isFocus ? 'bg-[var(--surface-selected)]' : ''
+                  }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={[
-                          'font-mono text-[10px] font-bold tabular-nums',
-                          isFocus ? 'text-[var(--color-accent)]' : 'text-[var(--fg-subtle)]',
-                        ].join(' ')}
-                      >
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <span className="text-[12px] font-semibold text-[var(--fg-default)]">
-                        {v.label}
-                      </span>
-                      {isCurrent && (
-                        <span className="rounded-[var(--radius-pill)] bg-[var(--color-accent)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white">
-                          Locked
-                        </span>
-                      )}
-                    </div>
-                    {counts.addedHere > 0 && i > 0 && (
-                      <span className="font-mono text-[10px] tabular-nums text-[var(--color-accent)]">
-                        +{counts.addedHere}
-                      </span>
-                    )}
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-2 text-[13px] font-medium text-[var(--fg-default)]">
+                      {v.label}
+                      {isCurrent && <span className="chip chip-success">Selected</span>}
+                    </p>
+                    <p className="truncate text-[12px] text-[var(--fg-subtle)]">{delta.headline}</p>
                   </div>
-                  <p className="mt-0.5 text-[11px] text-[var(--fg-muted)]">{delta.headline}</p>
+                  {counts.addedHere > 0 && i > 0 && (
+                    <span className="tabular text-[12px] text-[var(--fg-subtle)]">
+                      +{counts.addedHere}
+                    </span>
+                  )}
                 </li>
               )
             })}
@@ -1898,161 +1544,6 @@ function VersionStep({
     </section>
   )
 }
-
-const VERSION_ATLAS_CSS = `
-.version-atlas-stage {
-  perspective: 1400px;
-  perspective-origin: 50% 30%;
-}
-.version-atlas-track {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
-  transform-style: preserve-3d;
-}
-.version-atlas-rail {
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  top: 64px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent 0%, var(--surface-border) 12%, var(--surface-border) 88%, transparent 100%);
-  pointer-events: none;
-  transform: translateZ(-30px);
-}
-.version-atlas-progress {
-  position: absolute;
-  left: 6%;
-  top: 63px;
-  height: 4px;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, var(--color-accent), #4f8fc7);
-  box-shadow: 0 0 16px rgba(15, 76, 129, 0.35);
-  pointer-events: none;
-  transition: width 480ms cubic-bezier(0.16, 1, 0.3, 1);
-  max-width: calc(100% - 12%);
-}
-.version-atlas-tile {
-  position: relative;
-  display: block;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  transform-style: preserve-3d;
-  transform: perspective(900px) rotateX(8deg) rotateY(-4deg) translateZ(0);
-  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1), filter 240ms ease;
-  animation: version-atlas-rise 540ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  outline: none;
-}
-.version-atlas-tile:nth-child(odd of .version-atlas-tile) { transform: perspective(900px) rotateX(8deg) rotateY(4deg); }
-.version-atlas-tile:hover:not(.is-disabled),
-.version-atlas-tile.is-hovered:not(.is-disabled) {
-  transform: perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(28px) scale(1.04);
-}
-.version-atlas-tile.is-selected {
-  transform: perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(36px) scale(1.06);
-}
-.version-atlas-tile.is-disabled {
-  cursor: not-allowed;
-  filter: grayscale(0.4) opacity(0.7);
-}
-.version-atlas-tile-orbit {
-  position: absolute;
-  inset: -8px;
-  border-radius: 18px;
-  background: radial-gradient(circle at 50% 0%, rgba(15, 76, 129, 0.22), transparent 70%);
-  opacity: 0;
-  transition: opacity 240ms ease;
-  pointer-events: none;
-}
-.version-atlas-tile.is-selected .version-atlas-tile-orbit,
-.version-atlas-tile.is-hovered .version-atlas-tile-orbit { opacity: 1; }
-
-.version-atlas-tile-face {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-height: 168px;
-  padding: 14px 14px 12px;
-  border-radius: 12px;
-  background: linear-gradient(160deg, #ffffff 0%, #f7f8fb 100%);
-  border: 1.5px solid var(--surface-border);
-  box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.04);
-  transition: border-color 240ms ease, box-shadow 240ms ease;
-  text-align: left;
-}
-.version-atlas-tile.is-locked .version-atlas-tile-face {
-  background: linear-gradient(160deg, #ffffff 0%, var(--color-accent-soft) 100%);
-  border-color: rgba(15, 76, 129, 0.32);
-}
-.version-atlas-tile.is-selected .version-atlas-tile-face {
-  border-color: var(--color-accent);
-  box-shadow: 0 12px 30px -10px rgba(15, 76, 129, 0.35), 0 2px 6px rgba(15, 76, 129, 0.12);
-}
-.version-atlas-tile-id {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  color: var(--fg-subtle);
-  text-transform: uppercase;
-}
-.version-atlas-tile-label {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--fg-default);
-}
-.version-atlas-tile-meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--fg-muted);
-  tabular-nums: true;
-}
-.version-atlas-tile-delta {
-  margin-top: 2px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--color-accent);
-}
-.version-atlas-tile-status { margin-top: auto; }
-
-.version-atlas-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.version-atlas-pill--accent { background: var(--color-accent); color: #fff; }
-.version-atlas-pill--ready { background: #DCFCE7; color: #166534; }
-.version-atlas-pill--soon { background: var(--color-fog); color: var(--fg-subtle); }
-
-@keyframes version-atlas-rise {
-  from { opacity: 0; transform: perspective(900px) rotateX(20deg) translateY(18px); }
-  to   { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .version-atlas-tile,
-  .version-atlas-tile.is-selected,
-  .version-atlas-tile:hover:not(.is-disabled),
-  .version-atlas-tile.is-hovered:not(.is-disabled) {
-    transform: none;
-    animation: none;
-    transition: none;
-  }
-  .version-atlas-progress { transition: none; }
-}
-`
 
 // ── Step 4: Parameters ─────────────────────────────────────────────────────
 
@@ -2077,17 +1568,17 @@ function ParametersStep({ bundle, version }: { bundle: ProductBundle; version: s
 
   return (
     <section>
-      <h2 className="text-[18px] font-semibold text-[var(--fg-default)]">
-        Parameter roster ({totalAttrs} attributes locked at DPP {manifest.version})
+      <h2 className="text-[15px] font-semibold text-[var(--fg-default)]">
+        Parameter roster · {totalAttrs} attributes at DPP {manifest.version}
       </h2>
-      <p className="mt-1 text-[13px] text-[var(--fg-muted)]">
+      <p className="mt-1 max-w-[72ch] text-[13px] text-[var(--fg-subtle)]">
         These are the data points this passport will collect. The roster was locked for{' '}
         {bundle.product.name} during onboarding · {mandatoryCount} mandatory,{' '}
         {totalAttrs - mandatoryCount} recommended/voluntary.
       </p>
 
-      <div className="mt-6 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-canvas)]">
-        <ul className="divide-y divide-[var(--surface-border)]">
+      <div className="mt-5 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--surface-border)]">
+        <ul className="divide-y divide-[var(--surface-divider)]">
           {steps.map((s) => (
             <ParameterStepRow key={s.stepId} step={s} />
           ))}
@@ -2108,16 +1599,17 @@ function ParameterStepRow({ step }: { step: ManifestStep }) {
       <button
         type="button"
         onClick={() => setExpanded((x) => !x)}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-[var(--color-fog)]"
+        aria-expanded={expanded}
+        className="flex w-full items-center gap-3 px-4 py-2.5 text-left outline-none transition-colors hover:bg-[var(--surface-hover)] focus-visible:[box-shadow:inset_0_0_0_2px_var(--color-accent)]"
       >
-        <span className={['flex h-8 w-8 items-center justify-center rounded-full', t.bg].join(' ')}>
-          <Icon className="h-4 w-4 text-[var(--fg-default)]" />
+        <span className={['flex h-7 w-7 items-center justify-center rounded-full', t.bg].join(' ')}>
+          <Icon className="h-3.5 w-3.5 text-[var(--fg-default)]" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[13px] font-semibold text-[var(--fg-default)]">
             {step.name}
           </span>
-          <span className="block text-[11px] text-[var(--fg-muted)]">
+          <span className="tabular block text-[12px] text-[var(--fg-subtle)]">
             {mandatory} mandatory · {optional} recommended/voluntary
           </span>
         </span>
@@ -2130,26 +1622,26 @@ function ParameterStepRow({ step }: { step: ManifestStep }) {
       </button>
 
       {expanded && step.attributes.length > 0 && (
-        <ul className="border-t border-[var(--surface-border)] bg-white px-4 py-3 text-[12px]">
+        <ul className="border-t border-[var(--surface-divider)] bg-[var(--surface-recessed)] px-4 py-2 pl-14 text-[13px]">
           {step.attributes.map((a) => (
             <li key={a.id} className="flex items-start gap-3 py-1.5">
               <span
                 className={[
                   'mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
                   a.necessity === 'mandatory'
-                    ? 'bg-[#FEE2E2] text-[#991B1B]'
-                    : 'bg-[var(--surface-hover)] text-[var(--fg-subtle)]',
+                    ? 'bg-[var(--status-danger-bg)] text-[var(--status-danger-fg)]'
+                    : 'bg-[var(--status-neutral-bg)] text-[var(--fg-subtle)]',
                 ].join(' ')}
               >
                 {a.necessity === 'mandatory' ? '!' : '·'}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-medium text-[var(--fg-default)]">{a.label}</span>
-                <span className="block break-all font-mono text-[10px] text-[var(--fg-subtle)]">
+                <span className="font-mono tracking-[-0.01em] block break-all text-[11px] text-[var(--fg-subtle)]">
                   {a.attributePath}
                 </span>
                 {a.regulatoryAnchor && (
-                  <span className="mt-0.5 inline-block rounded-[var(--radius-pill)] bg-[var(--surface-hover)] px-1.5 py-0.5 text-[9px] text-[var(--fg-muted)]">
+                  <span className="mt-1 inline-block rounded-[var(--radius-sm)] bg-[var(--status-neutral-bg)] px-1.5 py-0.5 text-[11px] text-[var(--fg-muted)]">
                     {a.regulatoryAnchor}
                   </span>
                 )}
@@ -2182,13 +1674,13 @@ function CastStep({
   const today = new Date().toISOString().slice(0, 10).replace(/-/g, '')
   return (
     <section>
-      <h2 className="text-[18px] font-semibold text-[var(--fg-default)]">Identify this passport</h2>
-      <p className="mt-1 text-[13px] text-[var(--fg-muted)]">
+      <h2 className="text-[15px] font-semibold text-[var(--fg-default)]">Identify this passport</h2>
+      <p className="mt-1 max-w-[72ch] text-[13px] text-[var(--fg-subtle)]">
         A passport is one cast of {bundle.product.name} (DPP {version}). The cast number anchors all
         data you enter from here on.
       </p>
 
-      <dl className="mt-6 grid grid-cols-1 gap-1.5 rounded-[var(--radius-md)] bg-[var(--surface-canvas)] p-4 text-[12px] sm:grid-cols-3">
+      <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-3 rounded-[var(--radius-lg)] border border-[var(--surface-border)] px-4 py-3.5 sm:grid-cols-3">
         <Summary label="Product" value={bundle.product.name} />
         <Summary label="Brand" value={bundle.product.brand} />
         <Summary label="Form" value={bundle.product.form.replace(/_/g, ' ')} />
@@ -2197,29 +1689,29 @@ function CastStep({
         <Summary label="Stages" value={`${bundle.detail?.chain.length ?? 0}`} />
       </dl>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label="Cast number" required>
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field label="Cast number" required hint="Required to create the draft.">
           <input
             type="text"
             value={castNumber}
             onChange={(e) => setCastNumber(e.target.value)}
             placeholder={`e.g. C-${today}-12345`}
-            className="focus:ring-[var(--color-accent)]/20 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-white px-3 text-[13px] outline-none transition focus:border-[var(--color-accent)] focus:ring-2"
+            className="h-9 w-full rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)] px-3 text-[13px] text-[var(--fg-default)] outline-none transition-colors placeholder:text-[var(--fg-faint)] hover:border-[var(--surface-border-strong)] focus-visible:border-[var(--color-accent)] focus-visible:[box-shadow:var(--shadow-focus)]"
           />
         </Field>
-        <Field label="Item serial (optional)">
+        <Field label="Item serial" hint="Optional.">
           <input
             type="text"
             value={itemSerial}
             onChange={(e) => setItemSerial(e.target.value)}
             placeholder="e.g. EB-001"
-            className="focus:ring-[var(--color-accent)]/20 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-white px-3 text-[13px] outline-none transition focus:border-[var(--color-accent)] focus:ring-2"
+            className="h-9 w-full rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)] px-3 text-[13px] text-[var(--fg-default)] outline-none transition-colors placeholder:text-[var(--fg-faint)] hover:border-[var(--surface-border-strong)] focus-visible:border-[var(--color-accent)] focus-visible:[box-shadow:var(--shadow-focus)]"
           />
         </Field>
       </div>
 
-      <div className="mt-6 flex items-start gap-2 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--color-fog)] p-3 text-[12px] text-[var(--fg-muted)]">
-        <CircleHelp className="h-4 w-4 shrink-0 text-[var(--color-accent)]" />
+      <div className="mt-5 flex items-start gap-2 rounded-[var(--radius-md)] bg-[var(--surface-recessed)] px-3 py-2.5 text-[12px] leading-5 text-[var(--fg-muted)]">
+        <CircleHelp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--fg-subtle)]" />
         <span>
           After clicking <strong>Create draft</strong>, you&rsquo;ll move to the data-entry step
           where each parameter can be filled by manual entry, IoT pull, library preset, or external
@@ -2233,10 +1725,8 @@ function CastStep({
 function Summary({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="font-mono text-[9px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
-        {label}
-      </dt>
-      <dd className="text-[13px] font-medium text-[var(--fg-default)]">{value}</dd>
+      <dt className="text-[12px] text-[var(--fg-subtle)]">{label}</dt>
+      <dd className="mt-0.5 text-[13px] font-medium text-[var(--fg-default)]">{value}</dd>
     </div>
   )
 }
@@ -2244,19 +1734,26 @@ function Summary({ label, value }: { label: string; value: string }) {
 function Field({
   label,
   required,
+  hint,
   children,
 }: {
   label: string
   required?: boolean
+  hint?: string
   children: React.ReactNode
 }) {
   return (
     <label className="block">
-      <span className="mb-1 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--fg-subtle)]">
+      <span className="mb-1.5 flex items-center gap-1 text-[13px] font-medium text-[var(--fg-default)]">
         {label}
-        {required && <span className="text-[var(--color-accent)]">*</span>}
+        {required && (
+          <span className="text-[var(--status-danger-fg)]" aria-hidden>
+            *
+          </span>
+        )}
       </span>
       {children}
+      {hint && <span className="mt-1.5 block text-[12px] text-[var(--fg-subtle)]">{hint}</span>}
     </label>
   )
 }

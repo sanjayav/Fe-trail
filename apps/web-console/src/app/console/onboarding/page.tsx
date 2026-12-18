@@ -1,19 +1,8 @@
+import type { Route } from 'next'
 import Link from 'next/link'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import {
-  CheckCircle2,
-  CircleDashed,
-  Database,
-  GitBranch,
-  Lock,
-  Package,
-  Plug,
-  RefreshCw,
-  ShieldCheck,
-} from 'lucide-react'
-
-import { Badge, Stat, type BadgeTone } from '@dpp/ui'
+import { CheckCircle2, ChevronRight, CircleDashed, Database, Lock, Package, Plug, RefreshCw } from 'lucide-react'
 
 import {
   DPP_VERSIONS,
@@ -69,38 +58,39 @@ export default async function OnboardingPage({ searchParams }: { searchParams?: 
 
   return (
     <Shell>
-      <header className="mb-7 flex flex-wrap items-start justify-between gap-4">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold leading-tight text-[var(--fg-default)]">
-            Zinc & Lead Product Setup
-          </h1>
-          <p className="mt-1 max-w-3xl text-[14px] leading-6 text-[var(--fg-muted)]">
-            Curate HZL's zinc/lead portfolio, value-chain evidence, source ownership, permissions,
-            and data collection readiness for DPP go-live.
+          <h1 className="page-title">Product setup</h1>
+          <p className="page-lede">
+            Curate HZL&apos;s zinc and lead portfolio, value-chain evidence, source ownership,
+            permissions and data-collection readiness for passport go-live.
           </p>
         </div>
         <form action={seedAction}>
-          <ActionButton icon={RefreshCw}>Seed portfolio</ActionButton>
+          <button type="submit" className="btn-ghost">
+            <RefreshCw className="h-3.5 w-3.5" />
+            Seed portfolio
+          </button>
         </form>
       </header>
 
       {portfolio.products.length === 0 ? (
         <EmptyPortfolio />
       ) : (
-        <div className="space-y-10">
-          <ZincLeadReadinessStrip
+        <div className="space-y-6">
+          <ReadinessStrip
             portfolio={portfolio}
             detail={detail}
             manifest={manifest}
             readiness={readiness}
           />
-          <LevelOne
+          <PortfolioPanel
             portfolio={portfolio}
             selectedProductId={selected?.id}
             selectedVersion={version}
           />
           {selected && (
-            <VersionStrip
+            <SelectedProduct
               product={selected}
               version={version}
               detail={detail}
@@ -109,10 +99,9 @@ export default async function OnboardingPage({ searchParams }: { searchParams?: 
           )}
           {selected && detail && manifest && readiness && (
             <>
-              <LevelTwo product={selected} detail={detail} version={version} />
-              <LevelThree product={selected} manifest={manifest} version={version} />
-              <LevelFive detail={detail} readiness={readiness} version={version} />
-              <LevelSix readiness={readiness} />
+              <RoutePanel product={selected} detail={detail} version={version} />
+              <ManifestPanel product={selected} manifest={manifest} version={version} />
+              <SourcesPanel detail={detail} readiness={readiness} version={version} />
             </>
           )}
         </div>
@@ -211,10 +200,10 @@ async function transitionPermissionAction(formData: FormData) {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="px-8 py-8">{children}</div>
+  return <div className="page">{children}</div>
 }
 
-function ZincLeadReadinessStrip({
+function ReadinessStrip({
   portfolio,
   detail,
   manifest,
@@ -232,62 +221,45 @@ function ZincLeadReadinessStrip({
       (sum, step) => sum + step.attributes.filter((attr) => attr.necessity === 'mandatory').length,
       0,
     ) ?? 0
+  const lockedProducts = portfolio.products.filter((p) =>
+    p.dppConfigs.some((cfg) => cfg.state === 'locked'),
+  ).length
   return (
-    <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-      <PortalMetric
-        label="Zinc & lead products"
-        value={portfolio.products.length}
-        context="EcoZen SHG, CGG Jumbo, Refined Lead 99.99 and casting alloys"
-      />
-      <PortalMetric
-        label="Value-chain steps"
-        value={detail?.chain.length ?? 0}
-        context="mining to customer delivery"
-      />
-      <PortalMetric
-        label="DPP attributes"
-        value={totalAttrs}
-        context={`${mandatoryAttrs} mandatory in version scope`}
-      />
-      <PortalMetric
-        label="Go-live gate"
-        value={readiness?.ready ? 'Ready' : 'Open'}
-        context="ESPR, CBAM, IZA Zinc Mark and CFP evidence"
-        tone={readiness?.ready ? 'success' : 'warning'}
-      />
+    <section
+      className="kpi-strip max-lg:!grid-flow-row max-lg:grid-cols-2"
+      aria-label="Setup summary"
+    >
+      <div className="kpi">
+        <p className="kpi-label">Products</p>
+        <p className="kpi-value">{portfolio.products.length}</p>
+        <p className="kpi-meta">{lockedProducts} with a locked manifest</p>
+      </div>
+      <div className="kpi">
+        <p className="kpi-label">Value-chain steps</p>
+        <p className="kpi-value">{detail?.chain.length ?? 0}</p>
+        <p className="kpi-meta">Selected product, mining to delivery</p>
+      </div>
+      <div className="kpi">
+        <p className="kpi-label">Passport attributes</p>
+        <p className="kpi-value">{totalAttrs}</p>
+        <p className="kpi-meta">{mandatoryAttrs} mandatory in version scope</p>
+      </div>
+      <div className="kpi">
+        <p className="kpi-label">Go-live gate</p>
+        <p className="kpi-value">{readiness?.ready ? 'Ready' : 'Open'}</p>
+        <p
+          className={`kpi-meta ${
+            readiness?.ready ? '!text-[var(--status-success-fg)]' : '!text-[var(--status-warn-fg)]'
+          }`}
+        >
+          ESPR, CBAM, IZA Zinc Mark and CFP evidence
+        </p>
+      </div>
     </section>
   )
 }
 
-function PortalMetric({
-  label,
-  value,
-  context,
-  tone = 'neutral',
-}: {
-  label: string
-  value: React.ReactNode
-  context: string
-  tone?: 'neutral' | 'success' | 'warning'
-}) {
-  const color =
-    tone === 'success'
-      ? 'text-[var(--color-green)]'
-      : tone === 'warning'
-        ? 'text-[var(--color-amber)]'
-        : 'text-[var(--fg-default)]'
-  return (
-    <article className="rounded-[var(--radius-lg)] border border-[var(--surface-border)] bg-[rgba(16,17,23,0.82)] p-5">
-      <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-        {label}
-      </p>
-      <p className={`mt-3 font-mono text-[30px] font-semibold leading-none ${color}`}>{value}</p>
-      <p className="mt-2 text-[12px] leading-5 text-[var(--fg-muted)]">{context}</p>
-    </article>
-  )
-}
-
-function LevelOne({
+function PortfolioPanel({
   portfolio,
   selectedProductId,
   selectedVersion,
@@ -297,49 +269,108 @@ function LevelOne({
   selectedVersion: string
 }) {
   return (
-    <section>
-      <LevelHeader
-        level="Level 1"
-        title="Zinc & lead portfolio map"
-        icon={Package}
-        aside={`${portfolio.products.length} products · ${portfolio.canonicalChain.length} process steps`}
+    <section className="panel">
+      <SectionHead
+        step={1}
+        title="Portfolio"
+        sub={`${portfolio.products.length} products · ${portfolio.canonicalChain.length} canonical process steps · select a product to configure`}
       />
-      <div className="mt-4 grid gap-4 xl:grid-cols-[1fr_340px]">
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {portfolio.products.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              selected={product.id === selectedProductId}
-              version={selectedVersion}
-              canonicalChain={portfolio.canonicalChain}
-            />
-          ))}
-        </div>
-        <div className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-recessed)] p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-            Zinc & lead value chain
-          </p>
-          <ol className="mt-4 space-y-3">
-            {portfolio.canonicalChain.map((step) => (
-              <li key={step.id} className="grid grid-cols-[28px_1fr] gap-3">
-                <span className="grid h-7 w-7 place-items-center rounded-[var(--radius-sm)] bg-[var(--surface-page)] font-mono text-[11px] text-[var(--fg-muted)]">
-                  {step.ordinal}
-                </span>
-                <div>
-                  <p className="text-[13px] font-medium text-[var(--fg-default)]">{step.name}</p>
-                  <p className="mt-0.5 text-[12px] text-[var(--fg-subtle)]">{step.tier}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <div className="overflow-x-auto">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Family</th>
+              <th>Form</th>
+              <th className="text-right">Chain steps</th>
+              <th>Manifests</th>
+              <th aria-label="Select" />
+            </tr>
+          </thead>
+          <tbody>
+            {portfolio.products.map((product) => {
+              const isSelected = product.id === selectedProductId
+              const locked = product.dppConfigs
+                .filter((cfg) => cfg.state === 'locked')
+                .map((cfg) => cfg.version)
+              const href = `/console/onboarding?product=${product.id}&version=${selectedVersion}` as Route
+              return (
+                <tr
+                  key={product.id}
+                  className={isSelected ? '!bg-[var(--surface-selected)]' : undefined}
+                  aria-current={isSelected ? 'true' : undefined}
+                >
+                  <td className="max-w-[420px]">
+                    <Link href={href} className="block min-w-0">
+                      <span className="block truncate font-medium text-[var(--fg-default)]">
+                        {product.name}
+                      </span>
+                      <span
+                        className="block truncate text-[12px] text-[var(--fg-subtle)]"
+                        title={product.description ?? undefined}
+                      >
+                        {product.brand}
+                        {product.description ? ` · ${product.description}` : ''}
+                      </span>
+                    </Link>
+                  </td>
+                  <td className="whitespace-nowrap">{product.alloyFamily}</td>
+                  <td className="whitespace-nowrap capitalize">{product.form.replace(/_/g, ' ')}</td>
+                  <td className="tabular text-right">{product.chainStepIds.length}</td>
+                  <td className="whitespace-nowrap">
+                    {locked.length ? (
+                      <span className="chip chip-success">
+                        {locked.length === 1 ? `v${locked[0]} locked` : `${locked.length} locked`}
+                      </span>
+                    ) : (
+                      <span className="chip chip-neutral">Draft</span>
+                    )}
+                  </td>
+                  <td className="w-[1%] whitespace-nowrap text-right">
+                    {isSelected ? (
+                      <span className="text-[12px] font-medium text-[var(--color-accent)]">
+                        Selected
+                      </span>
+                    ) : (
+                      <Link
+                        href={href}
+                        className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--fg-subtle)] hover:text-[var(--fg-default)]"
+                      >
+                        Configure <ChevronRight className="h-3.5 w-3.5" />
+                      </Link>
+                    )}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
       </div>
+      <details className="group border-t border-[var(--surface-divider)]">
+        <summary className="flex cursor-pointer list-none items-center gap-2 px-[18px] py-3 text-[13px] font-medium text-[var(--fg-muted)] hover:text-[var(--fg-default)] [&::-webkit-details-marker]:hidden">
+          <ChevronRight className="h-3.5 w-3.5 transition-transform group-open:rotate-90" />
+          Canonical zinc and lead value chain
+          <span className="font-normal text-[var(--fg-subtle)]">
+            · {portfolio.canonicalChain.length} steps
+          </span>
+        </summary>
+        <ol className="grid gap-x-6 gap-y-2 px-[18px] pb-4 sm:grid-cols-2 xl:grid-cols-3">
+          {portfolio.canonicalChain.map((step) => (
+            <li key={step.id} className="flex items-baseline gap-3 text-[13px]">
+              <span className="tabular w-5 shrink-0 text-right text-[12px] text-[var(--fg-subtle)]">
+                {step.ordinal}
+              </span>
+              <span className="min-w-0 truncate text-[var(--fg-default)]">{step.name}</span>
+              <span className="ml-auto shrink-0 text-[12px] text-[var(--fg-subtle)]">{step.tier}</span>
+            </li>
+          ))}
+        </ol>
+      </details>
     </section>
   )
 }
 
-function VersionStrip({
+function SelectedProduct({
   product,
   version,
   detail,
@@ -354,52 +385,85 @@ function VersionStrip({
   const activeConfig = configs.find((cfg) => cfg.version === version)
   const sourceCount = detail?.dataSources.length ?? 0
   const chainCount = detail?.chain.length ?? product.chainStepIds.length
+  const gates = readiness
+    ? [
+        { label: 'Passport manifest locked', ok: readiness.configLocked },
+        { label: 'Refinery, smelter and casthouse sources mapped', ok: readiness.everyStepHasSource },
+        { label: 'Verifier and upstream permissions granted', ok: readiness.thirdPartyGranted },
+      ]
+    : []
   return (
-    <section className="grid gap-4 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] p-5 md:grid-cols-[1fr_auto]">
-      <div>
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-[20px] font-semibold text-[var(--fg-default)]">{product.name}</h2>
-          <Badge tone={activeConfig?.state === 'locked' ? 'success' : 'neutral'}>
-            {activeConfig?.state ?? 'no config'}
-          </Badge>
-          {readiness?.ready && <Badge tone="success">ready</Badge>}
+    <section className="panel" aria-label="Selected product">
+      <div className="flex flex-wrap items-center justify-between gap-4 px-[18px] py-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-[var(--fg-default)]">
+              {product.name}
+            </h2>
+            <span className={`chip ${activeConfig?.state === 'locked' ? 'chip-success' : 'chip-neutral'}`}>
+              {activeConfig ? capitalise(activeConfig.state) : 'No manifest'}
+            </span>
+            {readiness && (
+              <span className={`chip ${readiness.ready ? 'chip-success' : 'chip-warn'}`}>
+                {readiness.ready ? 'Go-live ready' : 'Not ready'}
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-[13px] text-[var(--fg-subtle)]">
+            {product.brand} · {product.alloyFamily} · {product.form.replace(/_/g, ' ')}
+          </p>
         </div>
-        <p className="mt-1 text-[13px] text-[var(--fg-muted)]">
-          {product.brand} · {product.alloyFamily} · {product.form.replace(/_/g, ' ')}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="tabular text-[12px] text-[var(--fg-subtle)]">
+            {sourceCount}/{chainCount} sources mapped
+          </span>
+          <VersionLinks productId={product.id} version={version} />
+        </div>
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <VersionLinks productId={product.id} version={version} />
-        <div className="hidden h-8 w-px bg-[var(--surface-divider)] md:block" />
-        <span className="font-mono text-[11px] text-[var(--fg-subtle)]">
-          {sourceCount}/{chainCount} sources
-        </span>
-      </div>
+      {gates.length > 0 && (
+        <ul className="grid border-t border-[var(--surface-divider)] md:grid-cols-3">
+          {gates.map((gate, i) => (
+            <li
+              key={gate.label}
+              className={`flex items-center gap-2.5 px-[18px] py-3 text-[13px] ${
+                i > 0 ? 'border-[var(--surface-divider)] max-md:border-t md:border-l' : ''
+              }`}
+            >
+              {gate.ok ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--status-success-fg)]" />
+              ) : (
+                <CircleDashed className="h-4 w-4 shrink-0 text-[var(--status-warn-fg)]" />
+              )}
+              <span className="min-w-0 text-[var(--fg-default)]">{gate.label}</span>
+              <span className={`chip ml-auto ${gate.ok ? 'chip-success' : 'chip-warn'}`}>
+                {gate.ok ? 'Done' : 'Open'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }
 
 function VersionLinks({ productId, version }: { productId: number; version: string }) {
   return (
-    <nav className="flex rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-recessed)] p-0.5">
+    <nav className="seg" aria-label="Passport version">
       {DPP_VERSIONS.map((v) => (
         <Link
           key={v}
           href={`/console/onboarding?product=${productId}&version=${v}`}
-          className={`px-3 py-1.5 font-mono text-[11px] ${
-            v === version
-              ? 'rounded-[var(--radius-sm)] bg-[var(--color-accent)] text-[var(--fg-on-accent)]'
-              : 'text-[var(--fg-muted)] hover:text-[var(--fg-default)]'
-          }`}
+          className="seg-item tabular"
+          aria-current={v === version ? 'page' : undefined}
         >
-          {v}
+          v{v}
         </Link>
       ))}
     </nav>
   )
 }
 
-function LevelTwo({
+function RoutePanel({
   product,
   detail,
   version,
@@ -409,45 +473,58 @@ function LevelTwo({
   version: string
 }) {
   return (
-    <section>
-      <LevelHeader
-        level="Level 2"
-        title="Product value-chain route"
-        icon={GitBranch}
-        aside={`${detail.chain.length} configured steps`}
+    <section className="panel">
+      <SectionHead
+        step={2}
+        title="Value-chain route"
+        sub={`${detail.chain.length} configured steps`}
+        aside={
+          <span className="font-mono text-[12px] text-[var(--fg-subtle)]">
+            {product.slug} · v{version}
+          </span>
+        }
       />
-      <div className="mt-4 overflow-hidden rounded-[var(--radius-md)] border border-[var(--surface-border)]">
-        <div className="grid grid-cols-[80px_1fr_160px] bg-[var(--surface-recessed)] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-          <span>Order</span>
-          <span>Step</span>
-          <span>Tier</span>
-        </div>
-        <ol className="divide-y divide-[var(--surface-divider)]">
-          {detail.chain.map((step) => (
-            <li
-              key={step.stepId}
-              className="grid grid-cols-[80px_1fr_160px] items-center px-5 py-3 text-[13px]"
-            >
-              <span className="font-mono text-[11px] text-[var(--fg-subtle)]">
-                {step.ordinal.toString().padStart(2, '0')}
-              </span>
-              <div>
-                <p className="font-medium text-[var(--fg-default)]">{step.name}</p>
-                <p className="mt-0.5 text-[12px] text-[var(--fg-muted)]">{step.description}</p>
-              </div>
-              <Badge tone={step.tier === 'verification' ? 'accent' : 'neutral'}>{step.tier}</Badge>
-            </li>
-          ))}
-        </ol>
+      <div className="overflow-x-auto">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th className="w-[56px] text-right">#</th>
+              <th>Step</th>
+              <th className="w-[140px]">Tier</th>
+            </tr>
+          </thead>
+          <tbody>
+            {detail.chain.map((step) => (
+              <tr key={step.stepId}>
+                <td className="tabular text-right text-[var(--fg-subtle)]">{step.ordinal}</td>
+                <td className="max-w-0">
+                  <span className="block truncate font-medium text-[var(--fg-default)]">
+                    {step.name}
+                  </span>
+                  {step.description && (
+                    <span
+                      className="block truncate text-[12px] text-[var(--fg-subtle)]"
+                      title={step.description}
+                    >
+                      {step.description}
+                    </span>
+                  )}
+                </td>
+                <td>
+                  <span className={`chip ${step.tier === 'verification' ? 'chip-info' : 'chip-neutral'}`}>
+                    {capitalise(step.tier)}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-      <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-        {product.slug} · DPP {version}
-      </p>
     </section>
   )
 }
 
-function LevelThree({
+function ManifestPanel({
   product,
   manifest,
   version,
@@ -466,75 +543,47 @@ function LevelThree({
   const selectedAttrs = config ? countSelections(config.selections) : totalAttrs
 
   return (
-    <section>
-      <LevelHeader
-        level="Levels 3-4"
-        title="DPP version manifest and lock"
-        icon={Lock}
-        aside={`${selectedAttrs}/${totalAttrs} attributes selected`}
+    <form action={saveManifestAction} className="panel">
+      <input type="hidden" name="productId" value={product.id} />
+      <input type="hidden" name="version" value={version} />
+      <SectionHead
+        step={3}
+        title="Passport manifest"
+        sub={`${selectedAttrs}/${totalAttrs} attributes selected · ${mandatoryAttrs} mandatory · versions in scope ${manifest.versionsInScope.join(' + ')}`}
+        aside={
+          locked ? (
+            <span className="flex items-center gap-2 text-[12px] text-[var(--fg-subtle)]">
+              <span className="chip chip-success">Locked</span>
+              {config?.lockedBy ? <span className="truncate">by {config.lockedBy}</span> : null}
+            </span>
+          ) : (
+            <span className="flex items-center gap-2">
+              <button type="submit" className="btn-ghost !h-[30px] !px-3 !text-[12px]">
+                Save draft
+              </button>
+              <button
+                type="submit"
+                formAction={saveAndLockManifestAction}
+                className="btn-primary !h-[30px] !px-3 !text-[12px]"
+              >
+                <Lock className="h-3.5 w-3.5" />
+                Save and lock
+              </button>
+            </span>
+          )
+        }
       />
-      <div className="mt-4 grid gap-5 xl:grid-cols-[280px_1fr]">
-        <div className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-recessed)] p-5">
-          <div className="space-y-5">
-            <Stat
-              label="DPP version"
-              value={version}
-              context={manifest.versionsInScope.join(' + ')}
-            />
-            <Stat
-              label="Mandatory"
-              value={mandatoryAttrs}
-              context="ESPR/CBAM/IZA evidence fields"
-            />
-            <Stat
-              label="Manifest state"
-              value={config?.state ?? 'draft'}
-              context={config?.lockedBy ?? 'not locked'}
-            />
-          </div>
-        </div>
-
-        <form action={saveManifestAction}>
-          <input type="hidden" name="productId" value={product.id} />
-          <input type="hidden" name="version" value={version} />
-          <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--surface-border)]">
-            <div className="flex items-center justify-between gap-4 border-b border-[var(--surface-border)] bg-[var(--surface-recessed)] px-5 py-3">
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-                  Zinc & lead DPP attribute roster
-                </p>
-                <p className="mt-1 text-[12px] text-[var(--fg-muted)]">
-                  {product.name} · DPP {version}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                {!locked && (
-                  <>
-                    <ActionButton compact icon={CheckCircle2}>
-                      Save
-                    </ActionButton>
-                    <ActionButton compact icon={Lock} formAction={saveAndLockManifestAction}>
-                      Lock
-                    </ActionButton>
-                  </>
-                )}
-                {locked && <Badge tone="success">locked</Badge>}
-              </div>
-            </div>
-            <div className="divide-y divide-[var(--surface-divider)]">
-              {manifest.stepsWithAttrs.map((step) => (
-                <ManifestStepRows
-                  key={step.stepId}
-                  step={step}
-                  selections={config?.selections}
-                  disabled={locked}
-                />
-              ))}
-            </div>
-          </div>
-        </form>
+      <div className="divide-y divide-[var(--surface-divider)]">
+        {manifest.stepsWithAttrs.map((step) => (
+          <ManifestStepRows
+            key={step.stepId}
+            step={step}
+            selections={config?.selections}
+            disabled={locked}
+          />
+        ))}
       </div>
-    </section>
+    </form>
   )
 }
 
@@ -550,47 +599,50 @@ function ManifestStepRows({
   const selected = new Set(
     selections?.[String(step.stepId)] ?? step.attributes.map((attr) => attr.id),
   )
+  const selectedCount = step.attributes.filter((a) => selected.has(a.id)).length
+  const mandatoryCount = step.attributes.filter((a) => a.necessity === 'mandatory').length
   return (
-    <details open className="group">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 hover:bg-[var(--surface-hover)]">
-        <div className="flex items-center gap-3">
-          <span className="grid h-7 w-7 place-items-center rounded-[var(--radius-sm)] bg-[var(--surface-recessed)] font-mono text-[11px] text-[var(--fg-muted)]">
-            {step.ordinal}
-          </span>
-          <div>
-            <p className="text-[13px] font-medium text-[var(--fg-default)]">{step.name}</p>
-            <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-              {step.attributes.length} attributes
-            </p>
-          </div>
-        </div>
-        <Badge tone="neutral">{step.tier}</Badge>
+    <details className="group">
+      <summary className="grid cursor-pointer list-none grid-cols-[16px_28px_minmax(0,1fr)_auto_auto] items-center gap-3 px-[18px] py-2.5 hover:bg-[var(--surface-hover)] [&::-webkit-details-marker]:hidden">
+        <ChevronRight className="h-3.5 w-3.5 text-[var(--fg-subtle)] transition-transform group-open:rotate-90" />
+        <span className="tabular text-right text-[12px] text-[var(--fg-subtle)]">{step.ordinal}</span>
+        <span className="min-w-0 truncate text-[13px] font-medium text-[var(--fg-default)]">
+          {step.name}
+        </span>
+        <span className="tabular whitespace-nowrap text-[12px] text-[var(--fg-subtle)]">
+          {selectedCount}/{step.attributes.length} selected
+          <span className="max-sm:hidden"> · {mandatoryCount} mandatory</span>
+        </span>
+        <span className="chip chip-neutral max-sm:hidden">{capitalise(step.tier)}</span>
       </summary>
-      <div className="grid gap-0 border-t border-[var(--surface-divider)] bg-[var(--surface-page)]">
+      <div className="border-t border-[var(--surface-divider)] bg-[var(--surface-recessed)]">
         {step.attributes.map((attr) => (
           <label
             key={attr.id}
-            className="grid grid-cols-[28px_1fr_110px_120px] items-start gap-3 px-5 py-2.5 text-[12px] hover:bg-[var(--surface-hover)]"
+            className="grid cursor-pointer grid-cols-[16px_28px_minmax(0,1fr)_110px_80px] items-center max-sm:grid-cols-[20px_minmax(0,1fr)_auto] gap-3 border-b border-[var(--surface-divider)] px-[18px] py-2 text-[13px] last:border-b-0 hover:bg-[var(--surface-hover)]"
           >
+            <span className="max-sm:hidden" />
             <input
               type="checkbox"
               name={`attr:${step.stepId}`}
               value={attr.id}
               defaultChecked={selected.has(attr.id)}
               disabled={disabled}
-              className="mt-0.5 h-4 w-4 accent-[var(--color-accent)]"
+              className="h-4 w-4 justify-self-end accent-[var(--color-accent)]"
             />
-            <span>
-              <span className="block font-medium text-[var(--fg-default)]">{attr.label}</span>
-              <span className="font-mono text-[10px] text-[var(--fg-subtle)]">
+            <span className="min-w-0">
+              <span className="block truncate text-[var(--fg-default)]">{attr.label}</span>
+              <span className="block truncate font-mono text-[11px] text-[var(--fg-subtle)]">
                 {attr.attributePath}
               </span>
             </span>
-            <Badge tone={attr.necessity === 'mandatory' ? 'accent' : 'neutral'}>
-              {attr.necessity}
-            </Badge>
-            <span className="font-mono text-[10px] text-[var(--fg-subtle)]">
-              {attr.version}
+            <span>
+              <span className={`chip ${attr.necessity === 'mandatory' ? 'chip-info' : 'chip-neutral'}`}>
+                {capitalise(attr.necessity)}
+              </span>
+            </span>
+            <span className="tabular whitespace-nowrap text-[12px] text-[var(--fg-subtle)] max-sm:hidden">
+              v{attr.version}
               {attr.newAtThisVersion ? ' · new' : ''}
             </span>
           </label>
@@ -600,7 +652,10 @@ function ManifestStepRows({
   )
 }
 
-function LevelFive({
+const SOURCE_COLS =
+  'grid-cols-[16px_minmax(0,1.5fr)_96px_minmax(0,1.3fr)_110px_112px_72px]'
+
+function SourcesPanel({
   detail,
   readiness,
   version,
@@ -611,45 +666,54 @@ function LevelFive({
 }) {
   const sourcesByStep = new Map(detail.dataSources.map((source) => [source.stepId, source]))
   return (
-    <section>
-      <LevelHeader
-        level="Level 5"
+    <section className="panel">
+      <SectionHead
+        step={4}
         title="Source connectors and permissions"
-        icon={Database}
-        aside={`${detail.dataSources.length}/${detail.chain.length} sources mapped`}
+        sub={`${detail.dataSources.length}/${detail.chain.length} sources mapped · expand a step to edit its source`}
+        aside={
+          <form action={applyDefaultSourcesAction}>
+            <input type="hidden" name="productId" value={detail.product.id} />
+            <input type="hidden" name="version" value={version} />
+            {detail.chain.map((step) => (
+              <input key={step.stepId} type="hidden" name={`step:${step.stepId}`} value={step.slug} />
+            ))}
+            <button type="submit" className="btn-ghost !h-[30px] !px-3 !text-[12px]">
+              <Plug className="h-3.5 w-3.5" />
+              Apply default source map
+            </button>
+          </form>
+        }
       />
-      <form action={applyDefaultSourcesAction} className="mt-4">
-        <input type="hidden" name="productId" value={detail.product.id} />
-        <input type="hidden" name="version" value={version} />
-        {detail.chain.map((step) => (
-          <input key={step.stepId} type="hidden" name={`step:${step.stepId}`} value={step.slug} />
-        ))}
-        <ActionButton icon={Plug}>Apply zinc/lead source map</ActionButton>
-      </form>
-      <div className="mt-4 overflow-hidden rounded-[var(--radius-md)] border border-[var(--surface-border)]">
-        <div className="grid grid-cols-[1fr_140px_190px_170px_170px_110px] bg-[var(--surface-recessed)] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-          <span>Step</span>
-          <span>Origin</span>
-          <span>Supplier</span>
-          <span>Connector</span>
-          <span>Permission</span>
-          <span>Sync</span>
-        </div>
-        <div className="divide-y divide-[var(--surface-divider)]">
-          {detail.chain.map((step) => {
-            const source = sourcesByStep.get(step.stepId)
-            const status = readiness.stepStatus.find((s) => s.stepId === step.stepId)
-            return (
-              <SourceRow
-                key={step.stepId}
-                productId={detail.product.id}
-                version={version}
-                step={step}
-                source={source}
-                permissionState={status?.permissionState ?? null}
-              />
-            )
-          })}
+      <div className="overflow-x-auto">
+        <div className="min-w-[760px]">
+          <div
+            className={`grid ${SOURCE_COLS} h-9 items-center gap-3 border-b border-[var(--surface-border)] bg-[var(--surface-recessed)] px-[18px] text-[12px] font-medium text-[var(--fg-subtle)]`}
+          >
+            <span />
+            <span>Step</span>
+            <span>Origin</span>
+            <span>Supplier</span>
+            <span>Connector</span>
+            <span>Permission</span>
+            <span>Sync</span>
+          </div>
+          <div className="divide-y divide-[var(--surface-divider)]">
+            {detail.chain.map((step) => {
+              const source = sourcesByStep.get(step.stepId)
+              const status = readiness.stepStatus.find((s) => s.stepId === step.stepId)
+              return (
+                <SourceRow
+                  key={step.stepId}
+                  productId={detail.product.id}
+                  version={version}
+                  step={step}
+                  source={source}
+                  permissionState={status?.permissionState ?? null}
+                />
+              )
+            })}
+          </div>
         </div>
       </div>
     </section>
@@ -669,266 +733,185 @@ function SourceRow({
   source?: DataSource
   permissionState: DataSource['permissionState'] | null
 }) {
+  const fieldId = `src-${step.stepId}`
   return (
-    <div className="grid grid-cols-[1fr_140px_190px_170px_170px_110px] items-start gap-3 px-5 py-4 text-[12px]">
-      <div>
-        <p className="font-medium text-[var(--fg-default)]">{step.name}</p>
-        <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-          {step.slug}
-        </p>
-      </div>
-      <form action={upsertSourceAction} className="contents">
-        <input type="hidden" name="productId" value={productId} />
-        <input type="hidden" name="processStepId" value={step.stepId} />
-        <input type="hidden" name="version" value={version} />
-        <select
-          name="origin"
-          defaultValue={source?.origin ?? defaultSourceForStep(step.slug).origin}
-          className={inputClass}
-        >
-          <option value="internal">internal</option>
-          <option value="third_party">third party</option>
-        </select>
-        <div className="grid gap-2">
-          <input
-            name="supplierName"
-            defaultValue={source?.supplierName ?? ''}
-            placeholder="Supplier"
-            className={inputClass}
-          />
-          <input
-            name="supplierDid"
-            defaultValue={source?.supplierDid ?? ''}
-            placeholder="DID"
-            className={inputClass}
-          />
-        </div>
-        <div className="grid gap-2">
-          <select
-            name="connectorKind"
-            defaultValue={source?.connectorKind ?? ''}
-            className={inputClass}
-          >
-            <option value="">connector</option>
-            <option value="http_pull">HTTP pull</option>
-            <option value="api_push">API push</option>
-            <option value="sftp">SFTP</option>
-            <option value="manual_csv">Manual CSV</option>
-            <option value="vc_registry">VC registry</option>
-          </select>
-          <input
-            name="connector_dataset"
-            defaultValue={String(source?.connectorConfig.dataset ?? '')}
-            placeholder="Dataset"
-            className={inputClass}
-          />
-          <ActionButton compact icon={CheckCircle2}>
-            Save
-          </ActionButton>
-        </div>
-      </form>
-      <div className="space-y-2">
-        <Badge tone={permissionTone(permissionState)}>{permissionState ?? 'missing'}</Badge>
+    <details className="group">
+      <summary
+        className={`grid ${SOURCE_COLS} min-h-[48px] cursor-pointer list-none items-center gap-3 px-[18px] py-2 text-[13px] hover:bg-[var(--surface-hover)] [&::-webkit-details-marker]:hidden`}
+      >
+        <ChevronRight className="h-3.5 w-3.5 text-[var(--fg-subtle)] transition-transform group-open:rotate-90" />
+        <span className="min-w-0">
+          <span className="block truncate font-medium text-[var(--fg-default)]">{step.name}</span>
+          <span className="block truncate font-mono text-[11px] text-[var(--fg-subtle)]">{step.slug}</span>
+        </span>
+        <span className="text-[var(--fg-muted)]">
+          {source ? (source.origin === 'third_party' ? 'Third party' : 'Internal') : '—'}
+        </span>
+        <span className="min-w-0 truncate text-[var(--fg-muted)]" title={source?.supplierName ?? undefined}>
+          {source?.supplierName ?? <span className="text-[var(--fg-subtle)]">Not mapped</span>}
+        </span>
+        <span className="truncate text-[var(--fg-muted)]">
+          {source?.connectorKind ? connectorLabel(source.connectorKind) : '—'}
+        </span>
+        <span>
+          <span className={`chip ${permissionChip(permissionState)}`}>
+            {permissionLabel(permissionState)}
+          </span>
+        </span>
+        <span className="text-[12px] text-[var(--fg-subtle)]">
+          {source?.lastSyncStatus ? capitalise(source.lastSyncStatus) : 'Not run'}
+        </span>
+      </summary>
+      <div className="border-t border-[var(--surface-divider)] bg-[var(--surface-recessed)] px-[18px] py-4 pl-[46px]">
+        <form action={upsertSourceAction}>
+          <input type="hidden" name="productId" value={productId} />
+          <input type="hidden" name="processStepId" value={step.stepId} />
+          <input type="hidden" name="version" value={version} />
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[140px_1fr_1.2fr_150px_1fr_auto] xl:items-end">
+            <Field label="Origin" htmlFor={`${fieldId}-origin`}>
+              <select
+                id={`${fieldId}-origin`}
+                name="origin"
+                defaultValue={source?.origin ?? defaultSourceForStep(step.slug).origin}
+                className={inputClass}
+              >
+                <option value="internal">Internal</option>
+                <option value="third_party">Third party</option>
+              </select>
+            </Field>
+            <Field label="Supplier" htmlFor={`${fieldId}-supplier`}>
+              <input
+                id={`${fieldId}-supplier`}
+                name="supplierName"
+                defaultValue={source?.supplierName ?? ''}
+                placeholder="e.g. Chanderiya smelter"
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Supplier DID" htmlFor={`${fieldId}-did`}>
+              <input
+                id={`${fieldId}-did`}
+                name="supplierDid"
+                defaultValue={source?.supplierDid ?? ''}
+                placeholder="did:web:…"
+                className={`${inputClass} font-mono text-[12px]`}
+              />
+            </Field>
+            <Field label="Connector" htmlFor={`${fieldId}-connector`}>
+              <select
+                id={`${fieldId}-connector`}
+                name="connectorKind"
+                defaultValue={source?.connectorKind ?? ''}
+                className={inputClass}
+              >
+                <option value="">Select…</option>
+                <option value="http_pull">HTTP pull</option>
+                <option value="api_push">API push</option>
+                <option value="sftp">SFTP</option>
+                <option value="manual_csv">Manual CSV</option>
+                <option value="vc_registry">VC registry</option>
+              </select>
+            </Field>
+            <Field label="Dataset" htmlFor={`${fieldId}-dataset`}>
+              <input
+                id={`${fieldId}-dataset`}
+                name="connector_dataset"
+                defaultValue={String(source?.connectorConfig.dataset ?? '')}
+                placeholder="Dataset key"
+                className={inputClass}
+              />
+            </Field>
+            <button type="submit" className="btn-primary">
+              Save source
+            </button>
+          </div>
+        </form>
         {source?.origin === 'third_party' && (
-          <form action={transitionPermissionAction} className="flex flex-wrap gap-1.5">
+          <form
+            action={transitionPermissionAction}
+            className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--surface-divider)] pt-3"
+          >
             <input type="hidden" name="productId" value={productId} />
             <input type="hidden" name="sourceId" value={source.id} />
             <input type="hidden" name="version" value={version} />
+            <span className="mr-1 text-[12px] text-[var(--fg-subtle)]">Third-party permission</span>
             <MiniButton name="state" value="requested">
-              request
+              Request
             </MiniButton>
             <MiniButton name="state" value="granted">
-              grant
+              Grant
             </MiniButton>
             <MiniButton name="state" value="denied">
-              deny
+              Deny
             </MiniButton>
           </form>
         )}
       </div>
-      <div className="font-mono text-[11px] text-[var(--fg-muted)]">
-        {source?.lastSyncStatus ?? 'not run'}
-      </div>
-    </div>
+    </details>
   )
 }
 
-function LevelSix({ readiness }: { readiness: ProductReadiness }) {
-  const gates = [
-    { label: 'DPP manifest locked', ok: readiness.configLocked },
-    { label: 'Refinery / smelter / casthouse sources mapped', ok: readiness.everyStepHasSource },
-    { label: 'Verifier and upstream permissions granted', ok: readiness.thirdPartyGranted },
-  ]
-  return (
-    <section>
-      <LevelHeader
-        level="Level 6"
-        title="Data collection status and go-live"
-        icon={ShieldCheck}
-        aside={readiness.ready ? 'ready for ingestion' : 'open gates remain'}
-      />
-      <div className="mt-4 grid gap-5 lg:grid-cols-[300px_1fr]">
-        <div className="rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-recessed)] p-5">
-          <div className="flex items-center gap-3">
-            {readiness.ready ? (
-              <CheckCircle2 className="h-7 w-7 text-[var(--color-green,#16a34a)]" />
-            ) : (
-              <CircleDashed className="h-7 w-7 text-[var(--fg-subtle)]" />
-            )}
-            <div>
-              <p className="text-[15px] font-semibold text-[var(--fg-default)]">
-                {readiness.ready ? 'Go-live ready' : 'Not ready'}
-              </p>
-              <p className="text-[12px] text-[var(--fg-muted)]">
-                DPP {readiness.version} · {readiness.product.name}
-              </p>
-            </div>
-          </div>
-          <ul className="mt-5 space-y-3">
-            {gates.map((gate) => (
-              <li key={gate.label} className="flex items-center justify-between gap-4">
-                <span className="text-[13px] text-[var(--fg-default)]">{gate.label}</span>
-                <Badge tone={gate.ok ? 'success' : 'warning'}>{gate.ok ? 'done' : 'open'}</Badge>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--surface-border)]">
-          <div className="grid grid-cols-[1fr_120px_130px_130px] bg-[var(--surface-recessed)] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-            <span>Collection step</span>
-            <span>Source</span>
-            <span>Permission</span>
-            <span>Last sync</span>
-          </div>
-          <div className="divide-y divide-[var(--surface-divider)]">
-            {readiness.stepStatus.map((step) => (
-              <div
-                key={step.stepId}
-                className="grid grid-cols-[1fr_120px_130px_130px] items-center px-5 py-3 text-[13px]"
-              >
-                <div>
-                  <p className="font-medium text-[var(--fg-default)]">{step.name}</p>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-                    {step.slug}
-                  </p>
-                </div>
-                <Badge tone={step.hasSource ? 'success' : 'warning'}>
-                  {step.origin ?? 'missing'}
-                </Badge>
-                <Badge tone={permissionTone(step.permissionState)}>
-                  {step.permissionState ?? 'missing'}
-                </Badge>
-                <span className="font-mono text-[11px] text-[var(--fg-muted)]">
-                  {step.lastSyncStatus ?? 'not run'}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function ProductCard({
-  product,
-  selected,
-  version,
-  canonicalChain,
-}: {
-  product: ProductSummary
-  selected: boolean
-  version: string
-  canonicalChain: ProductPortfolio['canonicalChain']
-}) {
-  const locked = product.dppConfigs
-    .filter((cfg) => cfg.state === 'locked')
-    .map((cfg) => cfg.version)
-  const chain = canonicalChain.filter((step) => product.chainStepIds.includes(step.id))
-  return (
-    <Link
-      href={`/console/onboarding?product=${product.id}&version=${version}`}
-      className={`rounded-[var(--radius-md)] border p-5 transition-[border-color,background] ${
-        selected
-          ? 'border-[var(--color-accent)] bg-[var(--surface-page)]'
-          : 'border-[var(--surface-border)] bg-[var(--surface-page)] hover:bg-[var(--surface-hover)]'
-      }`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-            {product.brand}
-          </p>
-          <h3 className="mt-1 text-[16px] font-semibold text-[var(--fg-default)]">
-            {product.name}
-          </h3>
-        </div>
-        <Badge tone={locked.length ? 'success' : 'neutral'}>
-          {locked.length ? `${locked.length} locked` : 'draft'}
-        </Badge>
-      </div>
-      <p className="mt-3 line-clamp-3 min-h-[54px] text-[13px] leading-[1.4] text-[var(--fg-muted)]">
-        {product.description}
-      </p>
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        {chain.map((step) => (
-          <span
-            key={step.id}
-            className="rounded-[var(--radius-sm)] bg-[var(--surface-recessed)] px-2 py-1 font-mono text-[10px] text-[var(--fg-muted)]"
-          >
-            {step.slug}
-          </span>
-        ))}
-      </div>
-    </Link>
-  )
-}
-
-function LevelHeader({
-  level,
+function SectionHead({
+  step,
   title,
-  icon: Icon,
+  sub,
   aside,
 }: {
-  level: string
+  step: number
   title: string
-  icon: React.ComponentType<{ className?: string }>
-  aside?: string
+  sub?: string
+  aside?: React.ReactNode
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-3">
-        <span className="grid h-9 w-9 place-items-center rounded-[var(--radius-sm)] bg-[var(--surface-recessed)] text-[var(--color-accent)]">
-          <Icon className="h-4 w-4" />
+    <header className="panel-head !items-center">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="tabular mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--surface-recessed)] text-[11px] font-semibold text-[var(--fg-muted)] ring-1 ring-[var(--surface-border)]">
+          {step}
         </span>
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-            {level}
-          </p>
-          <h2 className="text-[18px] font-semibold text-[var(--fg-default)]">{title}</h2>
+        <div className="min-w-0">
+          <h2 className="panel-title">{title}</h2>
+          {sub ? <p className="panel-sub">{sub}</p> : null}
         </div>
       </div>
-      {aside && (
-        <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-[var(--fg-subtle)]">
-          {aside}
-        </span>
-      )}
+      {aside ? <div className="shrink-0">{aside}</div> : null}
+    </header>
+  )
+}
+
+function Field({
+  label,
+  htmlFor,
+  children,
+}: {
+  label: string
+  htmlFor: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <label htmlFor={htmlFor} className="text-[12px] font-medium text-[var(--fg-muted)]">
+        {label}
+      </label>
+      {children}
     </div>
   )
 }
 
 function EmptyPortfolio() {
   return (
-    <section className="rounded-[var(--radius-md)] border border-dashed border-[var(--surface-border)] bg-[var(--surface-recessed)] p-8 text-center">
-      <Package className="mx-auto h-8 w-8 text-[var(--fg-subtle)]" />
-      <h2 className="mt-3 text-[16px] font-semibold text-[var(--fg-default)]">
-        No zinc/lead products seeded
+    <section className="panel px-8 py-12 text-center">
+      <Package className="mx-auto h-6 w-6 text-[var(--fg-faint)]" />
+      <h2 className="mt-3 text-[15px] font-semibold text-[var(--fg-default)]">
+        No zinc or lead products seeded
       </h2>
-      <p className="mt-1 text-[13px] text-[var(--fg-muted)]">
-        Seed the HZL portfolio before starting grade, manifest, and source setup.
+      <p className="mx-auto mt-1 max-w-md text-[13px] text-[var(--fg-subtle)]">
+        Seed the HZL portfolio before starting grade, manifest and source setup.
       </p>
       <form action={seedAction} className="mt-5">
-        <ActionButton icon={RefreshCw}>Seed portfolio</ActionButton>
+        <button type="submit" className="btn-primary">
+          <RefreshCw className="h-3.5 w-3.5" />
+          Seed portfolio
+        </button>
       </form>
     </section>
   )
@@ -936,40 +919,15 @@ function EmptyPortfolio() {
 
 function UnavailablePanel() {
   return (
-    <section className="rounded-[var(--radius-md)] border border-dashed border-[var(--surface-border)] bg-[var(--surface-recessed)] p-8 text-center">
-      <Database className="mx-auto h-8 w-8 text-[var(--fg-subtle)]" />
-      <h1 className="mt-3 text-[18px] font-semibold text-[var(--fg-default)]">
-        Zinc & lead configuration API unavailable
+    <section className="panel px-8 py-12 text-center">
+      <Database className="mx-auto h-6 w-6 text-[var(--fg-faint)]" />
+      <h1 className="mt-3 text-[15px] font-semibold text-[var(--fg-default)]">
+        Product configuration API unavailable
       </h1>
-      <p className="mt-1 text-[13px] text-[var(--fg-muted)]">
+      <p className="mx-auto mt-1 max-w-md text-[13px] text-[var(--fg-subtle)]">
         Start the API and use a tenant-admin session to access product setup.
       </p>
     </section>
-  )
-}
-
-function ActionButton({
-  children,
-  icon: Icon,
-  compact = false,
-  formAction,
-}: {
-  children: React.ReactNode
-  icon?: React.ComponentType<{ className?: string }>
-  compact?: boolean
-  formAction?: (formData: FormData) => void | Promise<void>
-}) {
-  return (
-    <button
-      type="submit"
-      formAction={formAction}
-      className={`inline-flex items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[var(--color-accent)] font-medium text-[var(--fg-on-accent)] transition-opacity hover:opacity-90 ${
-        compact ? 'h-8 px-3 text-[12px]' : 'h-10 px-4 text-[13px]'
-      }`}
-    >
-      {Icon && <Icon className="h-3.5 w-3.5" />}
-      {children}
-    </button>
   )
 }
 
@@ -983,19 +941,43 @@ function MiniButton({
   value: string
 }) {
   return (
-    <button
-      type="submit"
-      name={name}
-      value={value}
-      className="rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-2 py-1 text-[11px] text-[var(--fg-default)] hover:bg-[var(--surface-hover)]"
-    >
+    <button type="submit" name={name} value={value} className="btn-ghost !h-[28px] !px-2.5 !text-[12px]">
       {children}
     </button>
   )
 }
 
 const inputClass =
-  'h-8 rounded-[var(--radius-sm)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-2 text-[12px] text-[var(--fg-default)] outline-none focus:[box-shadow:var(--shadow-focus)]'
+  'h-[34px] w-full min-w-0 rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-raised)] px-2.5 text-[13px] text-[var(--fg-default)] placeholder:text-[var(--fg-faint)] outline-none transition-[border-color,box-shadow] hover:border-[var(--surface-border-strong)] focus-visible:border-[var(--color-accent)] focus-visible:[box-shadow:var(--shadow-focus)]'
+
+function capitalise(s: string): string {
+  const t = s.replace(/_/g, ' ')
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
+
+function connectorLabel(kind: string): string {
+  const map: Record<string, string> = {
+    http_pull: 'HTTP pull',
+    api_push: 'API push',
+    sftp: 'SFTP',
+    manual_csv: 'Manual CSV',
+    vc_registry: 'VC registry',
+  }
+  return map[kind] ?? kind
+}
+
+function permissionChip(state: DataSource['permissionState'] | null): string {
+  if (state === 'granted') return 'chip-success'
+  if (state === 'denied') return 'chip-danger'
+  if (state === 'requested') return 'chip-warn'
+  return 'chip-neutral'
+}
+
+function permissionLabel(state: DataSource['permissionState'] | null): string {
+  if (!state) return 'Missing'
+  if (state === 'not_requested') return 'Not requested'
+  return capitalise(state)
+}
 
 function selectedProductId(
   raw: Search['product'],
@@ -1103,13 +1085,6 @@ function defaultSourceForStep(slug: string): Omit<DataSourceInput, 'process_step
         connector_config: { dataset: slug },
       }
   }
-}
-
-function permissionTone(state: DataSource['permissionState'] | null): BadgeTone {
-  if (state === 'granted') return 'success'
-  if (state === 'denied') return 'critical'
-  if (state === 'requested') return 'warning'
-  return 'neutral'
 }
 
 function blankToNull(value: FormDataEntryValue | null): string | null {
