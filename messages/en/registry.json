@@ -1,0 +1,82 @@
+{
+  "eyebrow": "Provenance",
+  "title": "Data registry",
+  "description": "Every current value behind your passports: where it came from, who submitted it, how it was verified and which passports rely on it.",
+  "stats": {
+    "points": "Current data points",
+    "pointsHint": "Latest value per subject and attribute",
+    "verified": "Verified",
+    "verifiedHint": "{count} verified by a third party",
+    "evidence": "With evidence",
+    "evidenceHint": "Linked to an uploaded document",
+    "revised": "Revised values",
+    "revisedHint": "Superseded at least once"
+  },
+  "filters": {
+    "search": "Search attribute, heat, coil, supplier or value",
+    "subject": "Subject",
+    "group": "Attribute group",
+    "verification": "Verification",
+    "source": "Source",
+    "clear": "Clear filters"
+  },
+  "cols": {
+    "attribute": "Attribute",
+    "subject": "Subject",
+    "value": "Value",
+    "source": "Source",
+    "verification": "Verification",
+    "submittedBy": "Submitted by",
+    "date": "Recorded",
+    "evidence": "Evidence",
+    "lineage": "Lineage"
+  },
+  "subjectType": {
+    "product": "Product",
+    "trace_unit": "Heat / coil",
+    "passport": "Passport",
+    "party": "Supplier",
+    "site": "Site"
+  },
+  "traceKind": {
+    "heat": "Heat",
+    "slab": "Slab",
+    "coil": "Coil",
+    "lot": "Lot",
+    "bundle": "Bundle"
+  },
+  "versions": "{count} versions",
+  "openLineage": "Open lineage",
+  "footer": "{count, plural, one {# data point} other {# data points}} · append-only, hash-sealed",
+  "trustNote": "Values are never overwritten. A correction is a new version that points to the one it replaces, and each version is sealed with a SHA-256 hash.",
+  "empty": {
+    "title": "No data recorded yet",
+    "description": "Values arrive here as teams, suppliers and labs answer data requests or production records chemistry.",
+    "filtered": "No data points match these filters",
+    "filteredHint": "Try clearing a filter or searching for a different heat or coil number."
+  },
+  "lineage": {
+    "title": "Data lineage",
+    "notFound": "This data point could not be found.",
+    "current": "Current value",
+    "chainOk": "{count, plural, one {Hash verified} other {Hash chain intact across # versions}}",
+    "chainBroken": "Hash mismatch: this history may have been altered outside Fe Trail.",
+    "history": "Version history",
+    "version": "Version {n}",
+    "latest": "current",
+    "by": "Submitted by",
+    "when": "Recorded at",
+    "hash": "Row hash",
+    "hashOk": "verified",
+    "hashBad": "mismatch",
+    "reviewedBy": "Accepted by {name} on {date}",
+    "rejectedBy": "Rejected by {name} on {date}",
+    "origin": "Origin",
+    "delegation": "Delegation",
+    "noTask": "Recorded directly, not through a data request.",
+    "passports": "Used in passports",
+    "noPassports": "No passport uses this value yet.",
+    "pinned": "Pinned in signed version {version}",
+    "covers": "Passport covers this batch"
+  }
+}

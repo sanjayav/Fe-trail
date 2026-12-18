@@ -1,0 +1,190 @@
+{
+  "eyebrow": "Data collection",
+  "title": "Tasks",
+  "description": "Request data from your teams, suppliers and labs, follow delegation down the supply chain and review every submission before it reaches a passport.",
+  "cancel": "Cancel",
+  "unassigned": "Unassigned",
+  "overdue": "Overdue",
+  "evidence": "Evidence",
+  "delegated": "Delegated task",
+  "attrCount": "{count, plural, =0 {No attributes} one {# attribute} other {# attributes}}",
+  "tabs": {
+    "mine": "My tasks",
+    "out": "Assigned out",
+    "review": "Awaiting review",
+    "all": "All"
+  },
+  "cols": {
+    "title": "Task",
+    "product": "Product",
+    "step": "Step",
+    "subject": "Subject",
+    "assignee": "Assignee",
+    "status": "Status",
+    "due": "Due",
+    "updated": "Updated"
+  },
+  "fields": {
+    "due": "Due date"
+  },
+  "empty": {
+    "mine": {
+      "title": "Nothing waiting on you",
+      "description": "Data requests assigned to you or your company will appear here."
+    },
+    "out": {
+      "title": "You haven't requested any data yet",
+      "description": "Create a data request to collect values and evidence from a colleague, supplier or lab."
+    },
+    "review": {
+      "title": "Review queue is clear",
+      "description": "Submitted data that needs an accept or reject decision will appear here."
+    },
+    "all": {
+      "title": "No data requests yet",
+      "description": "Generate requests from a product's process map, or create one here."
+    }
+  },
+  "source": {
+    "manual": "Manual",
+    "supplier": "Supplier",
+    "lab": "Lab",
+    "calculation": "Calculated",
+    "erp": "ERP",
+    "default": "Default value"
+  },
+  "verification": {
+    "unverified": "Unverified",
+    "self_declared": "Self-declared",
+    "reviewed": "Reviewed",
+    "third_party_verified": "Third-party verified",
+    "rejected": "Rejected"
+  },
+  "ownerKind": {
+    "internal": "Internal",
+    "supplier": "Supplier",
+    "sub_supplier": "Sub-supplier",
+    "lab": "Lab",
+    "third_party": "Third party"
+  },
+  "subject": {
+    "product": "Product",
+    "trace_unit": "Batch",
+    "heat": "Heat",
+    "slab": "Slab",
+    "coil": "Coil",
+    "lot": "Lot",
+    "bundle": "Bundle",
+    "party": "Supplier",
+    "site": "Site",
+    "passport": "Passport"
+  },
+  "new": {
+    "button": "New data request",
+    "title": "New data request",
+    "description": "Choose what you need, for which heat or coil, and who should provide it.",
+    "whatFor": "Product and process step",
+    "step": "Process step",
+    "stepHint": "Optional. Picking a step pre-selects its attributes and owner.",
+    "noStep": "No specific step",
+    "subject": "Subject",
+    "subjectMode": {
+      "product": "Product model",
+      "trace_unit": "Heat / coil",
+      "party": "Supplier declaration"
+    },
+    "unitKind": {
+      "heat": "Heats",
+      "coil": "Coils",
+      "all": "All"
+    },
+    "unitsHint": "Select one or more. One task is created per selection.",
+    "noUnits": "No heats or coils recorded for this product yet.",
+    "bulkHint": "{count} tasks will be created, one per selection.",
+    "partyHint": "The values are recorded against this supplier and reused across passports.",
+    "attributes": "Attributes",
+    "selected": "{count} selected",
+    "all": "Select all",
+    "none": "Clear",
+    "who": "Assignee and due date",
+    "externalParties": "Suppliers and third parties",
+    "submit": "Send request",
+    "submitMany": "Send {count} requests",
+    "sending": "Sending…"
+  },
+  "fill": {
+    "title": "Provide data",
+    "description": "Enter each value with its unit and attach evidence where expected. You can submit part of the request now and the rest later.",
+    "choose": "Choose…",
+    "yes": "Yes",
+    "no": "No",
+    "chooseFile": "Choose a file (PDF, image, spreadsheet)",
+    "replaceFile": "Replace {name}",
+    "evidence": "Evidence file",
+    "attachEvidence": "Attach evidence",
+    "evidenceExpected": "Evidence expected",
+    "noAttributes": "This request has no attributes to fill.",
+    "submit": "Submit",
+    "submitting": "Submitting…",
+    "hashNote": "Every value is stored append-only and sealed with a SHA-256 hash.",
+    "submitAsInternal": "Submitting as {name} · each value is sealed with a SHA-256 hash",
+    "submitAsParty": "Submitting on behalf of {name} · each value is sealed with a SHA-256 hash"
+  },
+  "delegate": {
+    "button": "Delegate",
+    "title": "Delegate this request",
+    "description": "Pass the request to a colleague or a sub-supplier. You stay accountable, and their submission comes back to you for review.",
+    "to": "Delegate to",
+    "parties": "Sub-suppliers and partners",
+    "colleagues": "Colleagues",
+    "dueHint": "Leave empty to keep the original due date.",
+    "none": "There is no one to delegate to yet. Invite a colleague or a sub-supplier first.",
+    "submit": "Delegate",
+    "sending": "Delegating…"
+  },
+  "review": {
+    "prompt": "Check each value against its evidence, then accept or reject the whole submission.",
+    "accept": "Accept",
+    "accepting": "Accepting…",
+    "reject": "Reject",
+    "rejecting": "Rejecting…",
+    "confirmReject": "Reject submission",
+    "note": "Reason for rejection",
+    "noteHint": "The submitter sees this note and can resubmit."
+  },
+  "detail": {
+    "title": "Data request",
+    "eyebrow": "Data request",
+    "about": "Details",
+    "requestedBy": "Requested by",
+    "requester": "Requesting organisation",
+    "chain": "Delegation chain",
+    "chainHint": "Who passed this request to whom.",
+    "submissions": "Submitted values",
+    "submissionsHint": "Latest value per attribute, with its source, verification and evidence.",
+    "noSubmissions": "Nothing submitted yet",
+    "noSubmissionsHint": "Values appear here as soon as the assignee submits them.",
+    "rejectedTitle": "Returned by the reviewer"
+  },
+  "toast": {
+    "created": "{count, plural, one {Data request sent} other {# data requests sent}}",
+    "submitted": "{count, plural, one {# value submitted} other {# values submitted}}",
+    "delegated": "Request delegated",
+    "accepted": "Submission accepted",
+    "rejected": "Submission rejected and returned"
+  },
+  "errors": {
+    "forbidden": "You don't have permission to do this.",
+    "invalid": "Some of the information is not valid.",
+    "notFound": "This item no longer exists.",
+    "fixFields": "Please correct the highlighted fields.",
+    "badValue": "Enter a valid value.",
+    "upload": "The file could not be uploaded (max 8 MB).",
+    "nothingSubmitted": "Enter at least one value before submitting.",
+    "pickAssignee": "Choose who should provide this data.",
+    "pickAttributes": "Select at least one attribute.",
+    "selfDelegate": "You can't delegate a task to yourself.",
+    "noteRequired": "Please explain why the submission is rejected.",
+    "pickSubject": "Choose at least one heat, coil or supplier."
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "eyebrow": "Production",
+  "title": "Heats, slabs and coils",
+  "description": "Record each heat from the melt shop and the slabs and coils cast and rolled from it. Every coil can carry its own passport.",
+  "cancel": "Cancel",
+  "allProducts": "All products",
+  "filterProduct": "Filter by product",
+  "search": "Search heat or coil number",
+  "summary": "{heats, plural, one {# heat} other {# heats}} · {tonnes} t",
+  "passportsCount": "{count, plural, =0 {No passports} one {# passport} other {# passports}}",
+  "tree": "{count, plural, one {# coil} other {# coils}}",
+  "noSlabs": "No slabs or coils recorded for this heat.",
+  "completeness": "Data completeness",
+  "missing": "{count} mandatory missing",
+  "ready": "Ready for passport",
+  "createPassport": "Create passport",
+  "kind": {
+    "heat": "Heat",
+    "slab": "Slab",
+    "coil": "Coil",
+    "lot": "Lot",
+    "bundle": "Bundle"
+  },
+  "fields": {
+    "heatCode": "Heat number",
+    "product": "Product",
+    "site": "Melt shop",
+    "producedAt": "Cast date",
+    "tonnage": "Tonnage",
+    "slabs": "Slabs",
+    "coilsPerSlab": "Coils per slab"
+  },
+  "record": {
+    "button": "Record heat",
+    "title": "Record a heat",
+    "description": "Slab and coil numbers are generated from the heat number.",
+    "codeHint": "As stamped on the mill certificate.",
+    "siteHint": "BOF or EAF shop where the heat was tapped.",
+    "noSite": "Not specified",
+    "preview": "Will create {slabs} slabs and {coils} coils",
+    "submit": "Record heat",
+    "saving": "Recording…"
+  },
+  "chemistry": {
+    "label": "Ladle analysis",
+    "button": "Record chemistry",
+    "title": "Chemistry · {code}",
+    "description": "Ladle analysis in mass %. Values apply to every slab and coil of this heat.",
+    "note": "Each value is stored as a new version; earlier values stay in the registry.",
+    "submit": "Save chemistry",
+    "saving": "Saving…"
+  },
+  "empty": {
+    "title": "No heats recorded yet",
+    "description": "Record your first heat to start tracing steel from the melt shop to the coil, and on to its passport.",
+    "filtered": "No heats match this filter"
+  },
+  "toast": {
+    "heatRecorded": "Heat {code} recorded with {count} trace units",
+    "chemistryRecorded": "{count} chemistry values saved for {code}"
+  },
+  "errors": {
+    "forbidden": "You don't have permission to record production.",
+    "invalid": "Some of the information is not valid.",
+    "notFound": "The product or site could not be found.",
+    "fixFields": "Please correct the highlighted fields.",
+    "duplicate": "This heat number already exists.",
+    "nothing": "Enter at least one value.",
+    "field": {
+      "code": "Use letters, digits and - . / only (3–40 characters).",
+      "productId": "Choose a product.",
+      "siteId": "Choose a valid site.",
+      "producedAt": "Enter a valid date.",
+      "quantityT": "Enter a tonnage above zero.",
+      "slabs": "Between 0 and 20.",
+      "coilsPerSlab": "Between 0 and 10.",
+      "form": "Check the form.",
+      "chemistry": "Enter a mass % between 0 and 5."
+    }
+  }
+}

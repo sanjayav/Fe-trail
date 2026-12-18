@@ -1,0 +1,136 @@
+{
+  "eyebrow": "Process map",
+  "title": "Steel creation process",
+  "description": "{product} · {route} route · data set {ds}. Map every step from raw material to finished coil, then assign who supplies each piece of data.",
+  "cancel": "Cancel",
+  "flowLabel": "Process steps, in order",
+  "noSteps": "This map has no steps. Add one from the toolbar or reset from the route template.",
+  "activeNote": "This map is active. Your next edit creates version {next} as a draft; publish it when ready.",
+  "draftNote": "Draft: changes are saved but not yet in force. Publish to make this version active.",
+  "status": {
+    "draft": "Draft",
+    "active": "Active"
+  },
+  "toolbar": {
+    "version": "Version",
+    "summary": "{steps} steps · {assigned} assigned · {external} external",
+    "reorder": "Reorder the selected step",
+    "moveLeft": "Move step earlier",
+    "moveRight": "Move step later",
+    "add": "Add step",
+    "reset": "Reset from template",
+    "publish": "Publish v{version}"
+  },
+  "flow": {
+    "inputs": "Raw materials",
+    "inputsSub": "Ore · scrap · alloys",
+    "passport": "Passport",
+    "passportSub": "Data set {ds}"
+  },
+  "cadence": {
+    "per_heat": "Per heat",
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "once": "One-off"
+  },
+  "ownerKind": {
+    "internal": "Internal",
+    "supplier": "Supplier",
+    "sub_supplier": "Sub-supplier",
+    "lab": "Lab",
+    "third_party": "Third party"
+  },
+  "ownerMode": {
+    "user": "Internal user",
+    "supplier": "Supplier / sub-supplier",
+    "third_party": "Third party (lab / verifier)",
+    "none": "Unassigned"
+  },
+  "ownerPick": {
+    "user": "Colleague",
+    "supplier": "Supplier",
+    "third_party": "Lab or verifier",
+    "none": "Owner"
+  },
+  "legend": {
+    "title": "Owner",
+    "internal": "Internal team",
+    "supplier": "Supplier",
+    "third_party": "Third party · lab · verifier",
+    "unassigned": "Needs an owner",
+    "ring": "Data completeness",
+    "ringHeat": "Completeness for latest heat {code}",
+    "ringNoHeat": "Completeness appears once a heat is recorded"
+  },
+  "node": {
+    "open": "Configure step {name}",
+    "noSite": "No site",
+    "assign": "Assign owner",
+    "attributes": "{count, plural, =0 {No attributes} one {# attribute} other {# attributes}}",
+    "ring": "{filled} of {total} values present for the latest heat"
+  },
+  "fields": {
+    "name": "Step name",
+    "nameZh": "Step name (Chinese)",
+    "site": "Site / unit",
+    "ownSites": "Our sites",
+    "partySites": "Supplier sites",
+    "cadence": "Data cadence"
+  },
+  "sheet": {
+    "description": "Step {n} of {count}",
+    "owner": "Owner",
+    "ownerHint": "Who provides the data for this step. Suppliers and labs answer in their own portal.",
+    "choose": "Choose…",
+    "noOwners": "No matching parties yet. Add them under Suppliers.",
+    "attributes": "Attributes this step supplies",
+    "attributesHint": "From data set {ds}. Ticked attributes become data requests for the owner.",
+    "mandatory": "Mandatory",
+    "alsoIn": "Also: {step}",
+    "remove": "Remove step",
+    "confirmRemove": "Confirm removal",
+    "request": "Create data request",
+    "save": "Save step",
+    "saving": "Saving…"
+  },
+  "add": {
+    "title": "Add a process step",
+    "description": "Pick a downstream step or define your own.",
+    "after": "The new step is inserted after “{name}”.",
+    "exists": "already in map",
+    "custom": "Custom step",
+    "namePlaceholder": "e.g. Skin-pass rolling",
+    "nameZhPlaceholder": "例如：平整",
+    "customSubmit": "Add custom step"
+  },
+  "reset": {
+    "title": "Reset from template?",
+    "description": "Rebuild the map from the standard {route} route.",
+    "body": "A new draft version is created from the template, with default sites and attributes. The current version stays in history, and nothing changes until you publish.",
+    "confirm": "Reset to template"
+  },
+  "empty": {
+    "title": "Map how this steel is made",
+    "description": "Start from the {route} route template, then add, remove and reorder steps and assign an owner to each.",
+    "cta": "Start from {route} template"
+  },
+  "forbidden": {
+    "title": "You can't edit this process map",
+    "description": "Ask a product admin for the process-edit permission on this product."
+  },
+  "toast": {
+    "reset": "Draft v{version} created from template",
+    "added": "Step added",
+    "removed": "Step removed",
+    "saved": "Step saved",
+    "published": "Process map v{version} is now active"
+  },
+  "errors": {
+    "forbidden": "You don't have permission to edit this process map.",
+    "invalid": "Some of the information is not valid.",
+    "notFound": "The product could not be found.",
+    "fixFields": "Please correct the highlighted fields.",
+    "nameRequired": "Give the step a name.",
+    "pickOwner": "Choose an owner of the selected type."
+  }
+}

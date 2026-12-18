@@ -1,0 +1,59 @@
+{
+  "eyebrow": "Supplier portal",
+  "home": {
+    "title": "Home",
+    "greeting": "Welcome, {name}",
+    "description": "Answer data requests from {org}, attach evidence and pass requests on to your own suppliers.",
+    "yourCompany": "Your company",
+    "tier": "Tier {tier}",
+    "supplies": "Supplies {name}",
+    "uscc": "USCC",
+    "openTasks": "Open my tasks",
+    "stats": {
+      "open": "Open requests",
+      "openHint": "Waiting for your data",
+      "overdue": "Overdue",
+      "overdueHint": "Past due date",
+      "onTrack": "All on schedule",
+      "submitted": "Recently submitted",
+      "submittedHint": "Submitted or accepted",
+      "subSuppliers": "Sub-suppliers",
+      "manage": "Manage"
+    },
+    "needs": "What {org} needs from you",
+    "needsHint": "Open data requests, most recent first.",
+    "allDone": "You're all caught up",
+    "allDoneHint": "{org} will notify you when new data is needed.",
+    "recent": "Recently submitted",
+    "noRecent": "Nothing submitted yet"
+  },
+  "tasks": {
+    "title": "Data requests",
+    "description": "Requests from {org} and its supply chain. Fill them in, attach evidence or delegate them to a sub-supplier.",
+    "requestFrom": "Request from {org}",
+    "tabs": {
+      "open": "To do",
+      "submitted": "Submitted",
+      "delegated": "Delegated by me",
+      "all": "All"
+    },
+    "empty": {
+      "open": {
+        "title": "No open requests",
+        "description": "New data requests will appear here."
+      },
+      "submitted": {
+        "title": "Nothing submitted yet",
+        "description": "Requests you have answered will appear here."
+      },
+      "delegated": {
+        "title": "You haven't delegated anything",
+        "description": "Requests you pass on to a sub-supplier or colleague will appear here."
+      },
+      "all": {
+        "title": "No data requests",
+        "description": "When a customer asks for data, the request will appear here."
+      }
+    }
+  }
+}

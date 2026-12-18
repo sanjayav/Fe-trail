@@ -1,0 +1,59 @@
+{
+  "eyebrow": "供应商门户",
+  "home": {
+    "title": "首页",
+    "greeting": "{name}，您好",
+    "description": "响应{org}的数据请求，上传证明材料，并将请求转交给您的下级供应商。",
+    "yourCompany": "贵公司",
+    "tier": "第 {tier} 级供应商",
+    "supplies": "供货给 {name}",
+    "uscc": "统一社会信用代码",
+    "openTasks": "查看我的任务",
+    "stats": {
+      "open": "待处理请求",
+      "openHint": "等待您提供数据",
+      "overdue": "已逾期",
+      "overdueHint": "已超过截止日期",
+      "onTrack": "均在期限内",
+      "submitted": "近期已提交",
+      "submittedHint": "已提交或已接受",
+      "subSuppliers": "下级供应商",
+      "manage": "管理"
+    },
+    "needs": "{org}需要您提供的数据",
+    "needsHint": "待处理的数据请求，按时间倒序排列。",
+    "allDone": "已全部完成",
+    "allDoneHint": "{org}有新的数据需求时会通知您。",
+    "recent": "近期提交",
+    "noRecent": "尚未提交数据"
+  },
+  "tasks": {
+    "title": "数据请求",
+    "description": "来自{org}及其供应链的数据请求。您可以直接填报、上传证明材料，或委派给下级供应商。",
+    "requestFrom": "来自{org}的请求",
+    "tabs": {
+      "open": "待办",
+      "submitted": "已提交",
+      "delegated": "我委派的",
+      "all": "全部"
+    },
+    "empty": {
+      "open": {
+        "title": "暂无待办请求",
+        "description": "新的数据请求将显示在这里。"
+      },
+      "submitted": {
+        "title": "尚未提交数据",
+        "description": "您已响应的请求将显示在这里。"
+      },
+      "delegated": {
+        "title": "您尚未委派任何请求",
+        "description": "您转交给下级供应商或同事的请求将显示在这里。"
+      },
+      "all": {
+        "title": "暂无数据请求",
+        "description": "客户发起数据请求后，将显示在这里。"
+      }
+    }
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "eyebrow": "数据采集",
+  "title": "数据任务",
+  "description": "向内部团队、供应商和实验室发起数据请求，沿供应链追踪委派，并在数据进入产品数字护照前逐项审核。",
+  "cancel": "取消",
+  "unassigned": "未指派",
+  "overdue": "已逾期",
+  "evidence": "证明材料",
+  "delegated": "委派任务",
+  "attrCount": "{count, plural, =0 {无数据项} other {# 项数据}}",
+  "tabs": {
+    "mine": "我的任务",
+    "out": "我发起的",
+    "review": "待审核",
+    "all": "全部"
+  },
+  "cols": {
+    "title": "任务",
+    "product": "产品",
+    "step": "工序",
+    "subject": "对象",
+    "assignee": "负责人",
+    "status": "状态",
+    "due": "截止日期",
+    "updated": "更新时间"
+  },
+  "fields": {
+    "due": "截止日期"
+  },
+  "empty": {
+    "mine": {
+      "title": "暂无待办",
+      "description": "指派给您或贵公司的数据请求将显示在这里。"
+    },
+    "out": {
+      "title": "您尚未发起数据请求",
+      "description": "新建数据请求，向同事、供应商或实验室收集数据与证明材料。"
+    },
+    "review": {
+      "title": "待审核队列已清空",
+      "description": "需要接受或驳回的已提交数据将显示在这里。"
+    },
+    "all": {
+      "title": "暂无数据请求",
+      "description": "可从产品工艺流程图批量生成，也可在此新建。"
+    }
+  },
+  "source": {
+    "manual": "人工录入",
+    "supplier": "供应商",
+    "lab": "实验室",
+    "calculation": "计算值",
+    "erp": "ERP",
+    "default": "默认值"
+  },
+  "verification": {
+    "unverified": "未核验",
+    "self_declared": "自我声明",
+    "reviewed": "已审核",
+    "third_party_verified": "第三方核验",
+    "rejected": "已驳回"
+  },
+  "ownerKind": {
+    "internal": "内部",
+    "supplier": "供应商",
+    "sub_supplier": "下级供应商",
+    "lab": "实验室",
+    "third_party": "第三方"
+  },
+  "subject": {
+    "product": "产品",
+    "trace_unit": "批次",
+    "heat": "炉次",
+    "slab": "板坯",
+    "coil": "钢卷",
+    "lot": "批号",
+    "bundle": "捆",
+    "party": "供应商",
+    "site": "厂址",
+    "passport": "护照"
+  },
+  "new": {
+    "button": "新建数据请求",
+    "title": "新建数据请求",
+    "description": "选择所需数据、对应的炉次或钢卷，以及由谁提供。",
+    "whatFor": "产品与工序",
+    "step": "工序",
+    "stepHint": "可选。选择工序后将自动带出该工序的数据项和负责人。",
+    "noStep": "不指定工序",
+    "subject": "数据对象",
+    "subjectMode": {
+      "product": "产品型号",
+      "trace_unit": "炉次 / 钢卷",
+      "party": "供应商声明"
+    },
+    "unitKind": {
+      "heat": "炉次",
+      "coil": "钢卷",
+      "all": "全部"
+    },
+    "unitsHint": "可多选，每个选项生成一条任务。",
+    "noUnits": "该产品尚未登记炉次或钢卷。",
+    "bulkHint": "将生成 {count} 条任务，每个选项一条。",
+    "partyHint": "数据将记录在该供应商名下，并可在多份护照中复用。",
+    "attributes": "数据项",
+    "selected": "已选 {count} 项",
+    "all": "全选",
+    "none": "清空",
+    "who": "负责人与截止日期",
+    "externalParties": "供应商及第三方",
+    "submit": "发送请求",
+    "submitMany": "发送 {count} 条请求",
+    "sending": "发送中…"
+  },
+  "fill": {
+    "title": "填报数据",
+    "description": "逐项填写数值及单位，并按要求上传证明材料。可先提交部分数据，其余稍后补充。",
+    "choose": "请选择…",
+    "yes": "是",
+    "no": "否",
+    "chooseFile": "选择文件（PDF、图片或表格）",
+    "replaceFile": "替换 {name}",
+    "evidence": "证明材料",
+    "attachEvidence": "上传证明材料",
+    "evidenceExpected": "需提供证明材料",
+    "noAttributes": "此请求没有需要填写的数据项。",
+    "submit": "提交",
+    "submitting": "提交中…",
+    "hashNote": "每项数据均以只增不改方式保存，并以 SHA-256 哈希封存。",
+    "submitAsInternal": "以 {name} 身份提交 · 每项数据均以 SHA-256 哈希封存",
+    "submitAsParty": "代表 {name} 提交 · 每项数据均以 SHA-256 哈希封存"
+  },
+  "delegate": {
+    "button": "委派",
+    "title": "委派此请求",
+    "description": "将请求转交给同事或下级供应商。您仍对结果负责，对方提交的数据将回到您这里审核。",
+    "to": "委派给",
+    "parties": "下级供应商及合作方",
+    "colleagues": "同事",
+    "dueHint": "留空则沿用原截止日期。",
+    "none": "暂无可委派对象，请先邀请同事或下级供应商。",
+    "submit": "确认委派",
+    "sending": "委派中…"
+  },
+  "review": {
+    "prompt": "请对照证明材料逐项核对，然后接受或驳回整份提交。",
+    "accept": "接受",
+    "accepting": "处理中…",
+    "reject": "驳回",
+    "rejecting": "处理中…",
+    "confirmReject": "确认驳回",
+    "note": "驳回原因",
+    "noteHint": "提交人可看到此说明并重新提交。"
+  },
+  "detail": {
+    "title": "数据请求",
+    "eyebrow": "数据请求",
+    "about": "详情",
+    "requestedBy": "发起人",
+    "requester": "发起单位",
+    "chain": "委派链",
+    "chainHint": "请求的逐级转交路径。",
+    "submissions": "已提交数据",
+    "submissionsHint": "每个数据项的最新值，含来源、核验状态与证明材料。",
+    "noSubmissions": "尚未提交数据",
+    "noSubmissionsHint": "负责人提交后，数据将显示在这里。",
+    "rejectedTitle": "审核人已退回"
+  },
+  "toast": {
+    "created": "{count, plural, =1 {数据请求已发送} other {已发送 # 条数据请求}}",
+    "submitted": "已提交 {count} 项数据",
+    "delegated": "已委派",
+    "accepted": "已接受提交",
+    "rejected": "已驳回并退回提交人"
+  },
+  "errors": {
+    "forbidden": "您没有执行此操作的权限。",
+    "invalid": "部分信息无效。",
+    "notFound": "该记录已不存在。",
+    "fixFields": "请修正标出的字段。",
+    "badValue": "请输入有效的数值。",
+    "upload": "文件上传失败（最大 8 MB）。",
+    "nothingSubmitted": "请至少填写一项数据后再提交。",
+    "pickAssignee": "请选择数据提供方。",
+    "pickAttributes": "请至少选择一个数据项。",
+    "selfDelegate": "不能将任务委派给自己。",
+    "noteRequired": "请填写驳回原因。",
+    "pickSubject": "请至少选择一个炉次、钢卷或供应商。"
+  }
+}
