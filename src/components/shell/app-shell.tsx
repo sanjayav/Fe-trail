@@ -429,7 +429,7 @@ function SidebarContent({
       <div className="border-t border-white/[0.06] px-5 py-3.5">
         <div className="flex items-center gap-2.5 text-white/45">
           <span className="sr-only">{tb('poweredBy')} </span>
-          <AeiforoLogo className="h-3.5" />
+          <AeiforoLogo className="h-3.5" tone="onDark" />
           <span className="h-3 w-px bg-white/15" aria-hidden />
           <span className="sr-only">{tb('inPartnershipWith')} </span>
           <SmartEsgLogo className="h-3.5" tone="onDark" />
