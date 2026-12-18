@@ -16,7 +16,10 @@ import type { CSSProperties, ReactNode } from 'react'
 import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { after } from 'next/server'
-import { AlertTriangle, Ban, Eye, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, Ban, Eye, Lock, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { FeMark } from '@/components/brand/fe-mark'
+import { AeiforoLogo, SmartEsgLogo } from '@/components/brand/partner-logos'
+import { Wordmark } from '@/components/brand/wordmark'
 import { pick } from '@/lib/i18n-text'
 import { cn } from '@/lib/cn'
 import type { AppLocale } from '@/i18n/config'
@@ -24,7 +27,7 @@ import { getSession, getTenantCtx } from '@/server/auth/session'
 import { getPublicPassport, recordScan } from '@/server/services/passports'
 import { canonicalize, sha256Hex, verifyBody } from '@/server/trust/sign'
 import { parseView, passportLocale, passportT, tiersFor, type PassportView } from '../i18n'
-import { fmtDate, fmtNumber, safeAccent } from './format'
+import { asNumber, fmtDate, fmtNumber, safeAccent } from './format'
 import {
   AllDataSection,
   CarbonSection,
@@ -88,7 +91,9 @@ export default async function PublicPassportPage({ params, searchParams }: { par
       : inTenant
         ? ['public', 'customer']
         : ['public']
-  const requested = parseView(sp.view)
+  // With no explicit ?view=, signed-in customers open on the richest everyday view they may see (not authority).
+  const requested: PassportView =
+    sp.view !== undefined ? parseView(sp.view) : allowedViews.includes('customer') ? 'customer' : 'public'
   const view: PassportView = allowedViews.includes(requested) ? requested : 'public'
 
   // Record the scan after the response is sent.
@@ -129,7 +134,9 @@ export default async function PublicPassportPage({ params, searchParams }: { par
     const s = q.toString()
     return s ? `${base}?${s}` : base
   }
-  const ctx: SectionCtx = { t, locale, body, view, visible, hiddenTier, href }
+  const viewHref = (v: PassportView) =>
+    allowedViews.includes(v) ? href({ view: v }) : `/login?next=${encodeURIComponent(href({ view: v }))}`
+  const ctx: SectionCtx = { t, locale, body, view, visible, hiddenTier, href, viewHref }
 
   const accent = safeAccent(brand?.accent)
   const style = (accent ? { '--brand': accent } : {}) as CSSProperties
@@ -145,17 +152,38 @@ export default async function PublicPassportPage({ params, searchParams }: { par
 
   const titleCls =
     preset === 'industrial'
-      ? 'font-sans text-[36px] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-[52px]'
+      ? 'font-sans text-[38px] leading-[1.04] font-semibold tracking-[-0.035em] sm:text-[56px]'
       : preset === 'technical'
-        ? 'font-sans text-[34px] leading-[1.08] font-medium tracking-[-0.02em] sm:text-[46px]'
-        : 'display-lg sm:display-xl'
+        ? 'font-sans text-[34px] leading-[1.08] font-medium tracking-[-0.025em] sm:text-[48px]'
+        : 'font-serif text-[42px] leading-[1.02] font-normal tracking-[-0.03em] sm:text-[64px] [font-variation-settings:"opsz"_72]'
+
+  // Hero headline figures — same tier rules as the sections below.
+  const pcf = visible('carbon.pcf') ? asNumber(body.attributes['carbon.pcf']?.value) : null
+  const clsRaw = body.attributes['carbon.performance_class']?.value
+  const pcfClass = visible('carbon.performance_class') && typeof clsRaw === 'string' ? clsRaw : null
+  const recycled = visible('circularity.recycled_content')
+    ? asNumber(body.attributes['circularity.recycled_content']?.value)
+    : null
+
+  const sectionLinks = [
+    ['carbon', t('carbon.title')],
+    ['recycled', t('recycled.title')],
+    ['mtc', t('mtc.badge')],
+    ['origin', t('origin.title')],
+    ['supply', t('supply.title')],
+    ['certificates', t('certs.title')],
+    ['trust', t('trust.title')],
+  ] as const
 
   return (
     <div lang={locale} className="pp-root min-h-dvh bg-canvas text-fg" style={style}>
-      <div aria-hidden className="h-1 bg-[var(--brand)]" />
+      <div
+        aria-hidden
+        className="h-1 bg-[linear-gradient(90deg,var(--brand),color-mix(in_oklab,var(--brand)_55%,var(--ember)))]"
+      />
 
       {/* ── Branded header ─────────────────────────────────────────────── */}
-      <header className="mx-auto flex max-w-[960px] items-center justify-between gap-4 px-5 pt-5 pb-4 sm:px-8">
+      <header className="mx-auto flex max-w-[1040px] items-center justify-between gap-4 px-5 pt-5 pb-4 sm:px-8">
         <div className="flex min-w-0 items-center gap-3">
           {brand?.logoFileId ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -176,7 +204,7 @@ export default async function PublicPassportPage({ params, searchParams }: { par
         </div>
         <nav
           aria-label={t('lang.label')}
-          className="flex shrink-0 items-center gap-0.5 rounded-full border border-border bg-surface p-0.5 text-label print:hidden"
+          className="flex shrink-0 items-center gap-0.5 rounded-full border border-border bg-surface p-0.5 text-label shadow-xs print:hidden"
         >
           {(['en', 'zh-CN'] as const).map((l) => (
             <a
@@ -197,7 +225,7 @@ export default async function PublicPassportPage({ params, searchParams }: { par
       </header>
 
       {/* ── State banners ─────────────────────────────────────────────── */}
-      <div className="mx-auto max-w-[960px] px-5 sm:px-8">
+      <div className="mx-auto max-w-[1040px] px-5 sm:px-8">
         {passport.state === 'revoked' ? (
           <Banner tone="danger" icon={<Ban aria-hidden size={18} />} title={t('banners.revokedTitle')}>
             {t('banners.revoked')}
@@ -214,64 +242,128 @@ export default async function PublicPassportPage({ params, searchParams }: { par
         ) : null}
       </div>
 
-      <main className="mx-auto max-w-[960px] px-5 pb-16 sm:px-8">
+      <main className="mx-auto max-w-[1040px] px-5 pb-16 sm:px-8">
         {/* ── Hero ─────────────────────────────────────────────────────── */}
-        <section aria-labelledby="pp-title" className="pt-6 pb-8 sm:pt-10">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span
-              className={cn(
-                'text-label font-medium text-[var(--brand-ink)]',
-                preset === 'technical' ? 'font-mono tracking-[0.06em] uppercase' : 'eyebrow text-[var(--brand-ink)]',
-              )}
-            >
-              {t('hero.eyebrow')}
-            </span>
-            <span
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-label font-medium',
-                valid ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger',
-              )}
-              title={valid ? t('seal.validHint') : t('seal.invalidHint')}
-            >
-              {valid ? <ShieldCheck aria-hidden size={13} /> : <ShieldAlert aria-hidden size={13} />}
-              {valid ? t('seal.valid') : t('seal.invalid')}
-            </span>
+        <section
+          aria-labelledby="pp-title"
+          className="relative mt-4 overflow-hidden rounded-[20px] border border-border bg-surface shadow-[var(--highlight),var(--elev-lg)] print:rounded-none print:border-0 print:shadow-none"
+        >
+          {/* atmosphere: brand aurora + hairline grid, static (nothing animates on first paint) */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 print:hidden">
+            <div className="absolute -top-40 -right-24 h-[420px] w-[620px] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand)_18%,transparent),transparent)]" />
+            <div className="absolute inset-0 bg-grid [mask-image:radial-gradient(70%_80%_at_85%_0%,#000,transparent_70%)] opacity-70 [--grid-size:32px]" />
           </div>
 
-          <h1 id="pp-title" className={cn('mt-4 text-balance text-fg', titleCls)}>
-            {productName}
-          </h1>
-          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-body text-muted">
-            <span className="text-fg">{body.product.gradeEn}</span>
-            {body.product.gradeGb ? (
-              <span title={t('hero.gradeGbHint')} className="rounded-full border border-border px-2 py-px text-label">
-                {t('hero.gradeGb')} {body.product.gradeGb}
+          <div className="relative grid gap-6 px-5 pt-6 pb-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-10 sm:px-9 sm:pt-9">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span
+                  className={cn(
+                    'text-label font-semibold text-[var(--brand-ink)]',
+                    preset === 'technical'
+                      ? 'font-mono tracking-[0.06em] uppercase'
+                      : 'eyebrow !text-[var(--brand-ink)]',
+                  )}
+                >
+                  {t('hero.eyebrow')}
+                </span>
+                <span
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-label font-medium ring-1 ring-inset',
+                    valid
+                      ? 'bg-success-soft text-success ring-success/20'
+                      : 'bg-danger-soft text-danger ring-danger/20',
+                  )}
+                  title={valid ? t('seal.validHint') : t('seal.invalidHint')}
+                >
+                  {valid ? <ShieldCheck aria-hidden size={13} /> : <ShieldAlert aria-hidden size={13} />}
+                  {valid ? t('seal.valid') : t('seal.invalid')}
+                </span>
+              </div>
+
+              <h1 id="pp-title" className={cn('mt-4 text-balance text-fg', titleCls)}>
+                {productName}
+              </h1>
+              <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-body text-muted">
+                <span className="rounded-full bg-fg px-2.5 py-0.5 text-label font-semibold text-canvas">
+                  {body.product.gradeEn}
+                </span>
+                {body.product.gradeGb ? (
+                  <span
+                    title={t('hero.gradeGbHint')}
+                    className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-label"
+                  >
+                    {t('hero.gradeGb')} {body.product.gradeGb}
+                  </span>
+                ) : null}
+                <span>{t(`forms.${body.product.form}`)}</span>
+                {body.product.standard ? (
+                  <>
+                    <span aria-hidden className="text-subtle">
+                      ·
+                    </span>
+                    <span>{body.product.standard}</span>
+                  </>
+                ) : null}
+              </p>
+            </div>
+            <div className="hidden sm:block">
+              <Seal
+                valid={valid}
+                version={body.version}
+                ring={t('seal.ring')}
+                label={valid ? t('seal.valid') : t('seal.invalid')}
+              />
+            </div>
+          </div>
+
+          {/* headline figures */}
+          <dl className="relative grid grid-cols-2 border-t border-border sm:grid-cols-4">
+            <HeroFigure label={t('carbon.title')} className="col-span-2 sm:col-span-1">
+              <span className="flex items-baseline gap-2">
+                <span className="text-[30px] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+                  {pcf === null ? '—' : fmtNumber(locale, pcf, 2, 2)}
+                </span>
+                {pcfClass ? (
+                  <span className="inline-flex items-baseline gap-1.5" title={t('carbon.classNote')}>
+                    <span className="rounded-[5px] bg-[var(--brand)] px-1.5 py-0.5 text-label font-semibold text-[var(--on-brand)]">
+                      {t('carbon.classLabel', { cls: pcfClass })}
+                    </span>
+                    {/* CLAUDE.md rule 9: the ESPR steel classes are a draft — say so wherever the class appears. */}
+                    <span className="text-label text-subtle">{t('carbon.classDraftTag')}</span>
+                  </span>
+                ) : null}
               </span>
-            ) : null}
-            <span aria-hidden>·</span>
-            <span>{t(`forms.${body.product.form}`)}</span>
-            {body.product.standard ? (
-              <>
-                <span aria-hidden>·</span>
-                <span>{body.product.standard}</span>
-              </>
-            ) : null}
-          </p>
+              <span className="mt-1 block text-label text-subtle">{t('carbon.unitShort')}</span>
+            </HeroFigure>
+            <HeroFigure label={t('recycled.title')}>
+              <span className="text-[30px] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+                {recycled === null ? '—' : `${fmtNumber(locale, recycled, 1)}%`}
+              </span>
+            </HeroFigure>
+            <HeroFigure label={t('hero.quantity')}>
+              <span className="text-[30px] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+                {body.trace.quantityT === null ? '—' : fmtNumber(locale, body.trace.quantityT, 2)}
+              </span>
+              {body.trace.quantityT === null ? null : <span className="ml-1 text-caption text-muted">t</span>}
+            </HeroFigure>
+            <HeroFigure label={t('hero.issued')} className="col-span-2 sm:col-span-1">
+              <span className="text-[17px] leading-tight font-semibold tabular-nums">
+                {fmtDate(locale, body.issuedAt)}
+              </span>
+              <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <span className="text-label text-subtle tabular-nums">v{body.version}</span>
+                <span className="rounded-full bg-[color-mix(in_oklab,var(--brand)_10%,transparent)] px-2 py-px text-label font-medium text-[var(--brand-ink)]">
+                  {datasetLabel}
+                </span>
+              </span>
+            </HeroFigure>
+          </dl>
 
-          {brand?.coverFileId ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={`/api/brand-asset/${brand.coverFileId}`}
-              alt=""
-              width={1600}
-              height={600}
-              className="mt-8 aspect-[8/3] w-full rounded-card border border-border object-cover print:hidden"
-            />
-          ) : null}
-
-          <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-6 sm:grid-cols-4">
+          {/* identifiers */}
+          <dl className="relative grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border bg-surface-2/50 px-5 py-5 sm:grid-cols-4 sm:px-9">
             <HeroItem label={t('hero.upi')} className="col-span-2">
-              <Mono className="text-[15px] text-fg">{upi}</Mono>
+              <Mono className="text-[15px] font-medium text-fg">{upi}</Mono>
             </HeroItem>
             <HeroItem label={t('hero.heat')}>
               <Mono className="text-[15px] text-fg">{body.trace.heat ?? '—'}</Mono>
@@ -279,54 +371,65 @@ export default async function PublicPassportPage({ params, searchParams }: { par
             <HeroItem label={unitIsBundle ? t('hero.bundle') : t('hero.coil')}>
               <Mono className="text-[15px] text-fg">{body.trace.coil ?? '—'}</Mono>
             </HeroItem>
-            <HeroItem label={t('hero.issued')}>
-              <span className="tabular-nums">{fmtDate(locale, body.issuedAt)}</span>
-            </HeroItem>
-            <HeroItem label={t('hero.versionLabel')}>
-              <span className="inline-flex flex-wrap items-center gap-2">
-                <span className="tabular-nums">v{body.version}</span>
-                <span className="rounded-full bg-[color-mix(in_oklab,var(--brand)_10%,transparent)] px-2 py-px text-label font-medium text-[var(--brand-ink)]">
-                  {datasetLabel}
-                </span>
-              </span>
-            </HeroItem>
-            <HeroItem label={t('hero.quantity')}>
-              <span className="tabular-nums">
-                {body.trace.quantityT === null
-                  ? '—'
-                  : t('hero.tonnes', { value: fmtNumber(locale, body.trace.quantityT, 3) })}
-              </span>
-            </HeroItem>
             <HeroItem label={t('hero.cn')}>
               <Mono>{body.product.cnCode ?? '—'}</Mono>
+            </HeroItem>
+            <HeroItem label={t('hero.route')} className="col-span-2 sm:col-span-3">
+              {t(`routes.${body.product.route}`)}
             </HeroItem>
           </dl>
         </section>
 
-        {/* ── Access-tier switcher (demo) ──────────────────────────────── */}
-        <nav
-          aria-label={t('views.label')}
-          className="flex flex-col gap-2 rounded-card border border-border bg-surface-2 p-3 sm:flex-row sm:items-center sm:justify-between print:hidden"
-        >
-          <div className="flex items-center gap-1 rounded-control bg-surface p-0.5 shadow-xs">
-            {(['public', 'customer', 'authority'] as const).map((v) => (
-              <a
-                key={v}
-                href={
-                  allowedViews.includes(v) ? href({ view: v }) : `/login?next=${encodeURIComponent(href({ view: v }))}`
-                }
-                aria-current={view === v ? 'page' : undefined}
-                className={cn(
-                  'flex-1 rounded-[6px] px-3 py-1.5 text-center text-caption font-medium sm:flex-none',
-                  view === v ? 'bg-fg text-canvas' : 'text-muted hover:text-fg',
-                )}
-              >
-                {t(`views.${v}`)}
-              </a>
-            ))}
-          </div>
-          <p className="text-label text-subtle sm:max-w-[52%] sm:text-right">{t('views.demoNote')}</p>
-        </nav>
+        {brand?.coverFileId ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={`/api/brand-asset/${brand.coverFileId}`}
+            alt=""
+            width={1600}
+            height={600}
+            className="mt-6 aspect-[8/3] w-full rounded-card border border-border object-cover print:hidden"
+          />
+        ) : null}
+
+        {/* ── Access tier + section index ──────────────────────────────── */}
+        <div className="mt-6 flex flex-col gap-3 print:hidden">
+          <nav
+            aria-label={t('views.label')}
+            className="flex flex-col gap-2 rounded-card border border-border bg-surface p-2 shadow-xs sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="flex items-center gap-1 rounded-[9px] bg-surface-2 p-0.5">
+              {(['public', 'customer', 'authority'] as const).map((v) => (
+                <a
+                  key={v}
+                  href={viewHref(v)}
+                  aria-current={view === v ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex flex-1 items-center justify-center gap-1.5 rounded-[7px] px-3 py-1.5 text-caption font-medium sm:flex-none',
+                    view === v ? 'bg-surface text-fg shadow-sm ring-1 ring-border' : 'text-muted hover:text-fg',
+                  )}
+                >
+                  {allowedViews.includes(v) ? null : <Lock aria-hidden size={12} className="text-subtle" />}
+                  {t(`views.${v}`)}
+                </a>
+              ))}
+            </div>
+            <p className="px-2 text-label text-subtle sm:max-w-[52%] sm:text-right">{t('views.demoNote')}</p>
+          </nav>
+          <nav aria-label={t('nav.label')} className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+            <ul className="flex gap-1.5 whitespace-nowrap">
+              {sectionLinks.map(([id, label]) => (
+                <li key={id}>
+                  <a
+                    href={`#${id}`}
+                    className="inline-flex h-8 items-center rounded-full border border-border bg-surface px-3 text-caption text-muted transition-colors hover:border-strong hover:text-fg"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
 
         <CarbonSection ctx={ctx} />
         <RecycledSection ctx={ctx} />
@@ -349,9 +452,9 @@ export default async function PublicPassportPage({ params, searchParams }: { par
 
       {/* ── Footer ──────────────────────────────────────────────────────── */}
       <footer className="border-t border-border bg-surface">
-        <div className="mx-auto grid max-w-[960px] gap-4 px-5 py-8 text-caption text-muted sm:grid-cols-[1fr_auto] sm:px-8">
+        <div className="mx-auto grid max-w-[1040px] gap-6 px-5 py-9 text-caption text-muted sm:grid-cols-[1fr_auto] sm:px-8">
           <div className="grid gap-2">
-            <p className="text-fg">{issuerName}</p>
+            <p className="heading-sm text-fg">{issuerName}</p>
             {contactEmail || website ? (
               <p className="flex flex-wrap gap-x-4">
                 {contactEmail ? (
@@ -376,14 +479,41 @@ export default async function PublicPassportPage({ params, searchParams }: { par
                 ) : null}
               </p>
             ) : null}
-            <p className="text-label text-subtle">{t('footer.regulatory')}</p>
+            <p className="max-w-xl text-label text-subtle">{t('footer.regulatory')}</p>
             <p className="hidden text-label text-subtle print:block">
               {t('footer.printed', { upi, version: body.version })}
             </p>
           </div>
-          {showCredit ? <p className="self-end text-label text-subtle sm:text-right">{t('footer.credit')}</p> : null}
+          {showCredit ? (
+            <div className="flex flex-col gap-2 self-end sm:items-end">
+              <span className="flex items-center gap-2 text-fg">
+                <FeMark size={22} />
+                <Wordmark className="text-[17px]" />
+              </span>
+              <span className="flex items-center gap-2.5 text-subtle">
+                <AeiforoLogo className="h-4" />
+                <span className="h-3 w-px bg-border" aria-hidden />
+                <SmartEsgLogo className="h-4" />
+              </span>
+              <p className="text-label text-subtle sm:text-right">{t('footer.credit')}</p>
+            </div>
+          ) : null}
         </div>
       </footer>
+    </div>
+  )
+}
+
+function HeroFigure({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={cn(
+        'min-w-0 border-border px-5 py-5 max-sm:not-first:border-t sm:px-9 sm:not-first:border-l max-sm:[&:nth-child(3)]:border-l',
+        className,
+      )}
+    >
+      <dt className="mb-2 text-label font-medium text-subtle">{label}</dt>
+      <dd className="text-fg">{children}</dd>
     </div>
   )
 }
@@ -394,6 +524,59 @@ function HeroItem({ label, children, className }: { label: string; children: Rea
       <dt className="text-label text-subtle">{label}</dt>
       <dd className="mt-1 text-body text-fg">{children}</dd>
     </div>
+  )
+}
+
+/**
+ * Verified-signature seal: a static SVG rosette (no motion on first paint).
+ * The ring text repeats the signature scheme; the centre carries the version.
+ */
+function Seal({ valid, version, ring, label }: { valid: boolean; version: number; ring: string; label: string }) {
+  const tone = valid ? 'var(--success)' : 'var(--danger)'
+  const text = `${ring} · ${ring} · `
+  return (
+    <figure className="relative size-[148px]" aria-label={label} role="img">
+      <svg viewBox="0 0 148 148" className="size-full" aria-hidden>
+        <defs>
+          <path id="pp-seal-ring" d="M74,74 m-55,0 a55,55 0 1,1 110,0 a55,55 0 1,1 -110,0" />
+          <radialGradient id="pp-seal-fill" cx="50%" cy="35%" r="70%">
+            <stop offset="0%" stopColor={`color-mix(in oklab, ${tone} 14%, var(--surface))`} />
+            <stop offset="100%" stopColor="var(--surface)" />
+          </radialGradient>
+        </defs>
+        <circle
+          cx="74"
+          cy="74"
+          r="72"
+          fill="url(#pp-seal-fill)"
+          stroke={`color-mix(in oklab, ${tone} 35%, transparent)`}
+        />
+        <circle
+          cx="74"
+          cy="74"
+          r="66"
+          fill="none"
+          stroke={`color-mix(in oklab, ${tone} 22%, transparent)`}
+          strokeDasharray="1 3"
+        />
+        <circle cx="74" cy="74" r="44" fill="var(--surface)" stroke={`color-mix(in oklab, ${tone} 40%, transparent)`} />
+        <text fill={tone} style={{ fontFamily: 'var(--font-mono-stack)', fontSize: '8.2px', letterSpacing: '0.18em' }}>
+          <textPath href="#pp-seal-ring" startOffset="0">
+            {text.toUpperCase()}
+          </textPath>
+        </text>
+      </svg>
+      <div className="absolute inset-0 grid place-items-center">
+        <div className="flex flex-col items-center" style={{ color: tone }}>
+          {valid ? (
+            <ShieldCheck aria-hidden size={26} strokeWidth={1.75} />
+          ) : (
+            <ShieldAlert aria-hidden size={26} strokeWidth={1.75} />
+          )}
+          <span className="mt-1 font-mono text-[11px] font-medium tabular-nums">v{version}</span>
+        </div>
+      </div>
+    </figure>
   )
 }
 

@@ -1,10 +1,25 @@
 import type { HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react'
 import { cn } from '@/lib/cn'
 
-export function Table({ className, children, ...rest }: HTMLAttributes<HTMLTableElement>) {
+export interface TableProps extends HTMLAttributes<HTMLTableElement> {
+  /** row height: compact 36 · default 44 · comfortable 52 */
+  density?: 'compact' | 'default' | 'comfortable'
+  /**
+   * Header sticks under the top bar while the page scrolls. The wrapper then clips
+   * horizontally instead of scrolling, so use it for tables that fit their card.
+   */
+  stickyHeader?: boolean
+}
+
+export function Table({ className, children, density = 'default', stickyHeader = false, ...rest }: TableProps) {
   return (
-    <div className="relative w-full overflow-x-auto">
-      <table className={cn('w-full border-collapse text-left text-sm', className)} {...rest}>
+    <div className={cn('relative w-full', stickyHeader ? 'overflow-x-clip' : 'overflow-x-auto')}>
+      <table
+        data-density={density}
+        data-sticky={stickyHeader || undefined}
+        className={cn('group/table w-full border-separate border-spacing-0 text-left text-[14px]', className)}
+        {...rest}
+      >
         {children}
       </table>
     </div>
@@ -12,18 +27,27 @@ export function Table({ className, children, ...rest }: HTMLAttributes<HTMLTable
 }
 
 export function THead({ className, ...rest }: HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className={cn('border-b border-border bg-surface-2/60', className)} {...rest} />
+  return (
+    <thead
+      className={cn(
+        '[&_th]:border-b [&_th]:border-border [&_th]:bg-surface-2/70',
+        'group-data-[sticky]/table:[&_th]:sticky group-data-[sticky]/table:[&_th]:top-14 group-data-[sticky]/table:[&_th]:z-10 group-data-[sticky]/table:[&_th]:bg-surface-2/90 group-data-[sticky]/table:[&_th]:backdrop-blur',
+        className,
+      )}
+      {...rest}
+    />
+  )
 }
 
 export function TBody({ className, ...rest }: HTMLAttributes<HTMLTableSectionElement>) {
-  return <tbody className={cn('[&>tr:last-child]:border-0', className)} {...rest} />
+  return <tbody className={cn('[&>tr:last-child>td]:border-b-0', className)} {...rest} />
 }
 
 export function TR({ className, ...rest }: HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
       className={cn(
-        'border-b border-border transition-colors hover:bg-surface-2/50 has-[a:focus-visible]:bg-surface-2/60',
+        'transition-colors duration-100 hover:bg-accent-soft/40 has-[a:focus-visible]:bg-accent-soft/50 [&>td]:border-b [&>td]:border-border',
         className,
       )}
       {...rest}
@@ -40,7 +64,7 @@ export function TH({ numeric, className, scope = 'col', ...rest }: THProps) {
     <th
       scope={scope}
       className={cn(
-        'h-10 px-4 text-label font-medium whitespace-nowrap text-subtle first:pl-5 last:pr-5',
+        'h-9 px-4 text-[12px] font-medium tracking-[0.01em] whitespace-nowrap text-subtle first:pl-5 last:pr-5',
         numeric && 'text-right tabular-nums',
         className,
       )}
@@ -58,6 +82,7 @@ export function TD({ numeric, className, ...rest }: TDProps) {
     <td
       className={cn(
         'px-4 py-3 align-middle text-fg first:pl-5 last:pr-5',
+        'group-data-[density=comfortable]/table:py-4 group-data-[density=compact]/table:py-2',
         numeric && 'text-right tabular-nums',
         className,
       )}

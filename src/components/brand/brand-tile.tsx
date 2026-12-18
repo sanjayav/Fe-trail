@@ -77,11 +77,15 @@ export interface BrandTileProps {
   /** wrap the tile in a single link (labelled with the full brand line) */
   href?: string
   className?: string
-  /** hide the credit row (e.g. when the page footer already carries it) */
+  /**
+   * hide the credit row (e.g. when the page footer already carries it).
+   * Default: shown on hero, hidden on compact (the shell footer carries the credits).
+   */
   hideCredits?: boolean
 }
 
-export function BrandTile({ variant = 'hero', href, className, hideCredits = false }: BrandTileProps) {
+export function BrandTile({ variant = 'hero', href, className, hideCredits }: BrandTileProps) {
+  const noCredits = hideCredits ?? variant === 'compact'
   const t = useTranslations('common.brand')
   const reduce = useReducedMotion() ?? false
   const [run, setRun] = useState(0)
@@ -137,12 +141,7 @@ export function BrandTile({ variant = 'hero', href, className, hideCredits = fal
   const isHero = variant === 'hero'
 
   const trail = (
-    <svg
-      viewBox={g.viewBox}
-      className={cn('block w-full overflow-visible', isHero ? 'h-auto' : 'h-5')}
-      fill="none"
-      aria-hidden
-    >
+    <svg viewBox={g.viewBox} className="block h-auto w-full overflow-visible" fill="none" aria-hidden>
       <path ref={guideRef} d={d} stroke="none" />
       {/* resting track */}
       <path
@@ -242,13 +241,15 @@ export function BrandTile({ variant = 'hero', href, className, hideCredits = fal
     transition: { delay, duration: 0.3, ease: [0.16, 1, 0.3, 1] as const },
   })
 
-  const credits = hideCredits ? null : isHero ? (
+  const credits = noCredits ? null : isHero ? (
     <div key={`c-${run}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 text-label">
       <motion.span className="inline-flex items-center gap-2" {...fade(CREDIT_DELAY)}>
         <span className="opacity-60">{t('poweredBy')}</span>
         <AeiforoLogo className="h-5 opacity-90" />
       </motion.span>
-      <span className="h-4 w-px bg-current opacity-20" aria-hidden />
+      <motion.span className="inline-flex" aria-hidden {...fade(CREDIT_DELAY + 0.06)}>
+        <span className="h-4 w-px bg-current opacity-20" />
+      </motion.span>
       <motion.span className="inline-flex items-center gap-2" {...fade(CREDIT_DELAY + 0.12)}>
         <span className="opacity-60">{t('inPartnershipWith')}</span>
         <SmartEsgLogo className="h-5 opacity-90" />
@@ -260,7 +261,9 @@ export function BrandTile({ variant = 'hero', href, className, hideCredits = fal
         <span className="sr-only">{t('poweredBy')} </span>
         <AeiforoLogo className="h-3.5" />
       </motion.span>
-      <span className="h-3 w-px bg-current opacity-30" aria-hidden />
+      <motion.span className="inline-flex" aria-hidden {...fade(CREDIT_DELAY + 0.06)}>
+        <span className="h-3 w-px bg-current opacity-30" />
+      </motion.span>
       <motion.span className="inline-flex" {...fade(CREDIT_DELAY + 0.12)}>
         <span className="sr-only">{t('inPartnershipWith')} </span>
         <SmartEsgLogo className="h-3.5" />
@@ -278,12 +281,14 @@ export function BrandTile({ variant = 'hero', href, className, hideCredits = fal
       {credits}
     </div>
   ) : (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2.5">
-        <FeMark size={30} />
-        <Wordmark className="text-[21px]" />
+        <FeMark size={34} />
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Wordmark className="text-[21px]" />
+          <div className="w-[112px] pl-px">{trail}</div>
+        </div>
       </div>
-      <div className="px-0.5">{trail}</div>
       {credits}
     </div>
   )

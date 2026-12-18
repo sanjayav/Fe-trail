@@ -6,7 +6,9 @@ import {
   FileCheck2,
   History,
   House,
+  FlaskConical,
   Inbox,
+  KeyRound,
   Landmark,
   Layers,
   LayoutDashboard,
@@ -14,6 +16,8 @@ import {
   Network,
   Package,
   Palette,
+  ShieldCheck,
+  Sparkles,
   Truck,
   Users,
   Workflow,
@@ -32,6 +36,8 @@ export interface NavItem {
   icon: LucideIcon
   /** custom active matcher; default: exact for the surface root, prefix otherwise */
   match?: (pathname: string) => boolean
+  /** small chip after the label (label: `shell.nav.badges.<badge>`) */
+  badge?: 'beta'
 }
 export interface NavGroup {
   key: string
@@ -69,7 +75,14 @@ export const NAV: Record<ShellVariant, NavGroup[]> = {
       key: 'data',
       items: [
         { key: 'registry', href: '/console/registry', icon: Layers },
-        { key: 'cbam', href: '/console/cbam', icon: Landmark },
+        {
+          key: 'cbam',
+          href: '/console/cbam',
+          icon: Landmark,
+          match: (p) =>
+            (p === '/console/cbam' || p.startsWith('/console/cbam/')) && !p.startsWith('/console/cbam/copilot'),
+        },
+        { key: 'copilot', href: '/console/cbam/copilot', icon: Sparkles, badge: 'beta' },
       ],
     },
     {
@@ -77,8 +90,10 @@ export const NAV: Record<ShellVariant, NavGroup[]> = {
       items: [
         { key: 'organisation', href: '/console/organisation', icon: Building2 },
         { key: 'team', href: '/console/team', icon: Users },
+        { key: 'access', href: '/console/access', icon: ShieldCheck },
         { key: 'brand', href: '/console/brand', icon: Palette },
         { key: 'audit', href: '/console/audit', icon: History },
+        { key: 'workspace', href: '/console/workspace', icon: FlaskConical },
       ],
     },
   ],
@@ -91,6 +106,7 @@ export const NAV: Record<ShellVariant, NavGroup[]> = {
         { key: 'company', href: '/portal/company', icon: Building2 },
         { key: 'subSuppliers', href: '/portal/sub-suppliers', icon: Network },
         { key: 'team', href: '/portal/team', icon: Users },
+        { key: 'requestAccess', href: '/portal/access', icon: KeyRound },
       ],
     },
   ],

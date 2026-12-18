@@ -4,17 +4,20 @@
   "footer": "Fe Trail · Pilot",
   "surface": {
     "console": "Console",
-    "portal": "Supplier portal",
+    "portal": "Partner portal",
     "admin": "Platform admin"
   },
   "nav": {
     "groups": {
       "overview": "Overview",
       "catalogue": "Catalogue",
-      "data": "Data",
+      "data": "Data & compliance",
       "organisation": "Organisation",
       "workspace": "Workspace",
       "platform": "Platform"
+    },
+    "badges": {
+      "beta": "Beta"
     },
     "home": "Home",
     "passports": "Passports",
@@ -26,12 +29,16 @@
     "processMaps": "Process maps",
     "registry": "Registry",
     "cbam": "CBAM",
+    "copilot": "CBAM Copilot",
     "organisation": "Organisation",
     "team": "Team & roles",
+    "access": "Access Studio",
     "brand": "Brand",
     "audit": "Audit trail",
+    "workspace": "Workspace",
     "company": "Company",
     "subSuppliers": "Sub-suppliers",
+    "requestAccess": "Request access",
     "overview": "Overview",
     "leads": "Leads",
     "tenants": "Tenants",
@@ -45,6 +52,15 @@
   "trial": {
     "badge": "Trial · {days, plural, one {# day left} other {# days left}}",
     "ended": "Trial ended · Upgrade"
+  },
+  "plan": {
+    "sandbox": "Sandbox",
+    "sandboxDays": "Sandbox · {days, plural, one {# day left} other {# days left}}",
+    "full": "Full platform"
+  },
+  "search": {
+    "placeholder": "Search or jump to…",
+    "open": "Open command palette"
   },
   "menu": {
     "title": "Navigation",

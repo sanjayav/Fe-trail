@@ -4,9 +4,9 @@ import type { ActionResult } from '@/lib/action'
 import { cn } from '@/lib/cn'
 
 const control =
-  'w-full rounded-control border border-border bg-surface text-sm text-fg shadow-xs outline-none ' +
+  'w-full rounded-control border border-border bg-surface text-[14px] text-fg shadow-[var(--elev-xs)] outline-none ' +
   'placeholder:text-subtle transition-[border-color,box-shadow] duration-150 ' +
-  'hover:border-strong focus:border-accent focus:ring-3 focus:ring-accent/15 ' +
+  'hover:border-strong focus:border-accent focus:ring-4 focus:ring-accent/12 ' +
   'disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-subtle ' +
   'aria-invalid:border-danger aria-invalid:focus:ring-danger/15'
 

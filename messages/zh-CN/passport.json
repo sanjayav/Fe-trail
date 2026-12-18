@@ -1,14 +1,15 @@
 {
   "meta": {
-    "title": "{product} · {upi} · 产品数字护照",
-    "description": "{issuer}签发的{product}产品数字护照（炉号 {heat}），包含碳足迹、再生含量、质量证明书数据及可验证的数字签名。"
+    "title": "{product} · {upi} · 数字产品护照",
+    "description": "{issuer}签发的{product}数字产品护照（炉号 {heat}），包含碳足迹、再生料含量、质量证明书数据和可验证的数字签名。"
   },
-  "docType": "产品数字护照",
+  "docType": "数字产品护照",
   "seal": {
-    "valid": "已验证护照",
+    "valid": "护照已验证",
     "invalid": "签名验证未通过",
-    "validHint": "已使用发行方公钥完成签名验证",
-    "invalidHint": "签名内容与签名不一致"
+    "validHint": "已用签发方公钥验证签名",
+    "invalidHint": "签名与正文不一致",
+    "ring": "数字签名 · ED25519 · 可验证"
   },
   "lang": {
     "label": "语言",
@@ -17,27 +18,27 @@
   },
   "views": {
     "label": "访问层级",
-    "public": "公开",
-    "customer": "客户",
-    "authority": "监管机构",
-    "demoNote": "每个字段均设有访问层级。客户视图与监管机构视图须使用已授权账户登录后查看。",
-    "customerBanner": "合法利益方视图——向已注册客户及供应链合作伙伴开放",
-    "authorityBanner": "监管机构视图——向发行方及市场监管、海关等主管机构开放完整数据集"
+    "public": "公开视图",
+    "customer": "授权方视图",
+    "authority": "监管视图",
+    "demoNote": "每个字段都设有访问层级，授权方视图和监管视图需使用已授权账号登录查看。",
+    "customerBanner": "授权方视图 · 面向已注册客户和供应链合作伙伴",
+    "authorityBanner": "监管视图 · 面向签发方及市场监管、海关等主管机构，展示完整数据集"
   },
   "banners": {
-    "revokedTitle": "护照已撤销",
-    "revoked": "发行方已撤销本护照。以下数据仅作存档，不得作为依据。",
-    "suspendedTitle": "护照已暂停",
-    "suspended": "发行方正在复核本护照数据，护照暂时停用。"
+    "revokedTitle": "护照已作废",
+    "revoked": "签发方已作废本护照。以下数据仅作存档，不可作为依据。",
+    "suspendedTitle": "护照已停用",
+    "suspended": "签发方正在复核数据，本护照暂时停用。"
   },
   "hero": {
-    "eyebrow": "产品数字护照",
+    "eyebrow": "数字产品护照",
     "grade": "牌号",
     "gradeGb": "对应国标牌号",
     "gradeGbHint": "仅供参考的对应关系，不构成认证声明",
     "form": "产品形态",
     "route": "工艺路线",
-    "upi": "产品唯一标识",
+    "upi": "产品唯一标识（UPI）",
     "heat": "炉号",
     "slab": "板坯号",
     "coil": "卷号",
@@ -70,9 +71,9 @@
   "carbon": {
     "title": "碳足迹",
     "pcfLabel": "产品碳足迹（摇篮到大门）",
-    "unit": "吨二氧化碳当量 / 吨钢",
+    "unit": "吨二氧化碳当量/吨钢",
     "classTitle": "碳绩效等级",
-    "classNote": "欧盟热轧板带碳绩效等级草案，仅供参考，尚未正式通过。",
+    "classNote": "欧盟热轧板带碳绩效等级为草案，仅供参考，尚未正式通过。",
     "classLabel": "{cls} 级",
     "threshold": "< {max}",
     "thresholdLast": "≥ {min}",
@@ -88,20 +89,22 @@
     "cbamSubtitle": "每吨产品的特定隐含排放，依据欧盟 CBAM 法规（EU）2023/956",
     "direct": "直接排放",
     "indirect": "间接排放",
-    "precursor": "前体",
+    "precursor": "前体材料",
     "total": "隐含排放合计",
-    "installation": "设施",
-    "basis": "数据依据",
+    "installation": "装置",
+    "basis": "取值依据",
     "basisActual": "实际值",
-    "basisDefault": "默认值"
+    "basisDefault": "默认值",
+    "unitShort": "tCO₂e/t 钢",
+    "classDraftTag": "草案 · 指示性"
   },
   "recycled": {
-    "title": "再生含量",
-    "total": "再生含量合计",
-    "pre": "消费前废钢",
-    "post": "消费后废钢",
+    "title": "再生料含量",
+    "total": "再生料含量合计",
+    "pre": "加工废钢",
+    "post": "社会废钢",
     "virgin": "原生材料",
-    "eol": "寿命终期",
+    "eol": "报废回收",
     "soc": "关注物质"
   },
   "chemistry": {
@@ -117,14 +120,14 @@
     "value": "实测值"
   },
   "mtc": {
-    "title": "质量证明书 EN 10204 3.1",
+    "title": "质量证明书（EN 10204 3.1）",
     "badge": "EN 10204 3.1",
     "document": "文件",
     "onRequest": "可向生产商索取"
   },
   "identity": {
     "title": "产品标识",
-    "subtitle": "法定产品信息（欧盟 ESPR 钢铁授权法案草案附件七）"
+    "subtitle": "法定产品信息（依据欧盟 ESPR 钢铁授权法案草案附件 VII）"
   },
   "origin": {
     "title": "产地与工艺路线",
@@ -141,7 +144,7 @@
     "pellet_plant": "球团厂",
     "coke_plant": "焦化厂",
     "blast_furnace": "高炉",
-    "dri_plant": "直接还原",
+    "dri_plant": "直接还原厂",
     "bof_shop": "转炉",
     "eaf_shop": "电炉",
     "ladle_furnace": "钢包精炼",
@@ -153,21 +156,21 @@
     "warehouse": "仓库",
     "lab": "检验中心",
     "ferroalloy_plant": "铁合金厂",
-    "other": "场地"
+    "other": "其他"
   },
   "supply": {
     "title": "供应链",
-    "subtitle": "为本护照提供数据的供应商（仅显示名称与国家/地区）",
-    "tier1": "一级 · 直接供应商",
-    "tier2": "二级 · 下级供应商",
-    "empty": "本版本护照未包含供应商数据。"
+    "subtitle": "为本护照提供数据的供应商，仅显示名称和国家或地区",
+    "tier1": "一级供应商 · 直接供货",
+    "tier2": "二级供应商 · 上游来源",
+    "empty": "本版本护照未包含供应商数据"
   },
   "certs": {
     "title": "证书与声明",
     "issuedBy": "发证机构：{issuer}",
     "validUntil": "有效期至 {date}",
     "expired": "已过期",
-    "empty": "暂无引用的证书。",
+    "empty": "暂无关联证书",
     "kinds": {
       "iso_9001": "ISO 9001 · 质量管理体系",
       "iso_14001": "ISO 14001 · 环境管理体系",
@@ -183,12 +186,12 @@
     "subject": {
       "tenant": "企业",
       "product": "产品",
-      "site": "场地"
+      "site": "生产基地"
     }
   },
   "verification": {
     "unverified": "未核验",
-    "self_declared": "自主声明",
+    "self_declared": "自主申报",
     "reviewed": "生产商已审核",
     "third_party_verified": "第三方核查",
     "rejected": "已驳回"
@@ -203,22 +206,22 @@
     "master_data": "主数据"
   },
   "locked": {
-    "legitimate": "仅向具有合法利益的注册客户显示。",
-    "authority": "仅向主管机构显示。",
+    "legitimate": "仅对具有合法利益的注册客户可见",
+    "authority": "仅对主管机构可见",
     "preview": "预览该视图"
   },
   "all": {
     "title": "完整数据集",
-    "summary": "当前视图可见的全部 {count} 个字段",
+    "summary": "当前视图共 {count} 个可见字段",
     "field": "字段",
     "value": "数值",
     "provenance": "来源 · 核验状态"
   },
   "trust": {
-    "title": "完整性与签名验证",
-    "subtitle": "本护照为数字签名文件。任何人都可以验证数据自发行方签名以来未被篡改。",
-    "issuer": "发行方",
-    "did": "发行方 DID",
+    "title": "完整性与签名",
+    "subtitle": "本护照经数字签名。任何人都可以验证数据自签发以来未被篡改。",
+    "issuer": "签发方",
+    "did": "签发方 DID",
     "uscc": "统一社会信用代码",
     "bpnl": "业务伙伴编号（BPNL）",
     "keyId": "签名密钥",
@@ -226,7 +229,7 @@
     "signature": "签名",
     "signedAt": "签名时间",
     "algorithm": "基于 RFC 8785 规范化 JSON 的 Ed25519 签名",
-    "verify": "签名验证",
+    "verify": "验证签名",
     "json": "签名 JSON",
     "previous": "上一版本",
     "changeReason": "本版本变更",
@@ -240,8 +243,11 @@
     "printed": "{upi} 第 {version} 版打印件，以在线护照为准。"
   },
   "notFound": {
-    "title": "未找到护照",
-    "body": "没有与该编码匹配的已发布护照。请检查二维码，或联系生产商获取新链接。",
+    "title": "未找到该护照",
+    "body": "没有与该编号匹配的已发布护照。请核对二维码，或联系生产商获取新链接。",
     "home": "前往 Fe Trail"
+  },
+  "nav": {
+    "label": "目录"
   }
 }

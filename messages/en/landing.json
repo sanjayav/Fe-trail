@@ -2,24 +2,120 @@
   "metaTitle": "Steel digital product passports",
   "nav": {
     "label": "Main",
+    "product": "Product",
     "howItWorks": "How it works",
-    "dataSets": "Data sets",
     "cbam": "CBAM",
     "chinaEu": "China & EU",
     "signIn": "Sign in",
-    "startTrial": "Start free trial"
+    "startFree": "Start free"
   },
   "hero": {
-    "eyebrow": "Steel digital product passports",
+    "badge": "New",
+    "badgeText": "CBAM Copilot is now in Beta",
     "title1": "A passport for",
     "title2": "every tonne of steel.",
     "lead": "Fe Trail turns heat numbers, mill certificates, carbon footprints and supplier declarations into signed, bilingual product passports — ready for EU ESPR, CBAM and your buyers in China and Europe.",
-    "primary": "Start free trial",
-    "secondary": "Sign in",
+    "primary": "Start free",
+    "secondary": "Request a pilot",
+    "note": "Free workspace with sample data. No card required.",
     "facts": {
-      "bilingual": "Bilingual EN / 中文",
+      "bilingual": "English and Chinese, side by side",
       "china": "Runs fully in mainland China",
       "signed": "Ed25519-signed passports"
+    }
+  },
+  "standards": {
+    "label": "Built on the draft EU ESPR steel act, CBAM and EN 10204",
+    "items": {
+      "espr": "ESPR steel act (draft)",
+      "cbam": "CBAM embedded emissions",
+      "en10204": "EN 10204 3.1 / 3.2",
+      "grades": "GB and EN grades",
+      "uscc": "USCC validation",
+      "bpn": "BPN identifiers",
+      "jcs": "JCS canonical JSON",
+      "ed25519": "Ed25519 signatures",
+      "qr": "QR per heat or coil",
+      "tiers": "Three access tiers",
+      "audit": "Append-only audit trail"
+    }
+  },
+  "preview": {
+    "label": "Product preview",
+    "address": "Fe Trail · Console",
+    "greeting": "Good afternoon",
+    "subtitle": "Passports, suppliers and data requests at a glance.",
+    "nav": {
+      "home": "Home",
+      "passports": "Passports",
+      "suppliers": "Suppliers",
+      "tasks": "Data requests",
+      "cbam": "CBAM"
+    },
+    "kpi": {
+      "published": "Published passports",
+      "scans": "Scans · 30 days",
+      "suppliers": "Active suppliers"
+    },
+    "passport": "Passport",
+    "heat": "Heat",
+    "grade": "Grade",
+    "pcf": "Carbon footprint",
+    "recycled": "Recycled content",
+    "signed": "Signed",
+    "class": "Class",
+    "route": "Route"
+  },
+  "bento": {
+    "eyebrow": "Product",
+    "title": "Everything a mill needs to prove what it ships.",
+    "lead": "One workspace for product data, supplier evidence, carbon accounting and the passport your buyers scan.",
+    "passports": {
+      "title": "Signed passports per heat or coil",
+      "body": "One QR code opens a public, customer or authority view. Every version is signed and kept for good.",
+      "classNote": "Indicative classes from the draft ESPR steel act, which has not been adopted."
+    },
+    "network": {
+      "title": "A supplier network that fills itself in",
+      "body": "Invite suppliers and sub-suppliers. Each one sees only the requests you send and the evidence they upload.",
+      "ore": "Iron ore",
+      "pellets": "Pellet plant",
+      "scrap": "Scrap yard",
+      "mill": "Your mill",
+      "buyer": "EU buyer"
+    },
+    "rbac": {
+      "title": "Access control down to the field",
+      "body": "Roles, scopes and expiry dates for every person. Requests, reviews and every change go on the record.",
+      "roles": {
+        "owner": "Owner",
+        "compliance": "Compliance",
+        "supplier": "Supplier",
+        "verifier": "Verifier"
+      },
+      "perms": {
+        "publish": "Publish",
+        "review": "Review",
+        "submit": "Submit"
+      },
+      "granted": "Granted",
+      "denied": "Not granted"
+    },
+    "copilot": {
+      "title": "CBAM Copilot",
+      "beta": "Beta",
+      "body": "Ask about embedded emissions, default values or a missing supplier figure. Answers cite the data behind them.",
+      "question": "Why is heat H26-3K1187 using a default value?",
+      "answer": "The pellet supplier has not submitted its precursor emissions for Q4. The default value applies until it does.",
+      "action": "Send a reminder",
+      "source": "Source: data request, pellet supplier",
+      "disclaimer": "Suggestions are drafts. Review before you file."
+    },
+    "bilingual": {
+      "title": "Bilingual from the first screen",
+      "body": "Every screen, label and public passport in English and Simplified Chinese.",
+      "sampleEn": "Hot-rolled coil",
+      "sampleZh": "热轧卷"
     }
   },
   "how": {
@@ -47,8 +143,9 @@
   "dataSets": {
     "eyebrow": "Data sets",
     "title": "Start lean. Grow to verified.",
-    "lead": "Three versioned data sets grounded in the draft ESPR steel act, EN 10204 and the CBAM template. Each is a strict superset of the one before — published versions never change.",
+    "lead": "Three versioned data sets grounded in the draft ESPR steel act, EN 10204 and the CBAM template. Each one includes everything in the one before, and published versions never change.",
     "version": "Data set",
+    "attributes": "{count} attributes",
     "superset": "Includes everything in {version}"
   },
   "cbam": {
@@ -73,15 +170,15 @@
       },
       "identifiers": {
         "title": "USCC and BPN identifiers",
-        "body": "Validates the 18-character Unified Social Credit Code and mints Catena-X business partner numbers."
+        "body": "Validates the 18-character Unified Social Credit Code and issues business partner numbers for data-space exchange."
       },
       "grades": {
         "title": "GB and EN grades",
         "body": "Q355B beside S355JR, HRB400E beside B500B — the buyer reads the grade they know."
       },
       "china": {
-        "title": "Works in mainland China",
-        "body": "No Google, CDN or third-party runtime calls. Fonts are self-hosted; every page loads behind the firewall."
+        "title": "Hosted where you need it",
+        "body": "Dedicated, isolated environments with Asia-Pacific, EU and China hosting options. No third-party calls at runtime, so every page loads inside mainland China."
       },
       "certificates": {
         "title": "EN 10204 certificates",
@@ -89,21 +186,20 @@
       },
       "tiers": {
         "title": "Access tiers",
-        "body": "Public, legitimate-interest and authority views per field, as the ESPR proposes."
+        "body": "Public, legitimate-interest and authority views per field, as the draft ESPR proposes."
       }
     }
   },
-  "pilots": {
-    "label": "Informed by pilots such as",
-    "note": "Named for the design patterns they published. No affiliation implied."
-  },
   "cta": {
     "title": "Run a pilot on your own heats.",
-    "lead": "Set up your catalogue, invite two suppliers and publish your first signed passport within days.",
-    "primary": "Start free trial",
-    "secondary": "Request the full platform"
+    "lead": "Open a free workspace with sample data today, or let us set up a pilot on your catalogue and two of your suppliers.",
+    "primary": "Start free",
+    "secondary": "Request a pilot"
   },
   "footer": {
+    "tagline": "Digital product passports for steel, from mine to coil.",
+    "product": "Explore",
+    "company": "Get started",
     "rights": "© {year} Aeiforo. All rights reserved."
   }
 }

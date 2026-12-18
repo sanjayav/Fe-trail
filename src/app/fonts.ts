@@ -16,10 +16,11 @@
  */
 import { Geist, Geist_Mono, Newsreader, Noto_Sans_SC, Noto_Serif_SC } from 'next/font/google'
 
+/** Variable weight + optical-size axis: display sizes get the tighter, high-contrast cut. */
 export const serif = Newsreader({
   subsets: ['latin', 'latin-ext'],
-  weight: ['300', '400'],
   style: ['normal', 'italic'],
+  axes: ['opsz'],
   display: 'swap',
   variable: '--font-newsreader',
 })
@@ -47,7 +48,7 @@ export const serifSc = Noto_Serif_SC({
 
 export const sansSc = Noto_Sans_SC({
   subsets: ['latin'],
-  weight: ['400', '500'],
+  weight: ['400', '500', '600'],
   display: 'swap',
   preload: false,
   variable: '--font-sans-sc',

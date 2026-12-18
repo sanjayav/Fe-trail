@@ -91,7 +91,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
         <>
           <div className="mb-8">
             <p className="mb-3 eyebrow">{t('eyebrow')}</p>
-            <h1 className="display-md text-fg">{t('heading')}</h1>
+            <h1 className="page-title text-fg">{t('heading')}</h1>
             <p className="mt-3 text-[15px] leading-relaxed text-muted">{summary}</p>
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-label text-subtle">
               {inv.inviterName ? <span>{t('invitedBy', { name: inv.inviterName })}</span> : null}
@@ -145,7 +145,7 @@ function Notice({
       <span className="mb-5 grid size-11 place-items-center rounded-full border border-border bg-surface-2 text-muted">
         <Icon className="size-5" strokeWidth={1.75} aria-hidden />
       </span>
-      <h1 className="display-sm text-fg">{title}</h1>
+      <h1 className="heading-lg text-fg">{title}</h1>
       <p className="mt-2 text-muted">{body}</p>
       <ButtonLink href="/login" variant="secondary" className="mt-6">
         {cta}

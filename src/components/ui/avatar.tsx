@@ -13,16 +13,49 @@ export function initials(name: string): string {
   return (first + second).toUpperCase()
 }
 
-export function Avatar({ name, size = 'md', className }: { name: string; size?: 'sm' | 'md'; className?: string }) {
+/* Deterministic tint per name — six hues mixed from brand / status tokens. */
+const HUES = [
+  'var(--temper-blue)',
+  'var(--info)',
+  'var(--success)',
+  'var(--hue-violet)',
+  'var(--warning)',
+  'var(--hue-rose)',
+] as const
+
+function hue(name: string): string {
+  let h = 0
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0
+  return HUES[h % HUES.length] ?? HUES[0]
+}
+
+export function Avatar({
+  name,
+  size = 'md',
+  className,
+}: {
+  name: string
+  size?: 'xs' | 'sm' | 'md' | 'lg'
+  className?: string
+}) {
+  const c = hue(name)
   return (
     <span
       aria-hidden
       title={name}
       className={cn(
-        'inline-grid shrink-0 place-items-center rounded-full border border-border bg-surface-2 font-medium text-muted select-none',
-        size === 'sm' ? 'size-6 text-[10px]' : 'size-8 text-[12px]',
+        'inline-grid shrink-0 place-items-center rounded-full font-medium select-none',
+        size === 'xs' && 'size-5 text-[9px]',
+        size === 'sm' && 'size-6 text-[10px]',
+        size === 'md' && 'size-8 text-[12px]',
+        size === 'lg' && 'size-10 text-[14px]',
         className,
       )}
+      style={{
+        color: `color-mix(in oklab, ${c} 78%, var(--fg))`,
+        background: `linear-gradient(160deg, color-mix(in oklab, ${c} 20%, var(--surface)), color-mix(in oklab, ${c} 9%, var(--surface)))`,
+        boxShadow: `inset 0 0 0 1px color-mix(in oklab, ${c} 22%, transparent)`,
+      }}
     >
       {initials(name)}
     </span>

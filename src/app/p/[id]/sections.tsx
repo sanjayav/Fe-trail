@@ -6,6 +6,8 @@ import type { ReactNode } from 'react'
 import {
   BadgeCheck,
   ClipboardCheck,
+  Factory,
+  Mountain,
   FileText,
   Fingerprint,
   Lock,
@@ -31,6 +33,8 @@ export interface SectionCtx {
   /** attribute exists in the body but is hidden by the current view */
   hiddenTier: (key: string) => 'legitimate' | 'authority' | null
   href: (patch: { view?: PassportView; lang?: AppLocale }) => string
+  /** Link to a view: the view itself when this reader may see it, otherwise sign-in with a return path. */
+  viewHref: (view: PassportView) => string
 }
 
 // ─── Primitives ──────────────────────────────────────────────────────────────
@@ -56,12 +60,16 @@ export function Section({
       aria-labelledby={`${id}-h`}
       className={cn('pp-section break-inside-avoid pt-12 sm:pt-16', className)}
     >
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-border pb-3">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
-          <h2 id={`${id}-h`} className="display-sm text-fg">
+          <h2
+            id={`${id}-h`}
+            className="flex items-center gap-2.5 text-[21px] leading-7 font-semibold tracking-[-0.02em] text-fg sm:text-[23px]"
+          >
+            <span aria-hidden className="h-5 w-1 rounded-full bg-[var(--brand)]" />
             {title}
           </h2>
-          {subtitle ? <p className="mt-1 text-caption text-muted">{subtitle}</p> : null}
+          {subtitle ? <p className="mt-1 pl-[14px] text-caption text-muted">{subtitle}</p> : null}
         </div>
         {aside}
       </div>
@@ -122,7 +130,7 @@ export function Locked({
       <Lock aria-hidden size={15} className="shrink-0 text-subtle" />
       <span>{ctx.t(`locked.${tier}`)}</span>
       <a
-        href={ctx.href({ view: tier === 'legitimate' ? 'customer' : 'authority' })}
+        href={ctx.viewHref(tier === 'legitimate' ? 'customer' : 'authority')}
         className="font-medium text-[var(--brand-ink)] underline decoration-1 underline-offset-4 print:hidden"
       >
         {ctx.t('locked.preview')}
@@ -132,7 +140,16 @@ export function Locked({
 }
 
 function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('rounded-card border border-border bg-surface p-5 sm:p-6', className)}>{children}</div>
+  return (
+    <div
+      className={cn(
+        'rounded-card border border-border bg-surface p-5 shadow-[var(--highlight),var(--elev-sm)] sm:p-6 print:shadow-none',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  )
 }
 
 function Label({ children }: { children: ReactNode }) {
@@ -186,39 +203,38 @@ export function CarbonSection({ ctx }: { ctx: SectionCtx }) {
                 <span className="heading-sm text-[var(--brand-ink)]">{t('carbon.classLabel', { cls })}</span>
               ) : null}
             </div>
-            <ol className="flex items-end gap-1" aria-label={t('carbon.classTitle')}>
+            <ol className="flex flex-col gap-1" aria-label={t('carbon.classTitle')}>
               {HRC_CLASS_THRESHOLDS.map((c, i) => {
                 const active = c.cls === cls
                 const prevMax = HRC_CLASS_THRESHOLDS[i - 1]?.max ?? 0
+                const range = Number.isFinite(c.max)
+                  ? t('carbon.threshold', { max: fmtNumber(locale, c.max, 1) })
+                  : t('carbon.thresholdLast', { min: fmtNumber(locale, prevMax, 1) })
                 return (
-                  <li
-                    key={c.cls}
-                    className="flex flex-1 flex-col items-stretch gap-1.5"
-                    aria-current={active ? 'true' : undefined}
-                  >
+                  <li key={c.cls} className="flex items-center gap-3" aria-current={active ? 'true' : undefined}>
+                    {/* EU-label arrow: grows from A to E */}
                     <span
                       className={cn(
-                        'flex items-center justify-center rounded-[4px] font-medium tabular-nums transition-none',
-                        active ? 'h-12 text-[17px] text-[var(--on-brand)]' : 'h-9 text-caption text-fg',
+                        'flex items-center justify-between pr-4 pl-2.5 font-semibold tabular-nums [clip-path:polygon(0_0,calc(100%-11px)_0,100%_50%,calc(100%-11px)_100%,0_100%)]',
+                        active ? 'h-8 text-[15px] text-[var(--on-brand)]' : 'h-6 text-[12.5px] text-fg',
                       )}
                       style={{
+                        width: `${46 + i * 12}%`,
                         background: active
-                          ? 'var(--brand)'
+                          ? 'linear-gradient(90deg, var(--brand), color-mix(in oklab, var(--brand) 80%, var(--fg)))'
                           : `color-mix(in oklab, var(--brand) ${CLASS_TINT[i] ?? 12}%, var(--surface-2))`,
                       }}
                     >
-                      {c.cls}
+                      <span>{c.cls}</span>
+                      <span className={cn('text-[11px] font-medium', active ? 'opacity-90' : 'text-muted')}>
+                        {range}
+                      </span>
                     </span>
-                    <span
-                      className={cn(
-                        'text-center text-[11px] leading-none tabular-nums',
-                        active ? 'text-fg' : 'text-subtle',
-                      )}
-                    >
-                      {Number.isFinite(c.max)
-                        ? t('carbon.threshold', { max: fmtNumber(locale, c.max, 1) })
-                        : t('carbon.thresholdLast', { min: fmtNumber(locale, prevMax, 1) })}
-                    </span>
+                    {active && pcf !== null ? (
+                      <span className="relative inline-flex h-8 items-center rounded-[6px] bg-fg pr-2.5 pl-2 text-[13px] font-semibold text-canvas tabular-nums before:absolute before:top-1/2 before:-left-1.5 before:size-3 before:-translate-y-1/2 before:rotate-45 before:rounded-[2px] before:bg-fg">
+                        <span className="relative">{fmtNumber(locale, pcf, 2, 2)}</span>
+                      </span>
+                    ) : null}
                   </li>
                 )
               })}
@@ -289,13 +305,13 @@ function CbamCard({ ctx }: { ctx: SectionCtx }) {
               <span className="kpi">{fmtNumber(locale, total, 2, 2)}</span>
               <span className="text-label text-muted">t CO₂e/t · {t('carbon.total')}</span>
             </div>
-            <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-sunken" aria-hidden>
+            <div className="mt-3 flex h-3.5 w-full gap-[3px] overflow-hidden rounded-full bg-sunken" aria-hidden>
               {total > 0
                 ? parts.map((p) =>
                     p.v ? (
                       <span
                         key={p.key}
-                        className="h-full"
+                        className="h-full first:rounded-l-full last:rounded-r-full"
                         style={{
                           width: `${(p.v / total) * 100}%`,
                           background: `color-mix(in oklab, var(--brand) ${p.tint}%, var(--surface-2))`,
@@ -688,7 +704,7 @@ export function OriginSection({ ctx }: { ctx: SectionCtx }) {
           </div>
         </dl>
       ) : null}
-      <ol className="relative grid gap-0 sm:flex sm:gap-0 sm:overflow-x-auto sm:pb-2">
+      <ol className="relative grid gap-0 sm:flex sm:gap-0 sm:overflow-x-auto sm:[mask-image:linear-gradient(90deg,#000_92%,transparent)] sm:pb-3 print:[mask-image:none]">
         {steps.map((s, i) => {
           const name =
             s.kind === 'supply' ? fnLabel(s.key, pick(locale, s.name, s.nameZh)) : pick(locale, s.name, s.nameZh)
@@ -696,19 +712,23 @@ export function OriginSection({ ctx }: { ctx: SectionCtx }) {
           return (
             <li
               key={`${s.key}-${i}`}
-              className="relative flex gap-3 pb-5 sm:min-w-[148px] sm:flex-1 sm:flex-col sm:gap-2 sm:pr-4 sm:pb-0"
+              className="relative flex gap-3 pb-5 sm:min-w-[132px] sm:flex-1 sm:flex-col sm:gap-2 sm:pr-4 sm:pb-0"
             >
               <span
                 aria-hidden
-                className="absolute top-3 bottom-0 left-[5px] w-px bg-border sm:top-[5px] sm:right-0 sm:bottom-auto sm:left-3 sm:h-px sm:w-auto"
+                className="absolute top-7 bottom-0 left-[13px] w-px bg-[linear-gradient(to_bottom,var(--border-strong),color-mix(in_oklab,var(--brand)_45%,var(--border)))] sm:top-[13px] sm:right-0 sm:bottom-auto sm:left-7 sm:h-px sm:w-auto sm:bg-[linear-gradient(to_right,var(--border-strong),color-mix(in_oklab,var(--brand)_45%,var(--border)))]"
               />
               <span
                 aria-hidden
                 className={cn(
-                  'relative z-[1] mt-1.5 size-[11px] shrink-0 rounded-full border-2 sm:mt-0',
-                  s.kind === 'supply' ? 'border-strong bg-surface' : 'border-[var(--brand)] bg-surface',
+                  'relative z-[1] grid size-[27px] shrink-0 place-items-center rounded-[8px] ring-1 ring-inset',
+                  s.kind === 'supply'
+                    ? 'bg-surface-2 text-muted ring-border'
+                    : 'bg-[color-mix(in_oklab,var(--brand)_10%,var(--surface))] text-[var(--brand-ink)] ring-[color-mix(in_oklab,var(--brand)_30%,transparent)]',
                 )}
-              />
+              >
+                {s.kind === 'supply' ? <Mountain size={13} strokeWidth={2} /> : <Factory size={13} strokeWidth={2} />}
+              </span>
               <div className="min-w-0">
                 <div className="text-label text-subtle">
                   {s.kind === 'supply' && s.tier ? t('origin.tier', { tier: s.tier }) : t('origin.process')}
@@ -720,11 +740,13 @@ export function OriginSection({ ctx }: { ctx: SectionCtx }) {
             </li>
           )
         })}
-        <li className="relative flex gap-3 sm:min-w-[148px] sm:flex-1 sm:flex-col sm:gap-2">
+        <li className="relative flex gap-3 sm:min-w-[132px] sm:flex-1 sm:flex-col sm:gap-2">
           <span
             aria-hidden
-            className="relative z-[1] mt-1 size-[13px] shrink-0 rounded-full bg-[var(--brand)] sm:mt-0"
-          />
+            className="relative z-[1] grid size-[27px] shrink-0 place-items-center rounded-[8px] bg-[var(--brand)] text-[var(--on-brand)] shadow-[0_4px_14px_-4px_color-mix(in_oklab,var(--brand)_60%,transparent)]"
+          >
+            <BadgeCheck size={14} strokeWidth={2.25} />
+          </span>
           <div className="min-w-0">
             <div className="text-label text-subtle">{t('origin.final')}</div>
             <div className="heading-sm text-fg">{unitLabel}</div>
@@ -952,7 +974,7 @@ export function TrustSection({
     'inline-flex h-9 items-center gap-2 rounded-control px-3.5 text-caption font-medium transition-colors focus-visible:outline-2'
   return (
     <Section id="trust" title={t('trust.title')} subtitle={t('trust.subtitle')}>
-      <div className="grid gap-6 rounded-card border border-border bg-surface p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-6">
+      <div className="grid gap-6 rounded-card border border-border bg-surface p-5 shadow-[var(--highlight),var(--elev-sm)] sm:grid-cols-[minmax(0,1fr)_auto] sm:p-7 print:shadow-none">
         <div className="min-w-0">
           <div
             className={cn(

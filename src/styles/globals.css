@@ -11,12 +11,20 @@
  *   borders   border-border border-strong
  *   accent    bg-accent hover:bg-accent-hover bg-accent-soft ring-ring
  *   status    text-success bg-success-soft (also warning / danger / info)
+ *   viz       bg-viz-1 … bg-viz-5 / text-viz-* (charts only)
  *   fonts     font-serif font-sans font-mono
- *   radius    rounded-card (10px) rounded-control (8px)
- *   shadows   shadow-xs shadow-sm shadow-md shadow-lg
+ *   radius    rounded-card (12px) rounded-control (8px)
+ *   shadows   shadow-xs shadow-sm shadow-md shadow-lg shadow-xl shadow-glow
  *   type      display-xl/lg/md/sm  heading-lg/md/sm  page-title  eyebrow  kpi  text-body  text-label  text-caption
+ *   effects   card-surface card-hover glass grain gradient-border bg-grid bg-dots text-gradient skeleton
+ *   motion    animate-shimmer animate-marquee animate-beam animate-pulse-soft
+ * See docs/DESIGN.md.
  */
 @theme inline {
+  /* Preflight's <code>/<kbd>/<pre> and the html default read these — point them at our stacks. */
+  --default-font-family: var(--font-sans-stack);
+  --default-mono-font-family: var(--font-mono-stack);
+
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -30,10 +38,12 @@
 
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-hi: var(--accent-hi);
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
   --color-ring: var(--ring);
   --color-ember: var(--ember);
+  --color-obsidian: var(--obsidian-0);
 
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
@@ -43,6 +53,12 @@
   --color-danger-soft: var(--danger-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
+
+  --color-viz-1: var(--viz-1);
+  --color-viz-2: var(--viz-2);
+  --color-viz-3: var(--viz-3);
+  --color-viz-4: var(--viz-4);
+  --color-viz-5: var(--viz-5);
 
   --font-serif: var(--font-serif-stack);
   --font-sans: var(--font-sans-stack);
@@ -55,38 +71,96 @@
   --shadow-sm: var(--elev-sm);
   --shadow-md: var(--elev-md);
   --shadow-lg: var(--elev-lg);
+  --shadow-xl: var(--elev-xl);
+  --shadow-glow: var(--elev-glow);
 
   --ease-forge: var(--ease-fe);
+  --ease-spring: var(--ease-spring);
 
-  --text-label: 12px;
+  --text-label: 12.5px;
   --text-label--line-height: 16px;
   --text-caption: 13px;
   --text-caption--line-height: 20px;
-  --text-body: 14px;
+  --text-body: var(--body-size);
   --text-body--line-height: var(--body-leading);
+
+  --animate-shimmer: fe-shimmer 2.4s linear infinite;
+  --animate-marquee: fe-marquee var(--marquee-duration, 40s) linear infinite;
+  --animate-beam: fe-beam var(--beam-duration, 8s) linear infinite;
+  --animate-pulse-soft: fe-pulse 2.4s var(--ease-fe) infinite;
+}
+
+@keyframes fe-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes fe-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-50% - var(--marquee-gap, 2rem) / 2));
+  }
+}
+@keyframes fe-beam {
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes fe-ring {
+  from {
+    stroke-dashoffset: var(--ring-c);
+  }
+}
+@keyframes fe-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes fe-page {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes fe-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
 }
 
 /* ── Type scale ─────────────────────────────────────────────────────────── */
+/* Serif (Newsreader) is reserved for display moments: landing hero, dashboard greeting, passport hero. */
 @utility display-xl {
   font-family: var(--font-serif-stack);
-  font-weight: 300;
-  font-size: calc(56px * var(--display-scale));
-  line-height: 1.04;
+  font-weight: 400;
+  font-size: calc(60px * var(--display-scale));
+  line-height: 1.02;
   letter-spacing: var(--display-tracking);
 }
 @utility display-lg {
   font-family: var(--font-serif-stack);
-  font-weight: 300;
-  font-size: calc(44px * var(--display-scale));
-  line-height: 1.08;
+  font-weight: 400;
+  font-size: calc(46px * var(--display-scale));
+  line-height: 1.06;
   letter-spacing: var(--display-tracking);
 }
 @utility display-md {
   font-family: var(--font-serif-stack);
-  font-weight: 300;
-  font-size: calc(32px * var(--display-scale));
-  line-height: 1.14;
-  letter-spacing: calc(var(--display-tracking) * 0.6);
+  font-weight: 400;
+  font-size: calc(34px * var(--display-scale));
+  line-height: 1.12;
+  letter-spacing: calc(var(--display-tracking) * 0.7);
 }
 @utility display-sm {
   font-family: var(--font-serif-stack);
@@ -97,45 +171,47 @@
 }
 @utility heading-lg {
   font-family: var(--font-sans-stack);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 22px;
   line-height: 28px;
   letter-spacing: var(--heading-tracking);
 }
 @utility heading-md {
   font-family: var(--font-sans-stack);
-  font-weight: 500;
-  font-size: 17px;
+  font-weight: 600;
+  font-size: 16.5px;
   line-height: 24px;
-  letter-spacing: var(--heading-tracking);
+  letter-spacing: calc(var(--heading-tracking) * 0.8);
 }
 @utility heading-sm {
   font-family: var(--font-sans-stack);
-  font-weight: 500;
-  font-size: 14px;
+  font-weight: 600;
+  font-size: 14.5px;
   line-height: 20px;
+  letter-spacing: calc(var(--heading-tracking) * 0.5);
 }
-/* Page titles: serif in English; Chinese console titles use the sans (Song-style serif reads like a government form). */
+/* App page titles: semibold sans, tight tracking (Linear / Vercel). */
 @utility page-title {
-  font-family: var(--font-serif-stack);
-  font-weight: 300;
-  font-size: 32px;
-  line-height: 1.15;
-  letter-spacing: -0.022em;
+  font-family: var(--font-sans-stack);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.18;
+  letter-spacing: -0.026em;
 }
 @utility eyebrow {
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 16px;
-  font-weight: 500;
-  letter-spacing: 0.07em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--subtle);
 }
 @utility kpi {
-  font-size: 32px;
+  font-family: var(--font-sans-stack);
+  font-size: 30px;
   line-height: 1.1;
-  font-weight: 400;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  letter-spacing: -0.032em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -144,7 +220,91 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-card);
-  box-shadow: var(--elev-sm);
+  box-shadow: var(--highlight), var(--elev-sm);
+}
+/* Hover lift for interactive cards (links, clickable tiles). */
+@utility card-hover {
+  transition:
+    box-shadow var(--duration-base) var(--ease-fe),
+    border-color var(--duration-base) var(--ease-fe),
+    transform var(--duration-base) var(--ease-fe);
+  &:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--highlight), var(--elev-md);
+    transform: translateY(-1px);
+  }
+}
+/* Frosted translucent panel (top bar, floating toolbars). */
+@utility glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+}
+/* Film grain overlay; the element needs position (relative/absolute). */
+@utility grain {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: var(--grain);
+    background-size: 120px 120px;
+    opacity: var(--grain-opacity, 0.06);
+    mix-blend-mode: overlay;
+    border-radius: inherit;
+  }
+}
+/* 1px gradient border via mask; override with --gb-from / --gb-to. */
+@utility gradient-border {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      var(--gb-angle, 160deg),
+      var(--gb-from, color-mix(in oklab, var(--accent) 55%, transparent)),
+      var(--gb-via, transparent) 45%,
+      var(--gb-to, color-mix(in oklab, var(--fg) 12%, transparent))
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+}
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px);
+  background-size: var(--grid-size, 40px) var(--grid-size, 40px);
+}
+@utility bg-dots {
+  background-image: radial-gradient(color-mix(in oklab, var(--fg) 16%, transparent) 1px, transparent 1px);
+  background-size: var(--grid-size, 18px) var(--grid-size, 18px);
+}
+@utility text-gradient {
+  background: linear-gradient(180deg, var(--fg) 30%, color-mix(in oklab, var(--fg) 55%, transparent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 0%,
+    color-mix(in oklab, var(--surface-2) 40%, var(--surface)) 40%,
+    var(--surface-2) 80%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+  border-radius: var(--r-control);
 }
 /* Brushed-steel hairline texture for brand panels. */
 @utility steel-texture {
@@ -156,6 +316,9 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
 
 @layer base {
   html {
@@ -166,9 +329,10 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     -webkit-tap-highlight-color: transparent;
+    font-feature-settings: 'cv11' 1;
   }
   body {
-    font-size: 14px;
+    font-size: var(--body-size);
     line-height: var(--body-leading);
     min-height: 100dvh;
   }
@@ -179,10 +343,14 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-  .font-mono,
   code,
-  kbd {
+  kbd,
+  samp,
+  pre,
+  .font-mono {
+    font-family: var(--font-mono-stack);
     font-feature-settings: 'zero' 1;
+    letter-spacing: -0.01em;
   }
   hr {
     border-color: var(--border);
@@ -197,24 +365,30 @@
 }
 
 /*
- * Simplified Chinese: no italics, no uppercase transforms, no tracking, page
- * titles in sans. Deliberately UNLAYERED so these beat Tailwind utilities.
- * (Body line-height 1.71 comes from --body-leading in tokens.css.)
+ * Simplified Chinese: no italics, no uppercase transforms, no tracking.
+ * Deliberately UNLAYERED so these beat Tailwind utilities.
+ * (Body line-height comes from --body-leading in tokens.css.)
  */
 :lang(zh-CN) :is(em, i, .italic) {
   font-style: normal;
 }
 :lang(zh-CN) :is(.uppercase, .eyebrow) {
   text-transform: none;
-  letter-spacing: 0;
+  letter-spacing: 0.02em;
 }
-:lang(zh-CN) :is([class*='tracking-'], .heading-lg, .heading-md, .page-title) {
+:lang(zh-CN) .eyebrow {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+:lang(zh-CN) :is([class*='tracking-'], .heading-lg, .heading-md, .page-title, .kpi) {
   letter-spacing: 0;
 }
 :lang(zh-CN) .page-title {
-  font-family: var(--font-sans-stack);
-  font-weight: 500;
   font-size: 26px;
+}
+/* Latin identifiers keep their own tracking inside Chinese pages. */
+:lang(zh-CN) .font-mono {
+  letter-spacing: -0.01em;
 }
 
 /* Honour reduced motion everywhere (motion/react also gets reducedMotion="user"). */

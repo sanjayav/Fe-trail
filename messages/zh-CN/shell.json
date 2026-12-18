@@ -1,50 +1,66 @@
 {
-  "skip": "跳至正文",
-  "breadcrumb": "导航路径",
+  "skip": "跳到正文",
+  "breadcrumb": "当前位置",
   "footer": "Fe Trail · 试点版",
   "surface": {
     "console": "控制台",
-    "portal": "供应商门户",
+    "portal": "合作方门户",
     "admin": "平台管理"
   },
   "nav": {
     "groups": {
       "overview": "概览",
-      "catalogue": "产品目录",
-      "data": "数据",
-      "organisation": "组织",
+      "catalogue": "产品与供应链",
+      "data": "数据与合规",
+      "organisation": "企业管理",
       "workspace": "工作台",
       "platform": "平台"
     },
-    "home": "首页",
-    "passports": "产品护照",
+    "badges": {
+      "beta": "Beta"
+    },
+    "home": "工作台",
+    "passports": "数字护照",
     "production": "生产追溯",
-    "tasks": "数据任务",
-    "products": "产品",
+    "tasks": "填报任务",
+    "products": "产品目录",
     "suppliers": "供应商",
     "masterData": "主数据",
     "processMaps": "工艺流程",
-    "registry": "数据登记簿",
-    "cbam": "CBAM",
-    "organisation": "组织信息",
-    "team": "团队与角色",
-    "brand": "品牌",
-    "audit": "审计追踪",
-    "company": "公司信息",
-    "subSuppliers": "下级供应商",
+    "registry": "数据台账",
+    "cbam": "CBAM 申报",
+    "copilot": "CBAM 智能助手",
+    "organisation": "企业信息",
+    "team": "成员与权限",
+    "access": "权限中心",
+    "brand": "护照品牌",
+    "audit": "操作日志",
+    "workspace": "工作空间",
+    "company": "企业信息",
+    "subSuppliers": "二级供应商",
+    "requestAccess": "权限申请",
     "overview": "概览",
     "leads": "销售线索",
     "tenants": "租户",
-    "activity": "动态"
+    "activity": "平台动态"
   },
   "crumbs": {
     "new": "新建",
-    "process": "工艺流程",
+    "process": "工艺流程图",
     "detail": "详情"
   },
   "trial": {
-    "badge": "试用 · 剩余 {days} 天",
-    "ended": "试用已结束 · 升级"
+    "badge": "试用剩余 {days} 天",
+    "ended": "试用已结束 · 升级正式版"
+  },
+  "plan": {
+    "sandbox": "体验空间",
+    "sandboxDays": "体验空间 · 剩余 {days} 天",
+    "full": "正式版"
+  },
+  "search": {
+    "placeholder": "搜索或跳转…",
+    "open": "打开命令面板"
   },
   "menu": {
     "title": "导航",
@@ -52,21 +68,21 @@
     "close": "关闭导航"
   },
   "user": {
-    "menu": "账户菜单",
+    "menu": "账号菜单",
     "signOut": "退出登录",
-    "signedInAs": "当前登录"
+    "signedInAs": "当前账号"
   },
   "locale": {
     "label": "语言"
   },
   "theme": {
-    "toDark": "切换至深色主题",
-    "toLight": "切换至浅色主题"
+    "toDark": "切换到深色模式",
+    "toLight": "切换到浅色模式"
   },
   "admin": {
     "owner": "Aeiforo",
-    "ownerSub": "平台所有方",
-    "partner": "SmartESG 合作伙伴视图",
+    "ownerSub": "平台方",
+    "partner": "SmartESG 合作伙伴",
     "partnerSub": "中国区合作伙伴"
   }
 }

@@ -1,12 +1,13 @@
 /*
- * Fe Trail design tokens (plan §5.1).
+ * Fe Trail design tokens (plan §5.1, docs/DESIGN.md "Obsidian shell").
  *
  * Raw tokens live here as plain CSS custom properties; globals.css maps them to
  * Tailwind v4 utilities via `@theme inline`. Components never use raw hex —
  * always the utilities (bg-surface, text-muted, border-border …) or var(--*).
  *
  * Light is the default theme. Dark ("Obsidian") is opt-in via [data-theme=dark]
- * on <html> (theme toggle) or on any subtree (e.g. the login brand panel).
+ * on <html> (theme toggle) or on any subtree (sidebar rail, login brand panel,
+ * landing bands). The rail is ALWAYS obsidian, in both themes.
  */
 
 :root {
@@ -27,33 +28,41 @@
   --steel-850: #1b1e24;
   --steel-900: #13161b;
   --steel-950: #0b0d11;
+  /* Obsidian: the rail / brand-panel black, a hair bluer than steel-950 (DESIGN.md §Palette). */
+  --obsidian-0: #07090d;
+  --obsidian-1: #0c0f15;
+  --obsidian-2: #131721;
 
   /* ── Brand ─────────────────────────────────────────────────────────────── */
   /* "Temper Blue": oxide colour of steel tempered at ~300 °C. Actions, selection, focus only. */
   --temper-blue: #2d5bd0;
   --temper-blue-hover: #2249a6;
+  --temper-blue-hi: #4a76e6; /* gradient top of the primary button */
   --temper-blue-dark: #7e9cf2;
   --temper-blue-dark-hover: #9bb3f5;
-  /* "Forge ember": logo mark ONLY. */
+  /* "Forge ember": logo mark and tiny brand moments only (ember dot, beam head). */
   --ember: #e8622c;
 
   /* ── Semantic: light ───────────────────────────────────────────────────── */
-  --canvas: var(--steel-25);
+  /* Canvas carries 2 % Temper Blue so white cards lift off it (DESIGN.md §Surfaces). */
+  --canvas: color-mix(in oklab, var(--temper-blue) 2.5%, #f6f7f9);
   --surface: var(--steel-0);
   --surface-2: var(--steel-50);
   --sunken: var(--steel-75);
-  --fg: var(--steel-950);
-  --muted: var(--steel-600);
-  --subtle: var(--steel-500);
-  --border: var(--steel-150);
+  --fg: #0d1117;
+  --muted: #4b5262;
+  --subtle: #687080;
+  --border: color-mix(in oklab, var(--steel-150) 97%, var(--temper-blue));
   --border-strong: var(--steel-200);
   --overlay: rgb(11 13 17 / 0.42);
 
   --accent: var(--temper-blue);
   --accent-hover: var(--temper-blue-hover);
+  --accent-hi: var(--temper-blue-hi);
   --accent-fg: var(--steel-0);
   --accent-soft: color-mix(in oklab, var(--accent) 9%, transparent);
   --ring: color-mix(in oklab, var(--accent) 55%, transparent);
+  --glow: color-mix(in oklab, var(--accent) 34%, transparent);
 
   --success: #12734f;
   --warning: #9a5b00;
@@ -64,48 +73,78 @@
   --danger-soft: color-mix(in oklab, var(--danger) 9%, transparent);
   --info-soft: color-mix(in oklab, var(--info) 10%, transparent);
 
+  /* Data-viz series (charts only; always paired with labels). */
+  --viz-1: var(--temper-blue);
+  --viz-2: #5f86e8;
+  --viz-3: #9db5f2;
+  --viz-4: #0e6b85;
+  --viz-5: #12734f;
+  /* Avatar tints only (deterministic per name; never status). */
+  --hue-violet: #7a5af5;
+  --hue-rose: #c2417a;
+
   /* ── Shape, depth, motion ─────────────────────────────────────────────── */
-  --r-card: 10px;
+  --r-card: 12px;
   --r-control: 8px;
-  --elev-xs: 0 1px 0 rgb(11 13 17 / 0.03);
-  --elev-sm: 0 1px 2px rgb(11 13 17 / 0.04), 0 1px 1px rgb(11 13 17 / 0.02);
-  --elev-md: 0 8px 24px -8px rgb(11 13 17 / 0.12), 0 2px 6px -2px rgb(11 13 17 / 0.06);
-  --elev-lg: 0 24px 64px -16px rgb(11 13 17 / 0.22), 0 4px 12px -4px rgb(11 13 17 / 0.08);
+  --r-pill: 999px;
+  /* 1px top highlight that makes white surfaces read as lit from above. */
+  --highlight: inset 0 1px 0 rgb(255 255 255 / 0.85);
+  --elev-xs: 0 1px 1px rgb(13 17 23 / 0.04);
+  --elev-sm: 0 1px 2px rgb(13 17 23 / 0.05), 0 1px 3px -1px rgb(13 17 23 / 0.04);
+  --elev-md:
+    0 1px 2px rgb(13 17 23 / 0.04), 0 6px 16px -6px rgb(13 17 23 / 0.1), 0 12px 32px -12px rgb(13 17 23 / 0.08);
+  --elev-lg:
+    0 2px 4px rgb(13 17 23 / 0.04), 0 16px 40px -12px rgb(13 17 23 / 0.16), 0 32px 64px -24px rgb(13 17 23 / 0.14);
+  --elev-xl:
+    0 4px 8px rgb(13 17 23 / 0.04), 0 28px 64px -16px rgb(13 17 23 / 0.24), 0 60px 120px -40px rgb(23 45 110 / 0.22);
+  --elev-glow: 0 1px 2px rgb(13 17 23 / 0.12), 0 6px 18px -6px var(--glow);
   --ease-fe: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
   --duration-fast: 150ms;
   --duration-base: 200ms;
+  --duration-slow: 420ms;
+
+  /* Glass (top bar, floating panels). */
+  --glass-bg: color-mix(in oklab, var(--surface) 72%, transparent);
+  --glass-border: color-mix(in oklab, var(--fg) 7%, transparent);
+
+  /* Grain: 120×120 fractal-noise SVG, inline (no network). */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
 
   /* ── Type (overridden for zh-CN below) ────────────────────────────────── */
-  --body-leading: 1.57;
-  --display-tracking: -0.035em;
+  --body-size: 14.5px;
+  --body-leading: 1.6;
+  --display-tracking: -0.03em;
   --display-scale: 1;
-  --heading-tracking: -0.011em;
+  --heading-tracking: -0.018em;
   --font-serif-stack: var(--font-newsreader), var(--font-serif-sc), 'Songti SC', 'STSong', Georgia, serif;
   --font-sans-stack:
     var(--font-geist), var(--font-sans-sc), 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
-  --font-mono-stack: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-mono-stack: var(--font-geist-mono), 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
 
   color-scheme: light;
 }
 
 /* ── Obsidian (dark) ────────────────────────────────────────────────────── */
 [data-theme='dark'] {
-  --canvas: var(--steel-950);
-  --surface: var(--steel-900);
-  --surface-2: #1a1d23;
-  --sunken: #0e1014;
-  --fg: #f2f3f5;
-  --muted: #c3c8d1;
-  --subtle: #9aa2af;
-  --border: #23272f;
-  --border-strong: #343944;
+  --canvas: var(--obsidian-0);
+  --surface: var(--obsidian-1);
+  --surface-2: var(--obsidian-2);
+  --sunken: #05070a;
+  --fg: #eef0f4;
+  --muted: #b9bfca;
+  --subtle: #8c94a3;
+  --border: rgb(255 255 255 / 0.075);
+  --border-strong: rgb(255 255 255 / 0.13);
   --overlay: rgb(0 0 0 / 0.6);
 
   --accent: var(--temper-blue-dark);
   --accent-hover: var(--temper-blue-dark-hover);
+  --accent-hi: #a9bff7;
   --accent-fg: var(--steel-950);
   --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
   --ring: color-mix(in oklab, var(--accent) 60%, transparent);
+  --glow: color-mix(in oklab, var(--accent) 30%, transparent);
 
   /* AA on Obsidian surfaces */
   --success: #4cc38a;
@@ -117,18 +156,30 @@
   --danger-soft: color-mix(in oklab, var(--danger) 14%, transparent);
   --info-soft: color-mix(in oklab, var(--info) 14%, transparent);
 
-  /* Dark mode uses lighter surfaces instead of shadows. */
+  --viz-1: var(--temper-blue-dark);
+  --viz-2: #5f86e8;
+  --viz-3: #3b5fb8;
+  --viz-4: #56b8d3;
+  --viz-5: #4cc38a;
+
+  /* Dark mode: lighter surfaces + a faint top highlight instead of drop shadows. */
+  --highlight: inset 0 1px 0 rgb(255 255 255 / 0.05);
   --elev-xs: 0 0 0 transparent;
-  --elev-sm: 0 0 0 transparent;
+  --elev-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --elev-md: 0 12px 32px -12px rgb(0 0 0 / 0.6);
   --elev-lg: 0 28px 72px -20px rgb(0 0 0 / 0.75);
+  --elev-xl: 0 40px 100px -24px rgb(0 0 0 / 0.8);
+  --elev-glow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px -8px var(--glow);
+
+  --glass-bg: color-mix(in oklab, var(--canvas) 70%, transparent);
+  --glass-border: rgb(255 255 255 / 0.07);
 
   color-scheme: dark;
 }
 
 /* ── Simplified Chinese typography ──────────────────────────────────────── */
 :lang(zh-CN) {
-  --body-leading: 1.71;
+  --body-leading: 1.72;
   --display-tracking: 0;
   --display-scale: 0.88;
   --heading-tracking: 0;

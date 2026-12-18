@@ -51,7 +51,7 @@ function Panel({
       {open ? (
         <div className={cn('fixed inset-0 z-50 flex', isSheet ? 'justify-end' : 'items-center justify-center p-4')}>
           <motion.div
-            className="absolute inset-0 bg-overlay backdrop-blur-[2px]"
+            className="absolute inset-0 bg-overlay backdrop-blur-[6px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -67,10 +67,13 @@ function Panel({
             aria-describedby={description ? descId : undefined}
             tabIndex={-1}
             className={cn(
-              'relative flex w-full flex-col border-border bg-surface shadow-lg outline-none',
+              'relative flex w-full flex-col border-border bg-surface shadow-xl outline-none',
               isSheet
                 ? cn('h-full border-l', sheetWidth[size])
-                : cn('max-h-[min(88dvh,760px)] rounded-card border', dialogWidth[size]),
+                : cn(
+                    'max-h-[min(88dvh,760px)] rounded-[14px] border shadow-[var(--highlight),var(--elev-xl)]',
+                    dialogWidth[size],
+                  ),
               className,
             )}
             initial={isSheet ? { x: '100%' } : { opacity: 0, scale: 0.98, y: 6 }}

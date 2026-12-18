@@ -102,12 +102,20 @@ export function LoginForm({ showDemo, next, notice }: { showDemo: boolean; next?
 
       {showDemo ? <DemoAccounts filled={filled} onFill={fill} /> : null}
 
-      <p className="text-center text-caption text-muted">
-        {t('noAccount')}{' '}
-        <Link href="/trial" className="font-medium text-accent underline-offset-4 hover:underline">
-          {t('requestAccess')} →
-        </Link>
-      </p>
+      <div className="flex flex-col items-center gap-1.5 text-center text-caption text-muted">
+        <p>
+          {t('signupPrompt')}{' '}
+          <Link href="/signup" className="font-medium text-accent underline-offset-4 hover:underline">
+            {t('signupLink')} →
+          </Link>
+        </p>
+        <p className="text-label text-subtle">
+          {t('noAccount')}{' '}
+          <Link href="/trial" className="font-medium text-muted underline-offset-4 hover:text-fg hover:underline">
+            {t('requestAccess')}
+          </Link>
+        </p>
+      </div>
     </div>
   )
 }

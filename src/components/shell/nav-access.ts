@@ -19,10 +19,14 @@ const CONSOLE_ACCESS: Record<string, Permission[] | null> = {
   processMaps: ['process.edit'],
   registry: ['data.review', 'compliance.view', 'audit.read', 'product.manage'],
   cbam: ['compliance.view'],
+  copilot: ['compliance.view', 'product.manage'],
   organisation: ['org.manage', 'team.manage'],
   team: ['team.manage'],
+  access: ['team.manage', 'org.manage'],
   brand: ['brand.manage'],
   audit: ['audit.read'],
+  // sandbox / pilot tenants only — see consoleNavAllowed
+  workspace: null,
 }
 
 const PORTAL_ACCESS: Record<string, Permission[] | null> = {
@@ -31,6 +35,7 @@ const PORTAL_ACCESS: Record<string, Permission[] | null> = {
   company: null,
   subSuppliers: ['supplier.invite'],
   team: ['team.manage'],
+  requestAccess: null,
 }
 
 // can() without a scope means "anywhere": a product-scoped grant counts.
@@ -42,7 +47,27 @@ function allowed(ctx: TenantCtx, map: Record<string, Permission[] | null>): stri
     .map(([key]) => key)
 }
 
-export const consoleNavAllowed = (ctx: TenantCtx): string[] => allowed(ctx, CONSOLE_ACCESS)
+/** Tenant kind, read defensively (`kind` lands on TenantCtx with the sandbox work). */
+export function tenantKind(tenant: TenantCtx['tenant']): 'sandbox' | 'pilot' | 'customer' | null {
+  const k: unknown = 'kind' in tenant ? (tenant as { kind?: unknown }).kind : undefined
+  return k === 'sandbox' || k === 'pilot' || k === 'customer' ? k : null
+}
+
+/** Whole days until a sandbox workspace expires, or null. */
+export function sandboxDaysLeft(tenant: TenantCtx['tenant'], now: Date = new Date()): number | null {
+  const raw: unknown = 'expiresAt' in tenant ? (tenant as { expiresAt?: unknown }).expiresAt : undefined
+  if (!raw) return null
+  const at = raw instanceof Date ? raw : new Date(String(raw))
+  if (Number.isNaN(at.getTime())) return null
+  return Math.max(0, Math.ceil((at.getTime() - now.getTime()) / 86_400_000))
+}
+
+export const consoleNavAllowed = (ctx: TenantCtx): string[] => {
+  const kind = tenantKind(ctx.tenant)
+  const keys = allowed(ctx, CONSOLE_ACCESS)
+  // Workspace settings (sample data, reset, expiry) only exist for sandbox and pilot tenants.
+  return kind === 'sandbox' || kind === 'pilot' ? keys : keys.filter((k) => k !== 'workspace')
+}
 export const portalNavAllowed = (ctx: TenantCtx): string[] => allowed(ctx, PORTAL_ACCESS)
 
 /** Whole days left in the trial (0 when ended), or null when not on a trial. */
@@ -50,4 +75,19 @@ export function trialDaysLeft(tenant: TenantCtx['tenant'], now: Date = new Date(
   if (tenant.plan !== 'trial' || !tenant.trialEndsAt) return null
   const ms = new Date(tenant.trialEndsAt).getTime() - now.getTime()
   return Math.max(0, Math.ceil(ms / 86_400_000))
+}
+
+/** Sandbox fields for <SandboxBanner>, read defensively from the tenant context. */
+export function sandboxFields(tenant: TenantCtx['tenant']): {
+  kind: 'sandbox' | 'pilot' | 'customer'
+  expiresAt: Date | null
+  sampleDataLoadedAt: Date | null
+} {
+  const t = tenant as unknown as Record<string, unknown>
+  const asDate = (v: unknown): Date | null => (v instanceof Date ? v : typeof v === 'string' ? new Date(v) : null)
+  return {
+    kind: tenantKind(tenant) ?? 'pilot',
+    expiresAt: asDate(t.expiresAt),
+    sampleDataLoadedAt: asDate(t.sampleDataLoadedAt),
+  }
 }

@@ -1,7 +1,8 @@
 import { and, eq } from 'drizzle-orm'
 import { getLocale } from 'next-intl/server'
 import type { ReactNode } from 'react'
-import { portalNavAllowed } from '@/components/shell/nav-access'
+import { SandboxBanner } from '@/components/sandbox'
+import { portalNavAllowed, sandboxFields } from '@/components/shell/nav-access'
 import { PortalShell } from '@/components/shell/portal-shell'
 import { pick } from '@/lib/i18n-text'
 import { requirePortal } from '@/server/auth/session'
@@ -28,6 +29,7 @@ export default async function PortalLayout({ children }: { children: ReactNode }
       user={{ name: ctx.name, email: ctx.email }}
       party={{ name: partyName, producerName }}
       allowed={portalNavAllowed(ctx)}
+      banner={<SandboxBanner tenant={sandboxFields(ctx.tenant)} />}
     >
       {children}
     </PortalShell>

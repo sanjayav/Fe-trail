@@ -1,11 +1,11 @@
 {
   "app": {
     "name": "Fe Trail",
-    "product": "钢铁产品数字护照",
-    "description": "面向钢厂、供应商与客户的钢铁产品数字护照平台，满足欧盟 ESPR、CBAM 与 EN 10204 要求。",
-    "credit": "Fe Trail —— 技术支持 Aeiforo，合作伙伴 SmartESG。",
+    "product": "钢铁数字产品护照",
+    "description": "面向钢厂、供应商与客户的钢铁数字产品护照平台，覆盖欧盟 ESPR、CBAM 与 EN 10204 要求。",
+    "credit": "Fe Trail · 由 Aeiforo 提供技术支持 · 合作伙伴 SmartESG",
     "legal": "Fe Trail 为 Aeiforo 旗下产品，与 SmartESG 合作提供。",
-    "issuedOn": "由 Fe Trail 签发 · 技术支持 Aeiforo · 合作伙伴 SmartESG",
+    "issuedOn": "由 Fe Trail 签发 · Aeiforo 技术支持 · 合作伙伴 SmartESG",
     "freeTrial": "免费试用"
   },
   "brand": {
@@ -22,11 +22,11 @@
   "status": {
     "draft": "草稿",
     "in_review": "审核中",
-    "approved": "已批准",
+    "approved": "已通过",
     "published": "已发布",
-    "suspended": "已暂停",
-    "revoked": "已撤销",
-    "open": "待处理",
+    "suspended": "已停用",
+    "revoked": "已作废",
+    "open": "待填报",
     "submitted": "已提交",
     "accepted": "已通过",
     "rejected": "已驳回",
@@ -35,15 +35,15 @@
     "active": "已启用",
     "new": "新线索",
     "contacted": "已联系",
-    "qualified": "已确认意向",
+    "qualified": "意向明确",
     "trial_provisioned": "已开通试用",
     "converted": "已转化",
     "lost": "已流失",
     "unverified": "未核验",
-    "self_declared": "自我声明",
+    "self_declared": "自主声明",
     "reviewed": "已审核",
-    "third_party_verified": "第三方已核查",
-    "pending": "待定",
+    "third_party_verified": "已第三方核查",
+    "pending": "待处理",
     "expired": "已过期",
     "inactive": "未启用",
     "archived": "已归档",
@@ -70,14 +70,14 @@
     "import": "导入",
     "invite": "邀请",
     "assign": "分配",
-    "delegate": "委派",
-    "approve": "批准",
+    "delegate": "转派",
+    "approve": "通过",
     "reject": "驳回",
     "publish": "发布",
     "sign": "签署",
     "revise": "修订",
-    "suspend": "暂停",
-    "revoke": "撤销",
+    "suspend": "停用",
+    "revoke": "作废",
     "copy": "复制",
     "copied": "已复制",
     "download": "下载",
@@ -89,7 +89,7 @@
     "retry": "重试",
     "refresh": "刷新",
     "more": "更多",
-    "showMore": "展开",
+    "showMore": "展开更多",
     "showLess": "收起",
     "seeAll": "查看全部",
     "preview": "预览",
@@ -133,8 +133,8 @@
     "products": "产品",
     "supplier": "供应商",
     "suppliers": "供应商",
-    "site": "厂区",
-    "sites": "厂区",
+    "site": "生产基地",
+    "sites": "生产基地",
     "grade": "牌号",
     "standard": "标准",
     "route": "工艺路线",
@@ -144,7 +144,7 @@
     "value": "数值",
     "unit": "单位",
     "source": "来源",
-    "evidence": "证明材料",
+    "evidence": "佐证材料",
     "verification": "核验状态",
     "tier": "访问层级",
     "heatNumber": "炉号",
@@ -168,25 +168,25 @@
   },
   "tiers": {
     "public": "公开",
-    "legitimate": "合法利益方",
-    "authority": "主管机构",
-    "publicHint": "任何扫描护照的人均可查看。",
-    "legitimateHint": "客户、回收商等具有合法利益的相关方可查看。",
-    "authorityHint": "仅限市场监管与海关等主管机构查看。"
+    "legitimate": "授权方",
+    "authority": "监管机构",
+    "publicHint": "扫码即可查看。",
+    "legitimateHint": "客户、回收商等授权方可查看。",
+    "authorityHint": "仅限市场监管、海关等监管机构查看。"
   },
   "sources": {
     "manual": "手工录入",
     "supplier": "供应商",
     "lab": "实验室",
-    "calculation": "计算得出",
+    "calculation": "系统计算",
     "erp": "ERP / MES",
     "default": "默认值"
   },
   "verification": {
     "unverified": "未核验",
-    "self_declared": "自我声明",
+    "self_declared": "自主声明",
     "reviewed": "已审核",
-    "third_party_verified": "第三方已核查",
+    "third_party_verified": "已第三方核查",
     "rejected": "已驳回",
     "verifiedBy": "由 {name} 核验",
     "reviewedOn": "审核于 {date}"
@@ -277,15 +277,15 @@
     "attributes": "{count} 项属性",
     "v1_0": {
       "name": "法规最低要求",
-      "summary": "欧盟 ESPR 钢铁授权法案草案要求的型号级数据：标识、牌号、工艺路线、产地、碳足迹与等级、再生含量、关注物质。"
+      "summary": "欧盟 ESPR 钢铁授权法案（草案）要求的型号级数据：标识、牌号、工艺路线、产地、碳足迹与碳绩效等级、再生料含量、关注物质。"
     },
     "v1_5": {
       "name": "批次级 · CBAM 就绪",
-      "summary": "增加炉号级追溯、EN 10204 3.1 质量证明书、消费前/后废钢占比及 CBAM 隐含排放。"
+      "summary": "增加炉号级追溯、EN 10204 3.1 质量证明书、加工废钢与社会废钢占比，以及 CBAM 隐含排放。"
     },
     "v2_0": {
       "name": "多级供应链 · 第三方核查",
-      "summary": "增加供应商及下级供应商声明、原材料产地、排放范围拆分及第三方核查。"
+      "summary": "增加供应商与二级供应商声明、原材料产地、排放范围拆分及第三方核查。"
     }
   },
   "validation": {
@@ -301,7 +301,7 @@
     "passwordMismatch": "两次输入的密码不一致。"
   },
   "errors": {
-    "generic": "出现问题，请重试。",
+    "generic": "操作失败，请重试。",
     "forbidden": "您没有执行此操作的权限。",
     "notFound": "未找到相关内容。",
     "network": "网络异常，请检查网络连接后重试。",
@@ -317,7 +317,7 @@
     "uploaded": "已上传"
   },
   "empty": {
-    "noResults": "暂无结果",
+    "noResults": "无匹配结果",
     "noResultsHint": "请尝试其他关键词或清除筛选条件。",
     "nothingYet": "暂无内容"
   },
@@ -336,11 +336,11 @@
     "range": "第 {from}–{to} 条，共 {total} 条"
   },
   "confirm": {
-    "title": "确定要继续吗？",
-    "irreversible": "此操作无法撤销。"
+    "title": "确认继续？",
+    "irreversible": "此操作不可撤销。"
   },
   "units": {
-    "tco2e_t": "吨 CO₂e/吨",
+    "tco2e_t": "吨二氧化碳当量/吨",
     "percent": "%",
     "mpa": "MPa",
     "tonnes": "吨"

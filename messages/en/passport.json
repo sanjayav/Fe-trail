@@ -8,7 +8,8 @@
     "valid": "Verified passport",
     "invalid": "Signature check failed",
     "validHint": "Signature verified against the issuer's public key",
-    "invalidHint": "The signed body does not match the signature"
+    "invalidHint": "The signed body does not match the signature",
+    "ring": "Signed · Ed25519 · Verifiable"
   },
   "lang": {
     "label": "Language",
@@ -93,7 +94,9 @@
     "installation": "Installation",
     "basis": "Basis",
     "basisActual": "Actual values",
-    "basisDefault": "Default values"
+    "basisDefault": "Default values",
+    "unitShort": "t CO₂e / t steel",
+    "classDraftTag": "Draft, indicative"
   },
   "recycled": {
     "title": "Recycled content",
@@ -243,5 +246,8 @@
     "title": "Passport not found",
     "body": "No published passport matches this code. Check the QR code or ask the producer for a new link.",
     "home": "Go to Fe Trail"
+  },
+  "nav": {
+    "label": "Sections"
   }
 }

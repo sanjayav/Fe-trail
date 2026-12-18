@@ -31,7 +31,11 @@ export function Progress({ value, max = 100, tone = 'accent', label, className }
       className={cn('h-1.5 w-full overflow-hidden rounded-full bg-surface-2 ring-1 ring-border ring-inset', className)}
     >
       <div
-        className={cn('h-full rounded-full transition-[width] duration-300 ease-forge', fill[tone])}
+        className={cn(
+          'h-full origin-left rounded-full bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.28))] transition-[width] duration-500 ease-forge',
+          '[animation:fe-grow-x_0.9s_var(--ease-fe)_both] motion-reduce:[animation:none]',
+          fill[tone],
+        )}
         style={{ width: `${pct}%` }}
       />
     </div>
