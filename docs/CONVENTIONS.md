@@ -2,7 +2,7 @@
 
 Fe Trail is a steel product passport platform. **Powered by Aeiforo, in partnership with SmartESG.** The first client is a steel mill in mainland China that sells to both EU and Chinese buyers. Product plan: [`STEEL_PASSPORT_PLAN.md`](STEEL_PASSPORT_PLAN.md).
 
-Stack: Next.js 15.5 App Router, React 19, TypeScript strict, Tailwind v4, next-intl, Drizzle + postgres.js on Postgres (Neon Singapore today; Supabase later).
+Stack: Next.js 15.5 App Router, React 19, TypeScript strict, Tailwind v4, next-intl, Drizzle + postgres.js on Supabase Postgres (Singapore).
 
 ## Rules
 
