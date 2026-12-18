@@ -1,0 +1,299 @@
+{
+  "meta": {
+    "title": "免费试用 · Fe Trail",
+    "description": "经数字签名的中英双语钢铁产品数字护照，内含符合欧盟碳边境调节机制（CBAM）要求的隐含排放数据。立即开启 90 天免费试用，或申请完整平台。"
+  },
+  "badge": "免费试用",
+  "eyebrow": "钢铁产品数字护照",
+  "headline": "从炼钢车间到客户手中，每一卷钢材都有经签名的数字护照。",
+  "lede": "Fe Trail 将炉号、卷号与供应商数据转化为可验证的产品数字护照，以中英双语面向中国及欧盟买家，并可直接用于欧盟碳边境调节机制（CBAM）申报。",
+  "points": {
+    "trace": {
+      "title": "炉号到卷号全程追溯",
+      "body": "将炉号、板坯与卷号关联至工艺流程、供应商及证明材料。"
+    },
+    "cbam": {
+      "title": "CBAM 隐含排放就绪",
+      "body": "按炉计算隐含排放，可按欧盟 CBAM 官方模板导出。"
+    },
+    "suppliers": {
+      "title": "高效采集供应商数据",
+      "body": "邀请铁矿、废钢及合金供应商在专属门户中在线填报。"
+    },
+    "signed": {
+      "title": "数字签名，可验证",
+      "body": "每本护照均经加密签名，扫描二维码即可验证真伪。"
+    }
+  },
+  "includesTitle": "免费试用包含",
+  "limits": {
+    "days": "90 天",
+    "products": "3 个产品",
+    "passports": "100 本护照",
+    "suppliers": "25 家供应商"
+  },
+  "noCard": "无需付款信息，无需安装任何软件。",
+  "tabs": {
+    "label": "申请类型",
+    "trial": "开始免费试用",
+    "full_platform": "申请完整平台 / 抢先体验"
+  },
+  "form": {
+    "title": {
+      "trial": "开启 90 天免费试用",
+      "full_platform": "申请完整平台"
+    },
+    "description": {
+      "trial": "请简要介绍贵公司情况。我们将为您开通工作空间，并发送组织所有者邀请，通常在一个工作日内完成。",
+      "full_platform": "不限产品数量、单点登录（SSO）、数据驻留可选、系统集成及专属支持。抢先体验最新功能。"
+    },
+    "sections": {
+      "you": "您的信息",
+      "company": "公司信息",
+      "needs": "业务需求"
+    },
+    "fields": {
+      "name": "姓名",
+      "email": "工作邮箱",
+      "company": "公司名称",
+      "role": "职务",
+      "country": "国家或地区",
+      "phone": "联系电话",
+      "companySize": "公司规模",
+      "products": "关注的产品",
+      "supplierCount": "供应商数量（约）",
+      "message": "补充说明"
+    },
+    "placeholders": {
+      "name": "李伟",
+      "email": "name@company.com",
+      "company": "华钢钢铁有限公司",
+      "role": "可持续发展负责人",
+      "phone": "+86 138 0000 0000",
+      "select": "请选择…",
+      "message": "例如：欧盟客户要求提供 CBAM 数据、目标产品、计划时间等"
+    },
+    "optional": "选填",
+    "countryGroups": {
+      "china": "中国",
+      "eu": "欧盟",
+      "other": "其他国家和地区"
+    },
+    "companySize": {
+      "lt_250": "250 人以下",
+      "250_1000": "250–1,000 人",
+      "1000_5000": "1,000–5,000 人",
+      "gt_5000": "5,000 人以上"
+    },
+    "supplierCount": {
+      "lt_10": "10 家以下",
+      "10_50": "10–50 家",
+      "50_200": "50–200 家",
+      "gt_200": "200 家以上"
+    },
+    "products": {
+      "hr_coil": "热轧卷板",
+      "cr_coil": "冷轧卷板",
+      "coated": "涂镀板（热镀锌、彩涂）",
+      "plate": "中厚板",
+      "rebar_long": "螺纹钢 / 长材",
+      "wire_rod": "线材",
+      "sections": "型钢",
+      "other": "其他"
+    },
+    "consent": "本人同意 Aeiforo 及其合作伙伴 SmartESG 就 Fe Trail 与本人联系。相关个人信息将依据《个人信息保护法》（PIPL）及欧盟《通用数据保护条例》（GDPR）进行处理。",
+    "privacy": "上述信息仅用于回复您的申请，您可随时要求我们删除。",
+    "honeypot": "请勿填写此栏",
+    "submit": {
+      "trial": "开始免费试用",
+      "full_platform": "提交申请"
+    },
+    "submitting": "正在提交…"
+  },
+  "errors": {
+    "required": "此项为必填项。",
+    "invalidEmail": "请输入有效的工作邮箱。",
+    "invalidPhone": "请输入有效的电话号码。",
+    "tooLong": "内容过长。",
+    "consentRequired": "请勾选同意我们与您联系。",
+    "checkFields": "请检查标出的字段。",
+    "rateLimited": "提交过于频繁，请稍后再试，或发送邮件至 hello@aeiforo.com。",
+    "generic": "提交失败，请稍后重试。"
+  },
+  "success": {
+    "eyebrow": "申请已收到",
+    "title": {
+      "trial": "感谢您的申请，免费试用即将开通。",
+      "full_platform": "感谢您的申请，我们将尽快与您联系。"
+    },
+    "body": "您的信息已发送至 Aeiforo 与 SmartESG 的 Fe Trail 团队。接下来的安排如下：",
+    "steps": {
+      "trial": {
+        "s1": {
+          "when": "1 个工作日内",
+          "title": "确认申请",
+          "body": "Aeiforo 或 SmartESG 的专员将与您联系，确认试用范围与产品。"
+        },
+        "s2": {
+          "when": "第 1–2 天",
+          "title": "开通工作空间",
+          "body": "您将收到组织所有者邀请邮件，设置密码后即可登录。"
+        },
+        "s3": {
+          "when": "第 1 周",
+          "title": "建立首个产品",
+          "body": "配置工艺流程与主数据，并邀请首批供应商。"
+        },
+        "s4": {
+          "when": "第 2–4 周",
+          "title": "发布签名护照",
+          "body": "签发首批产品数字护照，并导出 CBAM 隐含排放数据。"
+        }
+      },
+      "full_platform": {
+        "s1": {
+          "when": "1 个工作日内",
+          "title": "与您取得联系",
+          "body": "Aeiforo 或 SmartESG 的解决方案负责人将与您预约沟通时间。"
+        },
+        "s2": {
+          "when": "第 1 周",
+          "title": "需求调研",
+          "body": "共同梳理数据驻留、单点登录、系统集成及产品组合需求。"
+        },
+        "s3": {
+          "when": "第 2 周",
+          "title": "方案与实施计划",
+          "body": "为您提供定制方案、实施时间表及抢先体验范围。"
+        },
+        "s4": {
+          "when": "正式上线",
+          "title": "上线培训",
+          "body": "为您的团队、供应商及核查机构提供专属上线支持。"
+        }
+      }
+    },
+    "again": "再提交一份申请",
+    "home": "返回 Fe Trail"
+  },
+  "via": "推荐方：{partner}",
+  "signIn": "已有账号？",
+  "signInLink": "登录",
+  "credit": {
+    "poweredBy": "技术支持",
+    "partnership": "合作伙伴",
+    "legal": "Fe Trail 为 Aeiforo 旗下产品，与 SmartESG 合作提供。"
+  },
+  "locale": {
+    "label": "语言"
+  },
+  "upgrade": {
+    "eyebrow": "套餐",
+    "title": "解锁完整平台",
+    "description": "免费试用适用于聚焦的试点项目。完整平台可将 Fe Trail 扩展至所有产品、供应商与客户。",
+    "trialTitle": "免费试用",
+    "daysLeft": "剩余 {count} 天",
+    "expired": "试用已到期",
+    "endsOn": "{date} 到期",
+    "noEnd": "未设置到期日",
+    "elapsed": "试用期已用",
+    "usageTitle": "试用额度使用情况",
+    "usage": {
+      "products": "产品",
+      "passports": "已发布护照",
+      "suppliers": "供应商"
+    },
+    "of": "{used} / {limit}",
+    "atLimit": "已达上限",
+    "nearLimit": "即将达到上限",
+    "compare": {
+      "title": "免费试用与完整平台对比",
+      "feature": "功能",
+      "trial": "免费试用",
+      "full": "完整平台",
+      "included": "包含",
+      "notIncluded": "不包含",
+      "rows": {
+        "products": {
+          "label": "产品数量",
+          "trial": "最多 3 个",
+          "full": "不限"
+        },
+        "passports": {
+          "label": "已发布护照",
+          "trial": "最多 100 本",
+          "full": "不限"
+        },
+        "suppliers": {
+          "label": "供应商企业",
+          "trial": "最多 25 家，最多 3 级",
+          "full": "不限"
+        },
+        "datasets": {
+          "label": "数据集",
+          "trial": "1.0、1.5 和 2.0",
+          "full": "另支持自定义数据集"
+        },
+        "roles": {
+          "label": "角色",
+          "trial": "固定角色",
+          "full": "自定义角色"
+        },
+        "sso": {
+          "label": "登录方式",
+          "trial": "邮箱 + 密码，多因素认证",
+          "full": "单点登录（Microsoft / SAML）、手机短信（+86）、微信扫码"
+        },
+        "hosting": {
+          "label": "部署方式",
+          "trial": "共享试用环境",
+          "full": "Supabase 托管，行级安全（RLS）隔离"
+        },
+        "residency": {
+          "label": "数据驻留",
+          "trial": "",
+          "full": "可选欧盟或中国境内数据驻留"
+        },
+        "api": {
+          "label": "API 与 EN 10168 导入",
+          "trial": "CSV 导入",
+          "full": "API 密钥、Webhook、EN 10168 质量证明书导入"
+        },
+        "cbam": {
+          "label": "CBAM Excel 导出",
+          "trial": "在线预览",
+          "full": "欧盟官方模板，按炉、按季度导出"
+        },
+        "verifier": {
+          "label": "核查流程",
+          "trial": "",
+          "full": "第三方核查与签核"
+        },
+        "branding": {
+          "label": "品牌定制",
+          "trial": "标志、配色、封面",
+          "full": "自定义域名与白标"
+        },
+        "support": {
+          "label": "技术支持",
+          "trial": "引导式上线",
+          "full": "专属支持，含服务等级协议（SLA）"
+        }
+      }
+    },
+    "cta": {
+      "title": "咨询完整平台",
+      "body": "我们将在一个工作日内通过 {email} 联系 {name}。Aeiforo 与 SmartESG 将为{company}量身定制方案。",
+      "message": "您希望解锁哪些功能？（选填）",
+      "messagePlaceholder": "例如：更多产品、ERP 集成、欧盟数据驻留",
+      "button": "申请完整平台",
+      "sending": "正在提交…",
+      "done": "申请已提交，我们将在一个工作日内与您联系。",
+      "alreadyTitle": "申请处理中",
+      "already": "贵公司已于 {date} 申请完整平台，我们将尽快与您联系。",
+      "error": "提交失败，请稍后重试。"
+    },
+    "fullTitle": "您已在使用完整平台",
+    "fullBody": "贵公司的产品、护照及供应商数量均不受限制。如需调整，请联系 Aeiforo 或 SmartESG 客户团队。"
+  }
+}

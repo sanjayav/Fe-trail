@@ -1,0 +1,283 @@
+{
+  "partner": {
+    "banner": "Partner view · SmartESG",
+    "hint": "You see leads and tenants from the SmartESG channel only."
+  },
+  "common": {
+    "direct": "Direct",
+    "none": "—",
+    "all": "All",
+    "apply": "Apply",
+    "reset": "Reset",
+    "never": "Never",
+    "yes": "Yes",
+    "no": "No",
+    "copy": "Copy",
+    "copied": "Copied",
+    "open": "Open",
+    "daysLeft": "{count, plural, one {# day left} other {# days left}}",
+    "expired": "Trial expired",
+    "noEnd": "No end date"
+  },
+  "status": {
+    "new": "New",
+    "contacted": "Contacted",
+    "qualified": "Qualified",
+    "trial_provisioned": "Trial provisioned",
+    "converted": "Converted",
+    "lost": "Lost"
+  },
+  "kind": {
+    "trial": "Free trial",
+    "full_platform": "Full platform"
+  },
+  "plan": {
+    "trial": "Trial",
+    "full": "Full platform"
+  },
+  "overview": {
+    "eyebrow": "Platform admin",
+    "title": "Overview",
+    "description": "Leads, tenants and platform usage across Fe Trail.",
+    "leads30": "Leads · last 30 days",
+    "leads7": "{count} in the last 7 days",
+    "leadsTotal": "{count} all time",
+    "fullPlatformLeads": "{count} full-platform requests",
+    "sparkLabel": "Leads per day over the last 30 days. Total {total}, peak {peak} on one day.",
+    "sparkStart": "30 days ago",
+    "sparkEnd": "Today",
+    "pipeline": "Lead pipeline",
+    "pipelineEmpty": "No leads yet.",
+    "tenants": "Tenants",
+    "trialTenants": "On trial",
+    "fullTenants": "Full platform",
+    "expiring": "Trials ending in < 14 days",
+    "expired": "Trials expired",
+    "usage": "Platform usage",
+    "published": "Passports published",
+    "publishedHint": "{total} passports in total",
+    "scans": "Passport scans · 30 days",
+    "activeUsers": "Active users · 7 days",
+    "activity": "Recent activity",
+    "activityEmpty": "No activity yet.",
+    "viewAll": "View all",
+    "viewLeads": "Open leads",
+    "viewTenants": "Open tenants"
+  },
+  "leads": {
+    "eyebrow": "Platform admin",
+    "title": "Leads",
+    "description": "Free-trial and full-platform requests from the website, partners and the in-app upgrade.",
+    "views": {
+      "pipeline": "Pipeline",
+      "table": "Table"
+    },
+    "filters": {
+      "search": "Search name, email or company",
+      "kind": "Type",
+      "partner": "Partner",
+      "country": "Country",
+      "from": "From",
+      "to": "To",
+      "allKinds": "All types",
+      "allPartners": "All partners",
+      "allCountries": "All countries"
+    },
+    "export": "Export CSV",
+    "count": "{count, plural, one {# lead} other {# leads}}",
+    "empty": {
+      "title": "No leads match",
+      "description": "Leads from the free-trial page and in-app upgrade requests appear here."
+    },
+    "emptyColumn": "Nothing here",
+    "columns": {
+      "company": "Company",
+      "contact": "Contact",
+      "kind": "Type",
+      "status": "Status",
+      "partner": "Partner",
+      "country": "Country",
+      "created": "Received",
+      "owner": "Owner"
+    },
+    "freeMail": "Free email",
+    "freeMailHint": "Personal email domain — verify the company before provisioning.",
+    "changeStatus": "Change status",
+    "statusUpdated": "Status updated",
+    "fromApp": "In-app"
+  },
+  "lead": {
+    "back": "Leads",
+    "details": "Details",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "company": "Company",
+      "role": "Role / title",
+      "country": "Country",
+      "phone": "Phone",
+      "companySize": "Company size",
+      "products": "Products of interest",
+      "supplierCount": "Suppliers",
+      "message": "Message"
+    },
+    "noMessage": "No message.",
+    "notes": {
+      "title": "Notes",
+      "placeholder": "Add a note — call summary, next step…",
+      "add": "Add note",
+      "empty": "No notes yet.",
+      "added": "Note added",
+      "legacy": "Earlier note"
+    },
+    "timeline": {
+      "title": "Timeline",
+      "empty": "No events yet."
+    },
+    "owner": {
+      "title": "Owner",
+      "unassigned": "Unassigned",
+      "assignMe": "Assign to me",
+      "updated": "Owner updated"
+    },
+    "attribution": {
+      "title": "Attribution",
+      "partner": "Partner",
+      "source": "Source",
+      "locale": "Language",
+      "consent": "Contact consent",
+      "received": "Received",
+      "updated": "Last updated"
+    },
+    "provision": {
+      "title": "Provision trial tenant",
+      "description": "Creates a trial workspace for this company and invites {email} as organisation owner.",
+      "limits": "90 days · 3 products · 100 passports · 25 suppliers",
+      "button": "Provision trial tenant",
+      "confirm": "Create the trial tenant and owner invitation now?",
+      "done": "Trial tenant provisioned",
+      "inviteLabel": "Owner invitation link",
+      "inviteHint": "Send this link to the customer. It is shown once and expires in 14 days.",
+      "reissue": "New invitation link",
+      "reissued": "New invitation link created",
+      "provisioned": "Tenant linked",
+      "openTenant": "Open tenant"
+    }
+  },
+  "tenants": {
+    "eyebrow": "Platform admin",
+    "title": "Tenants",
+    "description": "Every organisation on Fe Trail, with plan, limits and usage.",
+    "count": "{count, plural, one {# tenant} other {# tenants}}",
+    "columns": {
+      "name": "Tenant",
+      "plan": "Plan",
+      "partner": "Partner",
+      "trialEnds": "Trial ends",
+      "users": "Users",
+      "products": "Products",
+      "passports": "Passports",
+      "suppliers": "Suppliers",
+      "lastActivity": "Last activity"
+    },
+    "passportsCell": "{published} / {total}",
+    "empty": {
+      "title": "No tenants yet",
+      "description": "Provision a trial tenant from a lead to get started."
+    }
+  },
+  "tenant": {
+    "back": "Tenants",
+    "usage": "Usage",
+    "of": "{used} of {limit}",
+    "unlimited": "{used} · unlimited",
+    "usageLabels": {
+      "products": "Products",
+      "passports": "Published passports",
+      "suppliers": "Suppliers",
+      "users": "Users"
+    },
+    "supplierProgress": "{active} of {invited} suppliers active",
+    "info": {
+      "title": "Organisation",
+      "slug": "Slug",
+      "uscc": "USCC",
+      "bpnl": "BPNL",
+      "country": "Country",
+      "locale": "Default language",
+      "created": "Created",
+      "trialEnds": "Trial ends",
+      "partner": "Partner",
+      "lastActivity": "Last activity"
+    },
+    "members": "Users",
+    "noMembers": "No users yet — the owner invitation may still be pending.",
+    "lastLogin": "Last sign-in",
+    "products": "Products",
+    "noProducts": "No products yet.",
+    "audit": "Recent audit events",
+    "noAudit": "No audit events yet.",
+    "events": "Platform events",
+    "leads": "Related leads",
+    "noLeads": "No related leads.",
+    "actions": {
+      "extend": "Extend trial +30 days",
+      "extended": "Trial extended to {date}",
+      "convert": "Convert to full platform",
+      "convertConfirm": "Convert this tenant to the full platform? Trial limits and the end date will be removed.",
+      "converted": "Converted to full platform",
+      "ownerOnly": "Only Aeiforo can convert a tenant to the full platform."
+    },
+    "roles": "Roles"
+  },
+  "activity": {
+    "eyebrow": "Platform admin",
+    "title": "Activity",
+    "description": "Platform-wide event stream: leads, provisioning, invitations and publishing.",
+    "filters": {
+      "type": "Event type",
+      "tenant": "Tenant",
+      "allTypes": "All events",
+      "allTenants": "All tenants"
+    },
+    "empty": {
+      "title": "No activity",
+      "description": "Events appear here as leads arrive and tenants start working."
+    },
+    "platform": "Platform",
+    "by": "by {name}"
+  },
+  "events": {
+    "lead_created": "New lead",
+    "lead_status_changed": "Lead status changed",
+    "lead_note_added": "Note added",
+    "lead_owner_changed": "Lead owner changed",
+    "tenant_provisioned": "Trial tenant provisioned",
+    "tenant_trial_extended": "Trial extended",
+    "tenant_converted": "Converted to full platform",
+    "tenant_created": "Tenant created",
+    "invitation_created": "Invitation sent",
+    "invitation_accepted": "Invitation accepted",
+    "user_signed_in": "User signed in",
+    "user_login": "User signed in",
+    "product_created": "Product created",
+    "supplier_invited": "Supplier invited",
+    "passport_published": "Passport published",
+    "passport_revoked": "Passport revoked",
+    "passport_suspended": "Passport suspended",
+    "login": "User signed in",
+    "invitation_sent": "Invitation sent",
+    "plan_changed": "Plan changed",
+    "supplier_onboarded": "Supplier invited",
+    "supplier_activated": "Supplier activated",
+    "lead_reissued": "Invitation re-issued"
+  },
+  "errors": {
+    "forbidden": "You don't have access to this action.",
+    "notFound": "Not found.",
+    "alreadyProvisioned": "A tenant is already linked to this lead.",
+    "notTrial": "This tenant is not on a trial plan.",
+    "invalid": "Please check your input.",
+    "generic": "Something went wrong. Please try again."
+  }
+}

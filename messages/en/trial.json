@@ -1,0 +1,299 @@
+{
+  "meta": {
+    "title": "Start your free trial · Fe Trail",
+    "description": "Signed, bilingual steel product passports with CBAM-ready embedded emissions. Start a 90-day free trial or request the full platform."
+  },
+  "badge": "Free trial",
+  "eyebrow": "Steel product passports",
+  "headline": "From melt shop to customer, every coil with a signed passport.",
+  "lede": "Fe Trail turns heat, coil and supplier data into verifiable digital product passports, bilingual for buyers in China and the EU, and ready for CBAM reporting.",
+  "points": {
+    "trace": {
+      "title": "Heat-to-coil traceability",
+      "body": "Link heats, slabs and coils to your process map, suppliers and evidence."
+    },
+    "cbam": {
+      "title": "CBAM-ready emissions",
+      "body": "Embedded emissions per heat, exportable in the EU CBAM template."
+    },
+    "suppliers": {
+      "title": "Supplier data, collected",
+      "body": "Invite ore, scrap and alloy suppliers to submit data in their own portal."
+    },
+    "signed": {
+      "title": "Signed and verifiable",
+      "body": "Every passport is cryptographically signed and verifiable by a QR scan."
+    }
+  },
+  "includesTitle": "The free trial includes",
+  "limits": {
+    "days": "90 days",
+    "products": "3 products",
+    "passports": "100 passports",
+    "suppliers": "25 suppliers"
+  },
+  "noCard": "No payment details. No software to install.",
+  "tabs": {
+    "label": "Request type",
+    "trial": "Start free trial",
+    "full_platform": "Request full platform / early access"
+  },
+  "form": {
+    "title": {
+      "trial": "Start your 90-day free trial",
+      "full_platform": "Request the full platform"
+    },
+    "description": {
+      "trial": "Tell us about your mill. We set up your workspace and send you an owner invitation, usually within one business day.",
+      "full_platform": "Unlimited products, SSO, data residency options, integrations and dedicated support. Get early access to what's next."
+    },
+    "sections": {
+      "you": "About you",
+      "company": "Your company",
+      "needs": "What you need"
+    },
+    "fields": {
+      "name": "Full name",
+      "email": "Work email",
+      "company": "Company",
+      "role": "Role / title",
+      "country": "Country or region",
+      "phone": "Phone",
+      "companySize": "Company size",
+      "products": "Products of interest",
+      "supplierCount": "Approx. number of suppliers",
+      "message": "Anything we should know?"
+    },
+    "placeholders": {
+      "name": "Li Wei",
+      "email": "name@company.com",
+      "company": "Huagang Steel Co., Ltd.",
+      "role": "Head of sustainability",
+      "phone": "+86 138 0000 0000",
+      "select": "Select…",
+      "message": "e.g. EU customers asking for CBAM data, target products, timeline"
+    },
+    "optional": "Optional",
+    "countryGroups": {
+      "china": "China",
+      "eu": "European Union",
+      "other": "Other countries and regions"
+    },
+    "companySize": {
+      "lt_250": "Fewer than 250 employees",
+      "250_1000": "250–1,000 employees",
+      "1000_5000": "1,000–5,000 employees",
+      "gt_5000": "More than 5,000 employees"
+    },
+    "supplierCount": {
+      "lt_10": "Fewer than 10",
+      "10_50": "10–50",
+      "50_200": "50–200",
+      "gt_200": "More than 200"
+    },
+    "products": {
+      "hr_coil": "HR coil",
+      "cr_coil": "CR coil",
+      "coated": "Coated (HDG, PPGI)",
+      "plate": "Plate",
+      "rebar_long": "Rebar / long",
+      "wire_rod": "Wire rod",
+      "sections": "Sections",
+      "other": "Other"
+    },
+    "consent": "I agree that Aeiforo and its partner SmartESG may contact me about Fe Trail. Data is processed under PIPL/GDPR.",
+    "privacy": "We only use these details to respond to your request. You can ask us to delete them at any time.",
+    "honeypot": "Leave this field empty",
+    "submit": {
+      "trial": "Start free trial",
+      "full_platform": "Request access"
+    },
+    "submitting": "Sending…"
+  },
+  "errors": {
+    "required": "This field is required.",
+    "invalidEmail": "Enter a valid work email.",
+    "invalidPhone": "Enter a valid phone number.",
+    "tooLong": "This is too long.",
+    "consentRequired": "Please confirm you agree to be contacted.",
+    "checkFields": "Please check the highlighted fields.",
+    "rateLimited": "Too many requests. Please try again later or email hello@aeiforo.com.",
+    "generic": "Something went wrong. Please try again."
+  },
+  "success": {
+    "eyebrow": "Request received",
+    "title": {
+      "trial": "Thank you. Your free trial is on its way.",
+      "full_platform": "Thank you. We'll be in touch shortly."
+    },
+    "body": "We've sent the details to the Fe Trail team at Aeiforo and SmartESG. Here's what happens next.",
+    "steps": {
+      "trial": {
+        "s1": {
+          "when": "Within 1 business day",
+          "title": "We confirm your request",
+          "body": "A specialist from Aeiforo or SmartESG contacts you to confirm scope and products."
+        },
+        "s2": {
+          "when": "Day 1–2",
+          "title": "Your workspace is provisioned",
+          "body": "You receive an owner invitation by email to set your password and sign in."
+        },
+        "s3": {
+          "when": "Week 1",
+          "title": "Model your first product",
+          "body": "Set up the process map, master data and invite your first suppliers."
+        },
+        "s4": {
+          "when": "Weeks 2–4",
+          "title": "Publish signed passports",
+          "body": "Issue your first passports and export CBAM embedded emissions."
+        }
+      },
+      "full_platform": {
+        "s1": {
+          "when": "Within 1 business day",
+          "title": "We get in touch",
+          "body": "A solution lead from Aeiforo or SmartESG reaches out to schedule a call."
+        },
+        "s2": {
+          "when": "Week 1",
+          "title": "Discovery workshop",
+          "body": "We review data residency, SSO, integrations and your product portfolio."
+        },
+        "s3": {
+          "when": "Week 2",
+          "title": "Proposal and rollout plan",
+          "body": "You receive a tailored proposal, timeline and early-access scope."
+        },
+        "s4": {
+          "when": "Go-live",
+          "title": "Onboarding",
+          "body": "Dedicated onboarding for your teams, suppliers and verifiers."
+        }
+      }
+    },
+    "again": "Submit another request",
+    "home": "Back to Fe Trail"
+  },
+  "via": "Referred by {partner}",
+  "signIn": "Already have an account?",
+  "signInLink": "Sign in",
+  "credit": {
+    "poweredBy": "Powered by",
+    "partnership": "In partnership with",
+    "legal": "Fe Trail is a product of Aeiforo, offered in partnership with SmartESG."
+  },
+  "locale": {
+    "label": "Language"
+  },
+  "upgrade": {
+    "eyebrow": "Plan",
+    "title": "Unlock the full platform",
+    "description": "Your free trial covers a focused pilot. The full platform scales Fe Trail to every product, supplier and customer.",
+    "trialTitle": "Free trial",
+    "daysLeft": "{count, plural, one {# day left} other {# days left}}",
+    "expired": "Your trial has ended",
+    "endsOn": "Ends on {date}",
+    "noEnd": "No end date set",
+    "elapsed": "Trial period elapsed",
+    "usageTitle": "Trial usage",
+    "usage": {
+      "products": "Products",
+      "passports": "Published passports",
+      "suppliers": "Suppliers"
+    },
+    "of": "{used} of {limit}",
+    "atLimit": "Limit reached",
+    "nearLimit": "Nearly at the limit",
+    "compare": {
+      "title": "Free trial vs full platform",
+      "feature": "Feature",
+      "trial": "Free trial",
+      "full": "Full platform",
+      "included": "Included",
+      "notIncluded": "Not included",
+      "rows": {
+        "products": {
+          "label": "Products",
+          "trial": "Up to 3",
+          "full": "Unlimited"
+        },
+        "passports": {
+          "label": "Published passports",
+          "trial": "Up to 100",
+          "full": "Unlimited"
+        },
+        "suppliers": {
+          "label": "Supplier organisations",
+          "trial": "Up to 25, 3 tiers deep",
+          "full": "Unlimited"
+        },
+        "datasets": {
+          "label": "Data sets",
+          "trial": "1.0, 1.5 and 2.0",
+          "full": "Plus custom data sets"
+        },
+        "roles": {
+          "label": "Roles",
+          "trial": "Fixed roles",
+          "full": "Custom roles"
+        },
+        "sso": {
+          "label": "Sign-in",
+          "trial": "Email + password, MFA",
+          "full": "SSO (Microsoft / SAML), +86 SMS, WeChat"
+        },
+        "hosting": {
+          "label": "Hosting",
+          "trial": "Shared trial environment",
+          "full": "Supabase-hosted with row-level security"
+        },
+        "residency": {
+          "label": "Data residency",
+          "trial": "",
+          "full": "EU or China residency options"
+        },
+        "api": {
+          "label": "API & EN 10168 import",
+          "trial": "CSV import",
+          "full": "API keys, webhooks, EN 10168 certificate import"
+        },
+        "cbam": {
+          "label": "CBAM Excel export",
+          "trial": "On-screen preview",
+          "full": "EU template, per heat and per quarter"
+        },
+        "verifier": {
+          "label": "Verifier workflows",
+          "trial": "",
+          "full": "Third-party verification and sign-off"
+        },
+        "branding": {
+          "label": "Branding",
+          "trial": "Logo, colours, cover",
+          "full": "Custom domain and white-label"
+        },
+        "support": {
+          "label": "Support",
+          "trial": "Guided onboarding",
+          "full": "Dedicated support with SLA"
+        }
+      }
+    },
+    "cta": {
+      "title": "Talk to us about the full platform",
+      "body": "We'll contact {name} at {email} within one business day. Aeiforo and SmartESG will tailor a plan for {company}.",
+      "message": "What would you like to unlock? (optional)",
+      "messagePlaceholder": "e.g. more products, ERP integration, EU data residency",
+      "button": "Request full platform",
+      "sending": "Sending…",
+      "done": "Request sent. We'll be in touch within one business day.",
+      "alreadyTitle": "Request in progress",
+      "already": "Your team requested the full platform on {date}. We'll be in touch shortly.",
+      "error": "Something went wrong. Please try again."
+    },
+    "fullTitle": "You're on the full platform",
+    "fullBody": "Your organisation has unlimited products, passports and suppliers. Contact your Aeiforo or SmartESG account team for changes."
+  }
+}
