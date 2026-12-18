@@ -32,6 +32,8 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
 
 const id = () => uuid('id').primaryKey().defaultRandom()
 const tenantId = () => uuid('tenant_id').notNull()
+/** Rows created by the sample-data loader; clearing sample data deletes exactly these (demo workspaces only). */
+const isSample = () => boolean('is_sample').notNull().default(false)
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 const updatedAt = () => timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
 
@@ -70,6 +72,12 @@ export type Verification = 'unverified' | 'self_declared' | 'reviewed' | 'third_
 export type TraceKind = 'lot' | 'heat' | 'slab' | 'coil' | 'bundle'
 export type PassportState = 'draft' | 'in_review' | 'approved' | 'published' | 'suspended' | 'revoked'
 export type BrandPreset = 'editorial' | 'industrial' | 'technical'
+/** sandbox = self-serve demo workspace; pilot = provisioned by Aeiforo / SmartESG; customer = paying */
+export type TenantKind = 'sandbox' | 'pilot' | 'customer'
+export type SandboxOwnerType = 'organization' | 'individual'
+export type IndustryRole = 'producer' | 'supplier' | 'importer' | 'verifier' | 'other'
+export type AccessRequestStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
+export type AccessReviewDecision = 'pending' | 'keep' | 'revoke'
 
 // ─── Platform ────────────────────────────────────────────────────────────────
 export const tenants = pgTable('tenants', {
@@ -91,6 +99,11 @@ export const tenants = pgTable('tenants', {
   partner: text('partner'),
   defaultLocale: text('default_locale').$type<Locale>().notNull().default('zh-CN'),
   onboardedAt: timestamp('onboarded_at', { withTimezone: true }),
+  kind: text('kind').$type<TenantKind>().notNull().default('pilot'),
+  sandboxOwnerType: text('sandbox_owner_type').$type<SandboxOwnerType>(),
+  industryRole: text('industry_role').$type<IndustryRole>(),
+  sampleDataLoadedAt: timestamp('sample_data_loaded_at', { withTimezone: true }),
+  expiresAt: timestamp('expires_at', { withTimezone: true }),
   createdAt: createdAt(),
 })
 
@@ -136,6 +149,7 @@ export const platformEvents = pgTable(
 // ─── Identity & access ───────────────────────────────────────────────────────
 export const users = pgTable('users', {
   id: id(),
+  isSample: isSample(),
   email: text('email').notNull().unique(),
   name: text('name').notNull(),
   passwordHash: text('password_hash'),
@@ -151,6 +165,7 @@ export const memberships = pgTable(
   'memberships',
   {
     id: id(),
+    isSample: isSample(),
     tenantId: tenantId(),
     userId: uuid('user_id').notNull(),
     partyId: uuid('party_id'),
@@ -165,6 +180,7 @@ export const roleAssignments = pgTable(
   'role_assignments',
   {
     id: id(),
+    isSample: isSample(),
     tenantId: tenantId(),
     userId: uuid('user_id').notNull(),
     role: text('role').$type<RoleKey>().notNull(),
@@ -199,6 +215,7 @@ export const invitations = pgTable('invitations', {
 // ─── Catalogue ───────────────────────────────────────────────────────────────
 export const productFamilies = pgTable('product_families', {
   id: id(),
+  isSample: isSample(),
   tenantId: tenantId(),
   name: text('name').notNull(),
   nameZh: text('name_zh'),
@@ -208,6 +225,7 @@ export const productFamilies = pgTable('product_families', {
 
 export const products = pgTable('products', {
   id: id(),
+  isSample: isSample(),
   tenantId: tenantId(),
   familyId: uuid('family_id'),
   name: text('name').notNull(),
@@ -232,6 +250,7 @@ export const products = pgTable('products', {
 // ─── Master data ─────────────────────────────────────────────────────────────
 export const parties = pgTable('parties', {
   id: id(),
+  isSample: isSample(),
   tenantId: tenantId(),
   name: text('name').notNull(),
   nameZh: text('name_zh'),
@@ -255,6 +274,7 @@ export const parties = pgTable('parties', {
 
 export const sites = pgTable('sites', {
   id: id(),
+  isSample: isSample(),
   tenantId: tenantId(),
   partyId: uuid('party_id'),
   name: text('name').notNull(),
@@ -270,6 +290,7 @@ export const sites = pgTable('sites', {
 
 export const materials = pgTable('materials', {
   id: id(),
+  isSample: isSample(),
   tenantId: tenantId(),
   name: text('name').notNull(),
   nameZh: text('name_zh'),
@@ -280,6 +301,7 @@ export const materials = pgTable('materials', {
 
 export const certificates = pgTable('certificates', {
   id: id(),
+  isSample: isSample(),
   tenantId: tenantId(),
   subjectType: text('subject_type').notNull(), // tenant | site | product | party
   subjectId: uuid('subject_id'),
@@ -294,6 +316,7 @@ export const certificates = pgTable('certificates', {
 
 export const files = pgTable('files', {
   id: id(),
+  isSample: isSample(),
   tenantId: uuid('tenant_id'),
   name: text('name').notNull(),
   mime: text('mime').notNull(),
@@ -307,6 +330,7 @@ export const files = pgTable('files', {
 // ─── Process map ─────────────────────────────────────────────────────────────
 export const processMaps = pgTable('process_maps', {
   id: id(),
+  isSample: isSample(),
   tenantId: tenantId(),
   productId: uuid('product_id').notNull(),
   version: integer('version').notNull().default(1),
@@ -317,6 +341,7 @@ export const processMaps = pgTable('process_maps', {
 
 export const processSteps = pgTable('process_steps', {
   id: id(),
+  isSample: isSample(),
   tenantId: tenantId(),
   mapId: uuid('map_id').notNull(),
   position: integer('position').notNull(),
@@ -340,6 +365,7 @@ export const tasks = pgTable(
   'tasks',
   {
     id: id(),
+    isSample: isSample(),
     tenantId: tenantId(),
     productId: uuid('product_id'),
     stepId: uuid('step_id'),
@@ -369,6 +395,7 @@ export const dataPoints = pgTable(
   'data_points',
   {
     id: id(),
+    isSample: isSample(),
     tenantId: tenantId(),
     subjectType: text('subject_type').notNull(), // product | batch | passport | party | site
     subjectId: text('subject_id').notNull(),
@@ -396,6 +423,7 @@ export const traceUnits = pgTable(
   'trace_units',
   {
     id: id(),
+    isSample: isSample(),
     tenantId: tenantId(),
     productId: uuid('product_id'),
     kind: text('kind').$type<TraceKind>().notNull(),
@@ -413,6 +441,7 @@ export const traceUnits = pgTable(
 // ─── Passports ───────────────────────────────────────────────────────────────
 export const passports = pgTable('passports', {
   id: id(),
+  isSample: isSample(),
   tenantId: tenantId(),
   productId: uuid('product_id').notNull(),
   dataSetVersion: text('data_set_version').$type<DataSetVersion>().notNull(),
@@ -432,6 +461,7 @@ export const passportVersions = pgTable(
   'passport_versions',
   {
     id: id(),
+    isSample: isSample(),
     tenantId: tenantId(),
     passportId: uuid('passport_id').notNull(),
     version: integer('version').notNull(),
@@ -448,6 +478,7 @@ export const passportVersions = pgTable(
 
 export const passportEvents = pgTable('passport_events', {
   id: id(),
+  isSample: isSample(),
   tenantId: tenantId(),
   passportId: uuid('passport_id').notNull(),
   fromState: text('from_state'),
@@ -459,6 +490,7 @@ export const passportEvents = pgTable('passport_events', {
 
 export const passportScans = pgTable('passport_scans', {
   id: bigserial('id', { mode: 'number' }).primaryKey(),
+  isSample: isSample(),
   passportId: uuid('passport_id').notNull(),
   tenantId: tenantId(),
   locale: text('locale'),
@@ -498,4 +530,69 @@ export const auditEvents = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('audit_events_tenant_idx').on(t.tenantId, t.id)],
+)
+
+// ─── Access governance ───────────────────────────────────────────────────────
+export const accessRequests = pgTable(
+  'access_requests',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    requesterUserId: uuid('requester_user_id').notNull(),
+    role: text('role').$type<RoleKey>().notNull(),
+    scopeType: text('scope_type').$type<ScopeType>().notNull().default('org'),
+    scopeId: text('scope_id'),
+    reason: text('reason'),
+    status: text('status').$type<AccessRequestStatus>().notNull().default('pending'),
+    decidedBy: uuid('decided_by'),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    decisionNote: text('decision_note'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('access_requests_tenant_idx').on(t.tenantId, t.status)],
+)
+
+export const accessReviews = pgTable('access_reviews', {
+  id: id(),
+  tenantId: tenantId(),
+  name: text('name').notNull(),
+  status: text('status').$type<'open' | 'closed'>().notNull().default('open'),
+  createdBy: uuid('created_by'),
+  dueAt: timestamp('due_at', { withTimezone: true }),
+  closedAt: timestamp('closed_at', { withTimezone: true }),
+  createdAt: createdAt(),
+})
+
+export const accessReviewItems = pgTable(
+  'access_review_items',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    reviewId: uuid('review_id').notNull(),
+    roleAssignmentId: uuid('role_assignment_id').notNull(),
+    userId: uuid('user_id').notNull(),
+    role: text('role').$type<RoleKey>().notNull(),
+    scopeType: text('scope_type').$type<ScopeType>().notNull(),
+    scopeId: text('scope_id'),
+    decision: text('decision').$type<AccessReviewDecision>().notNull().default('pending'),
+    decidedBy: uuid('decided_by'),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('access_review_items_review_idx').on(t.reviewId)],
+)
+
+// ─── CBAM Copilot (beta, simulated) ──────────────────────────────────────────
+export const copilotRuns = pgTable(
+  'copilot_runs',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    productId: uuid('product_id').notNull(),
+    userId: uuid('user_id'),
+    /** snapshot of the simulated report shown to the user */
+    result: jsonb('result').$type<Record<string, unknown>>(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('copilot_runs_tenant_idx').on(t.tenantId)],
 )

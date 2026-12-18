@@ -26,6 +26,11 @@ export const NAMESPACES = [
   'admin',
   'trial',
   'audit',
+  'guide',
+  'sandbox',
+  'workspace',
+  'access',
+  'copilot',
 ] as const
 
 export function isLocale(v: string | undefined | null): v is AppLocale {
