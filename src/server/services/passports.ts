@@ -6,6 +6,7 @@
  *
  * Callers (server actions / route handlers) revalidate paths themselves.
  */
+import { passportBaseUrl } from '@/lib/site'
 import { and, count, desc, eq, gte, inArray, or, sql } from 'drizzle-orm'
 import { db } from '@/server/db/client'
 import {
@@ -600,8 +601,7 @@ export async function findPassportUpi(idOrUpi: string): Promise<string | null> {
 
 /** Absolute public URL of a passport page. */
 export function publicPassportUrl(upi: string, origin?: string): string {
-  const base = (process.env.PUBLIC_BASE_URL ?? origin ?? 'http://localhost:3100').replace(/\/+$/, '')
-  return `${base}/p/${encodeURIComponent(upi)}`
+  return `${passportBaseUrl(origin)}/p/${encodeURIComponent(upi)}`
 }
 
 /** Products a passport can be created for (wizard step 1). */

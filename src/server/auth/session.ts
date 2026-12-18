@@ -18,6 +18,7 @@ import { and, eq, gt, inArray, isNull, or } from 'drizzle-orm'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
+import { cookieDomainForHost } from '@/lib/site'
 import { db } from '@/server/db/client'
 import {
   memberships,
@@ -88,18 +89,29 @@ export interface TenantCtx extends SessionUser {
 }
 
 // ─── Cookie writers (server actions / route handlers only) ──────────────────
+/**
+ * `{ domain }` for cookies that must also count on the passport host (session, tenant), when
+ * COOKIE_DOMAIN covers this request's host; `{}` (host-only) everywhere else.
+ */
+export async function sharedCookieScope(): Promise<{ domain?: string }> {
+  const h = await headers()
+  const domain = cookieDomainForHost(h.get('x-forwarded-host') ?? h.get('host'))
+  return domain ? { domain } : {}
+}
+
 export async function setSessionCookie(userId: string): Promise<void> {
   const token = await signSessionToken(userId)
   const jar = await cookies()
-  jar.set(SESSION_COOKIE, token, sessionCookieOptions())
+  jar.set(SESSION_COOKIE, token, { ...sessionCookieOptions(), ...(await sharedCookieScope()) })
   // A fresh sign-in never inherits someone's "view as".
   jar.delete(VIEW_AS_COOKIE)
 }
 
 export async function clearSessionCookie(): Promise<void> {
   const jar = await cookies()
-  jar.delete(SESSION_COOKIE)
-  jar.delete(TENANT_COOKIE)
+  const scope = await sharedCookieScope()
+  jar.delete({ name: SESSION_COOKIE, path: '/', ...scope })
+  jar.delete({ name: TENANT_COOKIE, path: '/', ...scope })
   jar.delete(VIEW_AS_COOKIE)
 }
 

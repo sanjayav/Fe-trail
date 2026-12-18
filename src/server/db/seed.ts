@@ -16,6 +16,7 @@
  * Every company, person and identifier here is fictional; USCC / BPN values are structurally
  * valid (GB 32100-2015 / CX-0010) but belong to no real entity.
  */
+import { passportBaseUrl } from '../../lib/site'
 import bcrypt from 'bcryptjs'
 import { and, eq, inArray } from 'drizzle-orm'
 import { loadSampleData } from '@/server/demo/sample-data'
@@ -377,7 +378,7 @@ async function main(): Promise<void> {
     .select({ upi: passports.upi })
     .from(passports)
     .where(and(eq(passports.tenantId, pilot.tenantId), eq(passports.state, 'published')))
-  const base = (process.env.PUBLIC_BASE_URL ?? 'http://localhost:3100').replace(/\/+$/, '')
+  const base = passportBaseUrl()
   console.log(`\n✓ Done in ${((Date.now() - t0) / 1000).toFixed(1)} s`)
   console.log(`  pilot: ${PILOT_SLUG} · ${PILOT.name} · ${PILOT.nameZh}`)
   console.log(`  sign-ins (password ${DEMO_PASSWORD}):`)

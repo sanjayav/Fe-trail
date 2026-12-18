@@ -5,6 +5,7 @@
  * the database keeps its sha256. Invitations expire after 14 days.
  * Callers (ORG team page, CATALOG supplier invite) write their own audit entry.
  */
+import { platformBaseUrl } from '@/lib/site'
 import { randomBytes } from 'node:crypto'
 import { and, eq, gt, isNull } from 'drizzle-orm'
 import { db } from '@/server/db/client'
@@ -27,7 +28,7 @@ export function hashInviteToken(token: string): string {
 }
 
 export function inviteUrl(token: string): string {
-  const base = (process.env.PUBLIC_BASE_URL ?? 'http://localhost:3100').replace(/\/+$/, '')
+  const base = platformBaseUrl()
   return `${base}/invite/${token}`
 }
 

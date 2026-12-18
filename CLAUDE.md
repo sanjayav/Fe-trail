@@ -2,7 +2,7 @@
 
 Fe Trail is a steel Digital Product Passport platform. Aeiforo owns the product; SmartESG is the partner selling in China. The first client is a Chinese steel mill that sells to buyers in the EU and in China.
 
-The entire product is this repository: a single Next.js 15 app: the App Router, server actions, Drizzle, and postgres.js. It runs on Vercel (sin1) against Supabase Postgres (Singapore, transaction pooler on port 6543). It stays portable to Chinese cloud hosting (`output: 'standalone'`). The app connects as the table owner; RLS is on for every table and the Supabase Data API roles (`anon`, `authenticated`) have no grants, so the database is reachable only through the app.
+The entire product is this repository: a single Next.js 15 app: the App Router, server actions, Drizzle, and postgres.js. It runs on Vercel (sin1) at `fetrail.aeiforo.co.uk` (platform) and `passport.aeiforo.co.uk` (public passports only; see `src/lib/site.ts` and the redirects in `next.config.ts`), against Supabase Postgres (Singapore, transaction pooler on port 6543). It stays portable to Chinese cloud hosting (`output: 'standalone'`). The app connects as the table owner; RLS is on for every table and the Supabase Data API roles (`anon`, `authenticated`) have no grants, so the database is reachable only through the app.
 
 **Read `docs/CONVENTIONS.md` before writing code.** It holds the folder map, the auth/RBAC/trust contracts, and the data-model conventions. The plan is in `docs/STEEL_PASSPORT_PLAN.md`.
 

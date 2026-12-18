@@ -4,7 +4,7 @@ import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { LOCALE_COOKIE } from '@/i18n/config'
-import { TENANT_COOKIE, setSessionCookie } from '@/server/auth/session'
+import { TENANT_COOKIE, setSessionCookie, sharedCookieScope } from '@/server/auth/session'
 import { loadSampleData } from '@/server/demo/sample-data'
 import { cleanSlug, takeIpToken } from '@/server/services/leads'
 import {
@@ -130,7 +130,11 @@ export async function signUpAction(_prev: SignupResult, fd: FormData): Promise<S
     secure: process.env.NODE_ENV === 'production',
     path: '/',
   }
-  jar.set(TENANT_COOKIE, created.tenantId, { ...cookieBase, maxAge: 60 * 60 * 24 * 365 })
+  jar.set(TENANT_COOKIE, created.tenantId, {
+    ...cookieBase,
+    maxAge: 60 * 60 * 24 * 365,
+    ...(await sharedCookieScope()),
+  })
   jar.set(LOCALE_COOKIE, input.locale, { path: '/', sameSite: 'lax', maxAge: 60 * 60 * 24 * 365 })
 
   let destination = '/console/welcome'

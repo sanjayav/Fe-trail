@@ -15,7 +15,7 @@ import { appendAudit } from '@/server/services/audit'
 import { recordPlatformEvent } from '@/server/services/platform-events'
 import { hashInviteToken } from './invitations'
 import { TENANT_COOKIE } from './jwt'
-import { clearSessionCookie, getSession, homePathFor, setSessionCookie } from './session'
+import { clearSessionCookie, getSession, homePathFor, setSessionCookie, sharedCookieScope } from './session'
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -36,12 +36,12 @@ async function clientIp(): Promise<string> {
   return (h.get('x-forwarded-for')?.split(',')[0] ?? h.get('x-real-ip') ?? 'unknown').trim()
 }
 
-/** Only same-origin absolute paths: `/console/...`, never `//evil` or `/\evil`. */
+/** Only same-origin absolute paths: `/console/...` or a passport `/p/...`, never `//evil` or `/\evil`. */
 function safeNext(next: string | null | undefined): string | null {
   if (!next || typeof next !== 'string') return null
   if (!next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return null
   if (/[\r\n]/.test(next)) return null
-  if (!/^\/(console|portal|admin)(\/|\?|$)/.test(next)) return null
+  if (!/^\/(console|portal|admin|p)(\/|\?|$)/.test(next)) return null
   return next
 }
 
@@ -324,6 +324,7 @@ export async function acceptInviteAction(_prev: ActionResult, formData: FormData
     secure: process.env.NODE_ENV === 'production',
     path: '/',
     maxAge: 60 * 60 * 24 * 365,
+    ...(await sharedCookieScope()),
   })
   redirect(inv.kind === 'internal' ? '/console' : '/portal')
 }

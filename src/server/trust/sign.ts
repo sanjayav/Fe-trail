@@ -5,7 +5,8 @@
  *  - ISSUER_KEY_PKCS8_B64   private key, DER pkcs8, base64
  *  - ISSUER_PUBKEY_SPKI_B64 public key, DER spki, base64
  *  - ISSUER_KEY_ID          key id fragment (e.g. `key-2026-12`)
- *  - PUBLIC_BASE_URL        e.g. https://fetrail.example → did:web:fetrail.example
+ *  - PASSPORT_BASE_URL      e.g. https://passport.example → did:web:passport.example
+ *                           (falls back to PUBLIC_BASE_URL)
  *
  * Pure Node — no `next/*`, no `server-only` (the seed runs this under tsx).
  */
@@ -59,9 +60,9 @@ function publicKey(): KeyObject {
   return cachedPub
 }
 
-/** did:web for the issuer — host of PUBLIC_BASE_URL (port colon percent-encoded per did:web). */
+/** did:web for the issuer — host of PASSPORT_BASE_URL, else PUBLIC_BASE_URL (port colon percent-encoded per did:web). */
 export function issuerDid(): string {
-  const base = process.env.PUBLIC_BASE_URL ?? 'http://localhost:3100'
+  const base = process.env.PASSPORT_BASE_URL || process.env.PUBLIC_BASE_URL || 'http://localhost:3100'
   let host: string
   try {
     host = new URL(base).host

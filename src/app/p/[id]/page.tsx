@@ -11,6 +11,7 @@
  * may open the authority view. A disallowed view falls back to public and the
  * switcher links to sign-in instead.
  */
+import { hasSeparatePassportHost, platformBaseUrl } from '@/lib/site'
 import type { Metadata } from 'next'
 import type { CSSProperties, ReactNode } from 'react'
 import { cache } from 'react'
@@ -134,8 +135,10 @@ export default async function PublicPassportPage({ params, searchParams }: { par
     const s = q.toString()
     return s ? `${base}?${s}` : base
   }
+  // Sign-in lives on the platform host; after it, /p/… on the platform redirects back here.
+  const loginBase = hasSeparatePassportHost() ? platformBaseUrl() : ''
   const viewHref = (v: PassportView) =>
-    allowedViews.includes(v) ? href({ view: v }) : `/login?next=${encodeURIComponent(href({ view: v }))}`
+    allowedViews.includes(v) ? href({ view: v }) : `${loginBase}/login?next=${encodeURIComponent(href({ view: v }))}`
   const ctx: SectionCtx = { t, locale, body, view, visible, hiddenTier, href, viewHref }
 
   const accent = safeAccent(brand?.accent)
