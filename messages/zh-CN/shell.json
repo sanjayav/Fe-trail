@@ -1,0 +1,72 @@
+{
+  "skip": "跳至正文",
+  "breadcrumb": "导航路径",
+  "footer": "Fe Trail · 试点版",
+  "surface": {
+    "console": "控制台",
+    "portal": "供应商门户",
+    "admin": "平台管理"
+  },
+  "nav": {
+    "groups": {
+      "overview": "概览",
+      "catalogue": "产品目录",
+      "data": "数据",
+      "organisation": "组织",
+      "workspace": "工作台",
+      "platform": "平台"
+    },
+    "home": "首页",
+    "passports": "产品护照",
+    "production": "生产追溯",
+    "tasks": "数据任务",
+    "products": "产品",
+    "suppliers": "供应商",
+    "masterData": "主数据",
+    "processMaps": "工艺流程",
+    "registry": "数据登记簿",
+    "cbam": "CBAM",
+    "organisation": "组织信息",
+    "team": "团队与角色",
+    "brand": "品牌",
+    "audit": "审计追踪",
+    "company": "公司信息",
+    "subSuppliers": "下级供应商",
+    "overview": "概览",
+    "leads": "销售线索",
+    "tenants": "租户",
+    "activity": "动态"
+  },
+  "crumbs": {
+    "new": "新建",
+    "process": "工艺流程",
+    "detail": "详情"
+  },
+  "trial": {
+    "badge": "试用 · 剩余 {days} 天",
+    "ended": "试用已结束 · 升级"
+  },
+  "menu": {
+    "title": "导航",
+    "open": "打开导航",
+    "close": "关闭导航"
+  },
+  "user": {
+    "menu": "账户菜单",
+    "signOut": "退出登录",
+    "signedInAs": "当前登录"
+  },
+  "locale": {
+    "label": "语言"
+  },
+  "theme": {
+    "toDark": "切换至深色主题",
+    "toLight": "切换至浅色主题"
+  },
+  "admin": {
+    "owner": "Aeiforo",
+    "ownerSub": "平台所有方",
+    "partner": "SmartESG 合作伙伴视图",
+    "partnerSub": "中国区合作伙伴"
+  }
+}

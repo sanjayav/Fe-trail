@@ -1,0 +1,137 @@
+/*
+ * Fe Trail design tokens (plan §5.1).
+ *
+ * Raw tokens live here as plain CSS custom properties; globals.css maps them to
+ * Tailwind v4 utilities via `@theme inline`. Components never use raw hex —
+ * always the utilities (bg-surface, text-muted, border-border …) or var(--*).
+ *
+ * Light is the default theme. Dark ("Obsidian") is opt-in via [data-theme=dark]
+ * on <html> (theme toggle) or on any subtree (e.g. the login brand panel).
+ */
+
+:root {
+  /* ── Neutral steel ramp (cool) — #FFFFFF → #0B0D11 ─────────────────────── */
+  --steel-0: #ffffff;
+  --steel-25: #fafbfc;
+  --steel-50: #f5f6f8;
+  --steel-75: #f0f2f5;
+  --steel-100: #eceef2;
+  --steel-150: #e3e6eb;
+  --steel-200: #d3d7df;
+  --steel-300: #b4bac5;
+  --steel-400: #8b93a1;
+  --steel-500: #687080;
+  --steel-600: #4f5664;
+  --steel-700: #3a404b;
+  --steel-800: #262a32;
+  --steel-850: #1b1e24;
+  --steel-900: #13161b;
+  --steel-950: #0b0d11;
+
+  /* ── Brand ─────────────────────────────────────────────────────────────── */
+  /* "Temper Blue": oxide colour of steel tempered at ~300 °C. Actions, selection, focus only. */
+  --temper-blue: #2d5bd0;
+  --temper-blue-hover: #2249a6;
+  --temper-blue-dark: #7e9cf2;
+  --temper-blue-dark-hover: #9bb3f5;
+  /* "Forge ember": logo mark ONLY. */
+  --ember: #e8622c;
+
+  /* ── Semantic: light ───────────────────────────────────────────────────── */
+  --canvas: var(--steel-25);
+  --surface: var(--steel-0);
+  --surface-2: var(--steel-50);
+  --sunken: var(--steel-75);
+  --fg: var(--steel-950);
+  --muted: var(--steel-600);
+  --subtle: var(--steel-500);
+  --border: var(--steel-150);
+  --border-strong: var(--steel-200);
+  --overlay: rgb(11 13 17 / 0.42);
+
+  --accent: var(--temper-blue);
+  --accent-hover: var(--temper-blue-hover);
+  --accent-fg: var(--steel-0);
+  --accent-soft: color-mix(in oklab, var(--accent) 9%, transparent);
+  --ring: color-mix(in oklab, var(--accent) 55%, transparent);
+
+  --success: #12734f;
+  --warning: #9a5b00;
+  --danger: #c0362c;
+  --info: #0e6b85;
+  --success-soft: color-mix(in oklab, var(--success) 10%, transparent);
+  --warning-soft: color-mix(in oklab, var(--warning) 11%, transparent);
+  --danger-soft: color-mix(in oklab, var(--danger) 9%, transparent);
+  --info-soft: color-mix(in oklab, var(--info) 10%, transparent);
+
+  /* ── Shape, depth, motion ─────────────────────────────────────────────── */
+  --r-card: 10px;
+  --r-control: 8px;
+  --elev-xs: 0 1px 0 rgb(11 13 17 / 0.03);
+  --elev-sm: 0 1px 2px rgb(11 13 17 / 0.04), 0 1px 1px rgb(11 13 17 / 0.02);
+  --elev-md: 0 8px 24px -8px rgb(11 13 17 / 0.12), 0 2px 6px -2px rgb(11 13 17 / 0.06);
+  --elev-lg: 0 24px 64px -16px rgb(11 13 17 / 0.22), 0 4px 12px -4px rgb(11 13 17 / 0.08);
+  --ease-fe: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+
+  /* ── Type (overridden for zh-CN below) ────────────────────────────────── */
+  --body-leading: 1.57;
+  --display-tracking: -0.035em;
+  --display-scale: 1;
+  --heading-tracking: -0.011em;
+  --font-serif-stack: var(--font-newsreader), var(--font-serif-sc), 'Songti SC', 'STSong', Georgia, serif;
+  --font-sans-stack:
+    var(--font-geist), var(--font-sans-sc), 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono-stack: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  color-scheme: light;
+}
+
+/* ── Obsidian (dark) ────────────────────────────────────────────────────── */
+[data-theme='dark'] {
+  --canvas: var(--steel-950);
+  --surface: var(--steel-900);
+  --surface-2: #1a1d23;
+  --sunken: #0e1014;
+  --fg: #f2f3f5;
+  --muted: #c3c8d1;
+  --subtle: #9aa2af;
+  --border: #23272f;
+  --border-strong: #343944;
+  --overlay: rgb(0 0 0 / 0.6);
+
+  --accent: var(--temper-blue-dark);
+  --accent-hover: var(--temper-blue-dark-hover);
+  --accent-fg: var(--steel-950);
+  --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
+  --ring: color-mix(in oklab, var(--accent) 60%, transparent);
+
+  /* AA on Obsidian surfaces */
+  --success: #4cc38a;
+  --warning: #e3a740;
+  --danger: #f2796d;
+  --info: #56b8d3;
+  --success-soft: color-mix(in oklab, var(--success) 14%, transparent);
+  --warning-soft: color-mix(in oklab, var(--warning) 14%, transparent);
+  --danger-soft: color-mix(in oklab, var(--danger) 14%, transparent);
+  --info-soft: color-mix(in oklab, var(--info) 14%, transparent);
+
+  /* Dark mode uses lighter surfaces instead of shadows. */
+  --elev-xs: 0 0 0 transparent;
+  --elev-sm: 0 0 0 transparent;
+  --elev-md: 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --elev-lg: 0 28px 72px -20px rgb(0 0 0 / 0.75);
+
+  color-scheme: dark;
+}
+
+/* ── Simplified Chinese typography ──────────────────────────────────────── */
+:lang(zh-CN) {
+  --body-leading: 1.71;
+  --display-tracking: 0;
+  --display-scale: 0.88;
+  --heading-tracking: 0;
+  line-break: strict;
+  font-synthesis: none;
+}

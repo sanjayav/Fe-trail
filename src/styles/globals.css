@@ -1,0 +1,230 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* Dark variant follows the explicit theme attribute, not the OS. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Token → utility map. Use these, never raw hex:
+ *   surfaces  bg-canvas bg-surface bg-surface-2 bg-sunken bg-overlay
+ *   text      text-fg text-muted text-subtle text-accent text-accent-fg
+ *   borders   border-border border-strong
+ *   accent    bg-accent hover:bg-accent-hover bg-accent-soft ring-ring
+ *   status    text-success bg-success-soft (also warning / danger / info)
+ *   fonts     font-serif font-sans font-mono
+ *   radius    rounded-card (10px) rounded-control (8px)
+ *   shadows   shadow-xs shadow-sm shadow-md shadow-lg
+ *   type      display-xl/lg/md/sm  heading-lg/md/sm  page-title  eyebrow  kpi  text-body  text-label  text-caption
+ */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-sunken: var(--sunken);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-strong: var(--border-strong);
+  --color-overlay: var(--overlay);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-ring: var(--ring);
+  --color-ember: var(--ember);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --font-serif: var(--font-serif-stack);
+  --font-sans: var(--font-sans-stack);
+  --font-mono: var(--font-mono-stack);
+
+  --radius-card: var(--r-card);
+  --radius-control: var(--r-control);
+
+  --shadow-xs: var(--elev-xs);
+  --shadow-sm: var(--elev-sm);
+  --shadow-md: var(--elev-md);
+  --shadow-lg: var(--elev-lg);
+
+  --ease-forge: var(--ease-fe);
+
+  --text-label: 12px;
+  --text-label--line-height: 16px;
+  --text-caption: 13px;
+  --text-caption--line-height: 20px;
+  --text-body: 14px;
+  --text-body--line-height: var(--body-leading);
+}
+
+/* ── Type scale ─────────────────────────────────────────────────────────── */
+@utility display-xl {
+  font-family: var(--font-serif-stack);
+  font-weight: 300;
+  font-size: calc(56px * var(--display-scale));
+  line-height: 1.04;
+  letter-spacing: var(--display-tracking);
+}
+@utility display-lg {
+  font-family: var(--font-serif-stack);
+  font-weight: 300;
+  font-size: calc(44px * var(--display-scale));
+  line-height: 1.08;
+  letter-spacing: var(--display-tracking);
+}
+@utility display-md {
+  font-family: var(--font-serif-stack);
+  font-weight: 300;
+  font-size: calc(32px * var(--display-scale));
+  line-height: 1.14;
+  letter-spacing: calc(var(--display-tracking) * 0.6);
+}
+@utility display-sm {
+  font-family: var(--font-serif-stack);
+  font-weight: 400;
+  font-size: calc(24px * var(--display-scale));
+  line-height: 1.2;
+  letter-spacing: calc(var(--display-tracking) * 0.5);
+}
+@utility heading-lg {
+  font-family: var(--font-sans-stack);
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: var(--heading-tracking);
+}
+@utility heading-md {
+  font-family: var(--font-sans-stack);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 24px;
+  letter-spacing: var(--heading-tracking);
+}
+@utility heading-sm {
+  font-family: var(--font-sans-stack);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+}
+/* Page titles: serif in English; Chinese console titles use the sans (Song-style serif reads like a government form). */
+@utility page-title {
+  font-family: var(--font-serif-stack);
+  font-weight: 300;
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+}
+@utility eyebrow {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+@utility kpi {
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Surfaces ───────────────────────────────────────────────────────────── */
+@utility card-surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: var(--elev-sm);
+}
+/* Brushed-steel hairline texture for brand panels. */
+@utility steel-texture {
+  background-image:
+    repeating-linear-gradient(115deg, color-mix(in oklab, var(--fg) 3.5%, transparent) 0 1px, transparent 1px 7px),
+    radial-gradient(120% 80% at 85% 0%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 60%);
+}
+@utility focus-ring {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@layer base {
+  html {
+    background: var(--canvas);
+    color: var(--fg);
+    font-family: var(--font-sans-stack);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-size: 14px;
+    line-height: var(--body-leading);
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 22%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .font-mono,
+  code,
+  kbd {
+    font-feature-settings: 'zero' 1;
+  }
+  hr {
+    border-color: var(--border);
+  }
+
+  /* Native form controls pick up the theme. */
+  input,
+  select,
+  textarea {
+    color-scheme: inherit;
+  }
+}
+
+/*
+ * Simplified Chinese: no italics, no uppercase transforms, no tracking, page
+ * titles in sans. Deliberately UNLAYERED so these beat Tailwind utilities.
+ * (Body line-height 1.71 comes from --body-leading in tokens.css.)
+ */
+:lang(zh-CN) :is(em, i, .italic) {
+  font-style: normal;
+}
+:lang(zh-CN) :is(.uppercase, .eyebrow) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+:lang(zh-CN) :is([class*='tracking-'], .heading-lg, .heading-md, .page-title) {
+  letter-spacing: 0;
+}
+:lang(zh-CN) .page-title {
+  font-family: var(--font-sans-stack);
+  font-weight: 500;
+  font-size: 26px;
+}
+
+/* Honour reduced motion everywhere (motion/react also gets reducedMotion="user"). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

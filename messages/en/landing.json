@@ -1,0 +1,109 @@
+{
+  "metaTitle": "Steel digital product passports",
+  "nav": {
+    "label": "Main",
+    "howItWorks": "How it works",
+    "dataSets": "Data sets",
+    "cbam": "CBAM",
+    "chinaEu": "China & EU",
+    "signIn": "Sign in",
+    "startTrial": "Start free trial"
+  },
+  "hero": {
+    "eyebrow": "Steel digital product passports",
+    "title1": "A passport for",
+    "title2": "every tonne of steel.",
+    "lead": "Fe Trail turns heat numbers, mill certificates, carbon footprints and supplier declarations into signed, bilingual product passports — ready for EU ESPR, CBAM and your buyers in China and Europe.",
+    "primary": "Start free trial",
+    "secondary": "Sign in",
+    "facts": {
+      "bilingual": "Bilingual EN / 中文",
+      "china": "Runs fully in mainland China",
+      "signed": "Ed25519-signed passports"
+    }
+  },
+  "how": {
+    "eyebrow": "How it works",
+    "title": "From catalogue to signed passport in four steps.",
+    "steps": {
+      "catalogue": {
+        "title": "Catalogue",
+        "body": "Model your products once: EN and GB grades side by side, CN codes, production route and the data set each product needs."
+      },
+      "suppliers": {
+        "title": "Suppliers",
+        "body": "Invite suppliers and sub-suppliers down the chain. Each one sees only the tasks you assign — nothing more."
+      },
+      "process": {
+        "title": "Process & data",
+        "body": "Map the route from ore to coil. Every data point keeps its source, evidence file and review status."
+      },
+      "passport": {
+        "title": "Passport",
+        "body": "Issue a signed passport per heat or coil, with public, customer and authority views behind one QR code."
+      }
+    }
+  },
+  "dataSets": {
+    "eyebrow": "Data sets",
+    "title": "Start lean. Grow to verified.",
+    "lead": "Three versioned data sets grounded in the draft ESPR steel act, EN 10204 and the CBAM template. Each is a strict superset of the one before — published versions never change.",
+    "version": "Data set",
+    "superset": "Includes everything in {version}"
+  },
+  "cbam": {
+    "eyebrow": "CBAM",
+    "title": "CBAM, without the spreadsheet.",
+    "lead": "Embedded emissions per heat flow from the same data that builds the passport. Precursor emissions come straight from your suppliers, and the operator communication for your EU importers exports in one click.",
+    "points": {
+      "perHeat": "Direct and indirect embedded emissions per heat",
+      "precursors": "Precursor emissions declared by suppliers",
+      "actualDefault": "Actual or default values, clearly marked",
+      "export": "Export for EU importers' quarterly reports"
+    },
+    "fieldsTitle": "CBAM fields in every 1.5+ passport"
+  },
+  "chinaEu": {
+    "eyebrow": "Built for China and the EU",
+    "title": "One mill, two markets, no translation layer.",
+    "items": {
+      "bilingual": {
+        "title": "Bilingual by design",
+        "body": "Every screen, data label and public passport in English and Simplified Chinese — switch at any time."
+      },
+      "identifiers": {
+        "title": "USCC and BPN identifiers",
+        "body": "Validates the 18-character Unified Social Credit Code and mints Catena-X business partner numbers."
+      },
+      "grades": {
+        "title": "GB and EN grades",
+        "body": "Q355B beside S355JR, HRB400E beside B500B — the buyer reads the grade they know."
+      },
+      "china": {
+        "title": "Works in mainland China",
+        "body": "No Google, CDN or third-party runtime calls. Fonts are self-hosted; every page loads behind the firewall."
+      },
+      "certificates": {
+        "title": "EN 10204 certificates",
+        "body": "3.1 and 3.2 mill certificates attached to the heat, hashed and verifiable from the passport."
+      },
+      "tiers": {
+        "title": "Access tiers",
+        "body": "Public, legitimate-interest and authority views per field, as the ESPR proposes."
+      }
+    }
+  },
+  "pilots": {
+    "label": "Informed by pilots such as",
+    "note": "Named for the design patterns they published. No affiliation implied."
+  },
+  "cta": {
+    "title": "Run a pilot on your own heats.",
+    "lead": "Set up your catalogue, invite two suppliers and publish your first signed passport within days.",
+    "primary": "Start free trial",
+    "secondary": "Request the full platform"
+  },
+  "footer": {
+    "rights": "© {year} Aeiforo. All rights reserved."
+  }
+}

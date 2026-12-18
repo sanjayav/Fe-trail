@@ -1,0 +1,72 @@
+{
+  "skip": "Skip to content",
+  "breadcrumb": "Breadcrumb",
+  "footer": "Fe Trail · Pilot",
+  "surface": {
+    "console": "Console",
+    "portal": "Supplier portal",
+    "admin": "Platform admin"
+  },
+  "nav": {
+    "groups": {
+      "overview": "Overview",
+      "catalogue": "Catalogue",
+      "data": "Data",
+      "organisation": "Organisation",
+      "workspace": "Workspace",
+      "platform": "Platform"
+    },
+    "home": "Home",
+    "passports": "Passports",
+    "production": "Production",
+    "tasks": "Tasks",
+    "products": "Products",
+    "suppliers": "Suppliers",
+    "masterData": "Master data",
+    "processMaps": "Process maps",
+    "registry": "Registry",
+    "cbam": "CBAM",
+    "organisation": "Organisation",
+    "team": "Team & roles",
+    "brand": "Brand",
+    "audit": "Audit trail",
+    "company": "Company",
+    "subSuppliers": "Sub-suppliers",
+    "overview": "Overview",
+    "leads": "Leads",
+    "tenants": "Tenants",
+    "activity": "Activity"
+  },
+  "crumbs": {
+    "new": "New",
+    "process": "Process map",
+    "detail": "Details"
+  },
+  "trial": {
+    "badge": "Trial · {days, plural, one {# day left} other {# days left}}",
+    "ended": "Trial ended · Upgrade"
+  },
+  "menu": {
+    "title": "Navigation",
+    "open": "Open navigation",
+    "close": "Close navigation"
+  },
+  "user": {
+    "menu": "Account menu",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as"
+  },
+  "locale": {
+    "label": "Language"
+  },
+  "theme": {
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
+  },
+  "admin": {
+    "owner": "Aeiforo",
+    "ownerSub": "Platform owner",
+    "partner": "SmartESG partner view",
+    "partnerSub": "China partner"
+  }
+}
