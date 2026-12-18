@@ -1881,7 +1881,12 @@ export async function loadSampleData(input: LoadSampleDataInput): Promise<LoadSa
           taglineZh: '从矿石到钢卷，每吨可溯',
           updatedBy: ownerUserId,
         })
-        .onConflictDoNothing(),
+        // Keep a workspace's own branding; only re-attach the sample logo when it has none
+        // (clearSampleData drops the sample logo file and nulls the reference).
+        .onConflictDoUpdate({
+          target: brandThemes.tenantId,
+          set: { logoFileId: sql`coalesce(${brandThemes.logoFileId}, excluded.logo_file_id)` },
+        }),
       tx.update(tenants).set({ sampleDataLoadedAt: loadedAt }).where(eq(tenants.id, T)),
     ])
   })
