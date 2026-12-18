@@ -9,8 +9,9 @@
  *
  * Per CLAUDE.md hard rule #8 (no ad-hoc colour tokens), every coloured
  * stroke / fill resolves to a CSS custom property declared in
- * packages/ui/src/tokens/tokens.css. Both themes (`c6trail-enterprise`,
- * `c6trail-editorial`) supply the variables.
+ * packages/ui/src/tokens/tokens.css. Every C6 Trail theme (`c6trail-obsidian`
+ * — the default — plus the legacy `c6trail-enterprise` / `c6trail-editorial`)
+ * supplies the variables.
  */
 
 import type { CSSProperties, SVGProps } from 'react'
@@ -34,7 +35,7 @@ export function BrandMark({ size = 32, filled = false, style, ...rest }: BrandMa
   const stroke = 'var(--color-vedanta-green)'
   const trailStroke = 'var(--color-trail-amber)'
   const fill = filled ? stroke : 'transparent'
-  const trailColour = filled ? 'var(--color-paper)' : trailStroke
+  const trailColour = filled ? 'var(--fg-on-accent)' : trailStroke
 
   return (
     <svg
@@ -98,14 +99,19 @@ export function BrandWordmark({
   tone = 'default',
   className,
 }: BrandWordmarkProps) {
+  // `on-dark` = the lockup sits on a dark block in a light theme. It can't use
+  // --fg-on-accent: on obsidian that token is near-black (text on the green
+  // accent), which made the wordmark vanish. White-on-dark is the definition
+  // of this tone, so it is expressed relative to white rather than a theme token.
   const wordColor =
     tone === 'on-dark'
-      ? 'var(--fg-on-accent)'
+      ? 'color-mix(in srgb, white 96%, transparent)'
       : tone === 'subtle'
         ? 'var(--fg-subtle)'
         : 'var(--fg-headline, var(--fg-default))'
 
-  const taglineColor = tone === 'on-dark' ? 'rgba(255,255,255,0.72)' : 'var(--fg-subtle)'
+  const taglineColor =
+    tone === 'on-dark' ? 'color-mix(in srgb, white 72%, transparent)' : 'var(--fg-subtle)'
 
   // Wordmark sizing: cap height roughly matches mark height. Tagline at ~36% of size.
   const wordSize = `${Math.round(size * 0.85)}px`

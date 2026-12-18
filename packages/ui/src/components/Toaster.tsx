@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
 // Inline SVG icons to keep @dpp/ui free of a lucide-react dependency.
 function IconCheckCircle({ className }: { className?: string }) {
@@ -115,22 +115,25 @@ const TONE_ICON: Record<ToastTone, React.ComponentType<{ className?: string }>> 
   info: IconInfo,
   warning: IconAlertTriangle,
 }
+// Tone colours come from the status tokens (colour + muted tint), so the
+// toast is correct on obsidian and on the legacy light themes alike.
 const TONE_ACCENT: Record<ToastTone, string> = {
-  success: '#16a34a',
-  error: '#dc2626',
-  info: '#0F4C81',
-  warning: '#d97706',
+  success: 'var(--status-success-fg, var(--color-green))',
+  error: 'var(--status-danger-fg, var(--color-red))',
+  info: 'var(--status-info-fg, var(--color-accent))',
+  warning: 'var(--status-warn-fg, var(--color-amber))',
 }
 const TONE_TINT: Record<ToastTone, string> = {
-  success: 'rgba(22, 163, 74, 0.10)',
-  error: 'rgba(220, 38, 38, 0.10)',
-  info: 'rgba(15, 76, 129, 0.10)',
-  warning: 'rgba(217, 119, 6, 0.12)',
+  success: 'var(--status-success-bg, var(--surface-hover))',
+  error: 'var(--status-danger-bg, var(--surface-hover))',
+  info: 'var(--status-info-bg, var(--surface-hover))',
+  warning: 'var(--status-warn-bg, var(--surface-hover))',
 }
 
 export function Toaster({ children }: { children?: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([])
   const idRef = useRef(0)
+  const reduce = useReducedMotion()
 
   const dismiss = useCallback((id: string) => {
     setToasts((curr) => curr.filter((t) => t.id !== id))
@@ -179,30 +182,30 @@ export function Toaster({ children }: { children?: ReactNode }) {
             return (
               <motion.div
                 key={t.id}
-                layout
-                initial={{ opacity: 0, y: 24, scale: 0.95 }}
+                layout={!reduce}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.92, x: 60, transition: { duration: 0.2 } }}
-                transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                whileHover={{ y: -2 }}
-                className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-[14px] border bg-white px-4 py-3 shadow-[0_18px_38px_-18px_rgba(15,23,42,0.32),0_4px_12px_-6px_rgba(15,23,42,0.16)] backdrop-blur"
-                style={{
-                  borderColor: 'var(--surface-border)',
-                  background: `linear-gradient(180deg, #ffffff 0%, ${TONE_TINT[t.tone]} 100%)`,
-                }}
+                exit={
+                  reduce
+                    ? { opacity: 0, transition: { duration: 0.12 } }
+                    : { opacity: 0, scale: 0.97, x: 40, transition: { duration: 0.18 } }
+                }
+                transition={{ duration: reduce ? 0.12 : 0.24, ease: [0.16, 1, 0.3, 1] }}
+                role={t.tone === 'error' ? 'alert' : 'status'}
+                className="pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--surface-border-strong,var(--surface-border))] bg-[var(--surface-raised)] py-3 pl-4 pr-3 shadow-[var(--shadow-overlay)]"
               >
                 <span
-                  className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full"
+                  className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-[var(--radius-md)]"
                   style={{ background: TONE_TINT[t.tone], color: TONE_ACCENT[t.tone] }}
                 >
                   <Icon className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-semibold leading-tight text-[var(--fg-default)]">
+                  <p className="pt-[5px] text-[13px] font-semibold leading-tight text-[var(--fg-default)]">
                     {t.title}
                   </p>
                   {t.description && (
-                    <p className="mt-0.5 text-[12px] leading-relaxed text-[var(--fg-muted)]">
+                    <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--fg-subtle)]">
                       {t.description}
                     </p>
                   )}

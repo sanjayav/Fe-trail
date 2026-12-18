@@ -1,12 +1,12 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { cn } from '../cn'
 
 /**
- * Polished empty-screen treatment with motion entrance + a soft, slowly
- * pulsing aura behind the icon. Respects `prefers-reduced-motion`.
+ * Empty-screen treatment: quiet icon tile, title, one line of help and
+ * the next action. No perpetual motion — empty is a resting state.
  */
 export interface EmptyStateProps {
   icon?: ReactNode
@@ -18,11 +18,15 @@ export interface EmptyStateProps {
   className?: string
 }
 
-const TONE_AURA: Record<NonNullable<EmptyStateProps['tone']>, string> = {
-  neutral: 'rgba(15, 76, 129, 0.12)',
-  success: 'rgba(22, 163, 74, 0.14)',
-  warning: 'rgba(217, 119, 6, 0.16)',
-  info: 'rgba(59, 130, 246, 0.14)',
+// Icon tile tones — status tokens only; the neutral tile sits recessed so it
+// reads as an inset on obsidian rather than a white chip.
+const TONE_RING: Record<NonNullable<EmptyStateProps['tone']>, string> = {
+  neutral: 'bg-[var(--surface-recessed)] text-[var(--fg-subtle)] ring-[var(--surface-border)]',
+  success:
+    'bg-[var(--status-success-bg,var(--color-accent-soft))] text-[var(--status-success-fg,var(--color-green))] ring-transparent',
+  warning:
+    'bg-[var(--status-warn-bg,var(--surface-hover))] text-[var(--status-warn-fg,var(--color-amber))] ring-transparent',
+  info: 'bg-[var(--status-info-bg,var(--color-accent-soft))] text-[var(--status-info-fg,var(--fg-default))] ring-transparent',
 }
 
 export function EmptyState({
@@ -34,41 +38,33 @@ export function EmptyState({
   tone = 'neutral',
   className,
 }: EmptyStateProps) {
+  const reduce = useReducedMotion()
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={reduce ? false : { opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
-        'mx-auto flex max-w-md flex-col items-center gap-4 rounded-[var(--radius-lg)] border border-dashed border-[var(--surface-border)] bg-[var(--surface-page)] px-8 py-12 text-center',
+        'mx-auto flex max-w-md flex-col items-center gap-3 rounded-[var(--radius-lg)] border border-dashed border-[var(--surface-border-strong,var(--surface-border))] bg-transparent px-8 py-12 text-center',
         className,
       )}
     >
       {icon && (
-        <div className="relative grid place-items-center">
-          <motion.span
-            aria-hidden
-            className="absolute inset-0 -m-2 rounded-full"
-            style={{ background: TONE_AURA[tone] }}
-            animate={{ scale: [1, 1.18, 1], opacity: [0.5, 0.85, 0.5] }}
-            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <motion.div
-            initial={{ scale: 0.85 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="relative grid h-12 w-12 place-items-center rounded-full bg-white text-[var(--fg-default)] shadow-[0_4px_14px_-4px_rgba(15,23,42,0.18)] ring-1 ring-[var(--surface-border)]"
-          >
-            {icon}
-          </motion.div>
+        <div
+          className={cn(
+            'grid h-11 w-11 place-items-center rounded-[10px] ring-1 [&_svg]:h-5 [&_svg]:w-5',
+            TONE_RING[tone],
+          )}
+        >
+          {icon}
         </div>
       )}
       <div className="flex flex-col gap-1.5">
-        <h3 className="text-[16px] font-semibold leading-tight text-[var(--fg-default)]">
+        <h3 className="font-[family-name:var(--font-display)] text-[16px] font-semibold leading-tight tracking-[-0.01em] text-[var(--fg-default)]">
           {title}
         </h3>
         {description && (
-          <p className="text-[13px] leading-relaxed text-[var(--fg-muted)]">{description}</p>
+          <p className="text-[13px] leading-relaxed text-[var(--fg-subtle)]">{description}</p>
         )}
       </div>
       {(primaryAction || secondaryAction) && (
