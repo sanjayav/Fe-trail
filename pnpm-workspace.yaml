@@ -3,6 +3,4 @@ packages:
   - 'apps/web-console'
   - 'packages/schema'
   - 'packages/ui'
-  - 'packages/viewer-blocks'
-  - 'packages/ts-types'
   - 'packages/sim'

@@ -101,3 +101,6 @@ test-results/
 # Claude Code harness scratch
 # ──────────────────────────────────────────────────────────────────────────────
 .claude/scheduled_tasks.lock
+
+# Local Claude Code settings
+.claude/settings.local.json
