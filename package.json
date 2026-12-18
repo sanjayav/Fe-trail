@@ -2,7 +2,7 @@
   "name": "ega-dpp-platform",
   "version": "0.1.0",
   "private": true,
-  "description": "C6 Trail · Vedanta · Hindustan Zinc Digital Product Passport platform — Chem-X v1.0 aligned, multi-tenant, ESPR / CBAM ready.",
+  "description": "C6 Trail \u00b7 Vedanta \u00b7 Hindustan Zinc Digital Product Passport platform \u2014 Chem-X v1.0 aligned, multi-tenant, ESPR / CBAM ready.",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=20.11.0",
@@ -21,10 +21,6 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\" --ignore-path .gitignore",
     "schema:validate": "pnpm --filter @dpp/schema run validate",
     "schema:codegen": "pnpm --filter @dpp/schema run codegen",
-    "infra:up": "docker compose -f infra/docker/docker-compose.yml up -d",
-    "infra:down": "docker compose -f infra/docker/docker-compose.yml down",
-    "infra:logs": "docker compose -f infra/docker/docker-compose.yml logs -f",
-    "infra:reset": "docker compose -f infra/docker/docker-compose.yml down -v && docker compose -f infra/docker/docker-compose.yml up -d",
     "api:dev": "pnpm --filter @dpp/api run dev",
     "api:migrate": "pnpm --filter @dpp/api run migrate",
     "sim:fire": "pnpm --filter @dpp/sim run fire"
