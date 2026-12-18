@@ -1,11 +1,12 @@
+import Image, { type StaticImageData } from 'next/image'
 import { cn } from '@/lib/cn'
+import smartEsgOnLight from './assets/smartesg.png'
+import smartEsgOnDark from './assets/smartesg-on-dark.png'
 
 /*
  * ─────────────────────────────────────────────────────────────────────────────
- * PLACEHOLDER LOGOS — swap for the official Aeiforo and SmartESG SVGs.
- * Drop the sanitised files in `public/brand/` (aeiforo.svg, aeiforo-dark.svg,
- * smartesg.svg, smartesg-dark.svg) and replace the inline SVG bodies below,
- * keeping the props (height via className, currentColor at rest).
+ * Partner logos. SmartESG uses its official artwork (./assets). The Aeiforo wordmark is still a
+ * PLACEHOLDER: swap in the official file the same way (static import, light + on-dark variants).
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
@@ -41,39 +42,29 @@ export function AeiforoLogo({ className, decorative }: LogoProps) {
   )
 }
 
-/** PLACEHOLDER — SmartESG wordmark (monochrome, currentColor). */
-export function SmartEsgLogo({ className, decorative }: LogoProps) {
-  return (
-    <svg
-      viewBox="0 0 98 20"
-      fill="none"
-      className={cn('h-5 w-auto shrink-0', className)}
-      role={decorative ? undefined : 'img'}
-      aria-label={decorative ? undefined : 'SmartESG'}
+/**
+ * SmartESG logo (official artwork, the Chinese company-name line omitted: it is illegible at
+ * these sizes). Full colour on light surfaces; on dark surfaces the green wordmark turns light.
+ * `tone="auto"` follows the theme ([data-theme=dark]); pass `onDark` where the surface is always
+ * dark (the console sidebar). Height comes from className, e.g. `h-5`.
+ */
+export function SmartEsgLogo({ className, decorative, tone = 'auto' }: LogoProps & { tone?: 'auto' | 'onDark' }) {
+  const alt = decorative ? '' : 'SmartESG'
+  const img = (src: StaticImageData, extra?: string) => (
+    <Image
+      src={src}
+      alt={alt}
       aria-hidden={decorative || undefined}
-      data-placeholder="smartesg"
-    >
-      <path
-        d="M9 2.6 15.4 6.3v7.4L9 17.4 2.6 13.7V6.3L9 2.6Z"
-        className="stroke-current"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M9 6.4v7.2M5.9 8.2 9 10l3.1-1.8"
-        className="stroke-current"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <text
-        x="20.5"
-        y="14.2"
-        className="fill-current"
-        style={{ fontFamily: 'var(--font-sans-stack)', fontSize: '12.5px', fontWeight: 600, letterSpacing: '-0.005em' }}
-      >
-        SmartESG
-      </text>
-    </svg>
+      unoptimized
+      draggable={false}
+      className={cn('h-5 w-auto shrink-0 select-none', className, extra)}
+    />
+  )
+  if (tone === 'onDark') return img(smartEsgOnDark)
+  return (
+    <>
+      {img(smartEsgOnLight, 'dark:hidden')}
+      {img(smartEsgOnDark, 'hidden dark:block')}
+    </>
   )
 }

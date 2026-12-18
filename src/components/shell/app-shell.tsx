@@ -432,7 +432,7 @@ function SidebarContent({
           <AeiforoLogo className="h-3.5" />
           <span className="h-3 w-px bg-white/15" aria-hidden />
           <span className="sr-only">{tb('inPartnershipWith')} </span>
-          <SmartEsgLogo className="h-3.5" />
+          <SmartEsgLogo className="h-3.5" tone="onDark" />
         </div>
         <p className="mt-1.5 text-[11px] text-white/30">{t('footer')}</p>
       </div>
