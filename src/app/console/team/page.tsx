@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
-import { ChevronRight, MailPlus, Users } from 'lucide-react'
+import { ArrowRight, ChevronRight, Inbox, MailPlus, ShieldCheck, Users } from 'lucide-react'
 import {
   Avatar,
   Badge,
+  ButtonLink,
   Card,
   EmptyState,
   PageHeader,
@@ -20,7 +21,9 @@ import { ROLE_BY_KEY } from '@/domain/roles'
 import { pick } from '@/lib/i18n-text'
 import type { MembershipKind } from '@/server/db/schema'
 import { requireTenant } from '@/server/auth/session'
+import { canDecideRequest, expiresInDays, listAccessRequests } from '@/server/services/access'
 import { listMembers, listPendingInvitations, type Member } from '@/server/services/team'
+import { RequestAccessSheet } from '../access/_components/request-access-sheet'
 import { InvitationActions } from './_components/invitation-actions'
 import { InviteSheet } from './_components/invite-sheet'
 import { RoleChip } from './_components/role-chip'
@@ -47,17 +50,22 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   const tab: Tab = (TABS as readonly string[]).includes(sp.tab ?? '') ? (sp.tab as Tab) : 'all'
 
   const locale = await getLocale()
-  const [t, format, members, pending, picker] = await Promise.all([
+  const [t, ta, format, members, pending, picker, requests] = await Promise.all([
     getTranslations('team'),
+    getTranslations('access'),
     getFormatter(),
     listMembers(ctx.tenantId),
     listPendingInvitations(ctx.tenantId),
     buildPickerData(ctx, locale),
+    listAccessRequests(ctx.tenantId, { status: 'pending' }),
   ])
+  const decidable = requests.filter((r) => canDecideRequest(ctx, picker.raw, r)).length
   const label = await makeScopeLabeler(picker.raw, locale)
   const partyName = new Map(picker.raw.parties.map((p) => [p.id, pick(locale, p.name, p.nameZh)]))
   const now = nowMs()
+  const nowDate = new Date(now)
 
+  const isGone = (d: Date | null) => !!d && d.getTime() <= now
   const internal = members.filter((m) => m.kind === 'internal')
   const external = members.filter((m) => m.kind !== 'internal')
   const shown: Member[] = tab === 'internal' ? internal : tab === 'external' ? external : members
@@ -73,15 +81,38 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
         title={t('title')}
         description={t('description')}
         actions={
-          <InviteSheet
-            roles={picker.roles}
-            options={picker.options}
-            grantable={picker.grantable}
-            defaultLocale={locale === 'en' ? 'en' : 'zh-CN'}
-            disabled={!canInvite}
-          />
+          <>
+            <ButtonLink href="/console/access" variant="ghost">
+              <ShieldCheck aria-hidden />
+              {ta('studio')}
+            </ButtonLink>
+            <RequestAccessSheet roles={picker.roles} options={picker.options} />
+            <InviteSheet
+              roles={picker.roles}
+              options={picker.options}
+              grantable={picker.grantable}
+              defaultLocale={locale === 'en' ? 'en' : 'zh-CN'}
+              disabled={!canInvite}
+            />
+          </>
         }
       />
+
+      {decidable > 0 && (
+        <Link
+          href="/console/access?tab=requests"
+          className="group mb-6 flex items-center gap-3 rounded-card border border-accent/25 bg-accent-soft px-4 py-3 text-sm transition-colors hover:border-accent/50"
+        >
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface text-accent shadow-xs">
+            <Inbox className="size-4" aria-hidden />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="font-medium text-fg">{ta('requests.bannerTitle', { n: decidable })}</span>
+            <span className="text-caption text-muted">{ta('requests.bannerHint')}</span>
+          </span>
+          <ArrowRight className="size-4 text-accent transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </Link>
+      )}
 
       <Tabs
         label={t('title')}
@@ -207,25 +238,31 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
                       <span className="text-xs text-muted">{t('members.noRoles')}</span>
                     ) : (
                       <div className="flex max-w-md flex-wrap gap-1">
-                        {m.assignments.map((a) => {
-                          const s = label(a.scopeType, a.scopeId)
-                          const expired = !!a.validUntil && a.validUntil.getTime() < now
-                          return (
-                            <RoleChip
-                              key={a.id}
-                              role={roleLabel(a.role)}
-                              scope={a.scopeType === 'org' ? null : s.label}
-                              detail={s.detail}
-                              expired={expired}
-                              expiredLabel={t('members.expired')}
-                              until={
-                                a.validUntil
-                                  ? t('members.until', { date: format.dateTime(a.validUntil, { dateStyle: 'medium' }) })
-                                  : null
-                              }
-                            />
-                          )
-                        })}
+                        {[...m.assignments]
+                          .sort((x, y) => Number(isGone(x.validUntil)) - Number(isGone(y.validUntil)))
+                          .map((a) => {
+                            const s = label(a.scopeType, a.scopeId)
+                            const expired = isGone(a.validUntil)
+                            const soon = expiresInDays(a, nowDate)
+                            return (
+                              <RoleChip
+                                key={a.id}
+                                role={roleLabel(a.role)}
+                                scope={a.scopeType === 'org' ? null : s.label}
+                                detail={s.detail}
+                                expired={expired}
+                                expiredLabel={t('members.expired')}
+                                expiring={soon !== null ? t('members.expiresIn', { n: soon }) : null}
+                                until={
+                                  a.validUntil
+                                    ? t('members.until', {
+                                        date: format.dateTime(a.validUntil, { dateStyle: 'medium' }),
+                                      })
+                                    : null
+                                }
+                              />
+                            )
+                          })}
                       </div>
                     )}
                   </TD>

@@ -10,6 +10,7 @@ import { requireTenant, type TenantCtx } from '@/server/auth/session'
 import { can } from '@/server/auth/rbac'
 import { createInvitation } from '@/server/auth/invitations'
 import { appendAudit } from '@/server/services/audit'
+import { countOtherPermanentOrgOwners, setAssignmentExpiry } from '@/server/services/access'
 import {
   SIDE_FOR_KIND,
   canGrant,
@@ -250,6 +251,7 @@ export async function grantRoleAction(_prev: ActionResult, formData: FormData): 
     },
   })
   revalidateTeam(member.userId)
+  revalidatePath('/console/access')
   return ok(undefined, t('grant.granted'))
 }
 
@@ -286,7 +288,88 @@ export async function revokeRoleAction(_prev: ActionResult, formData: FormData):
     data: { role: row.role, scopeType: row.scopeType, scopeId: row.scopeId, grantee: row.userId },
   })
   revalidateTeam(row.userId)
+  revalidatePath('/console/access')
   return ok(undefined, t('grant.revoked'))
+}
+
+// ─── Extend / time-limit ─────────────────────────────────────────────────────
+
+const extendSchema = z.object({
+  assignmentId: z.uuid(),
+  validUntil: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? v : null))
+    .refine((v) => v === null || /^\d{4}-\d{2}-\d{2}$/.test(v)),
+})
+
+/**
+ * Sets a new expiry on a grant (active or already expired) — "Extend" on expired and
+ * expiring grants. Same delegation rule as granting; external members and party
+ * scopes need org-level team management. Empty date = no expiry.
+ */
+export async function extendGrantAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
+  const ctx = await requireTenant()
+  const t = await getTranslations('team')
+
+  const parsed = extendSchema.safeParse({
+    assignmentId: formData.get('assignmentId') ?? '',
+    validUntil: formData.get('validUntil') ?? undefined,
+  })
+  if (!parsed.success) return fail(t('errors.invalid'))
+
+  const row = await getAssignment(ctx.tenantId, parsed.data.assignmentId)
+  if (!row) return fail(t('errors.assignmentNotFound'))
+  // Separation of duties: holding a time-limited grant always satisfies the delegation
+  // rule for that same grant, so without this anyone could make their own access permanent.
+  if (row.userId === ctx.userId) return fail(t('errors.forbidden'))
+  const member = await getMember(ctx.tenantId, row.userId)
+  if (!member) return fail(t('errors.memberNotFound'))
+
+  const options = await getScopeOptions(ctx.tenantId)
+  const scope: Scope = { type: row.scopeType, id: row.scopeId }
+  if ((member.kind !== 'internal' || scope.type === 'party') && !can(ctx, 'team.manage', { type: 'org' })) {
+    return fail(t('errors.forbidden'))
+  }
+  if (!canGrant(ctx, options, row.role, scope)) return fail(t('errors.delegation'))
+
+  let validUntil: Date | null = null
+  if (parsed.data.validUntil) {
+    validUntil = new Date(`${parsed.data.validUntil}T23:59:59+08:00`)
+    if (Number.isNaN(validUntil.getTime()) || validUntil.getTime() < Date.now()) return fail(t('errors.validUntilPast'))
+  }
+  // An expiry on an owner grant is a delayed revoke: keep at least one permanent owner.
+  if (
+    row.role === 'org_owner' &&
+    row.scopeType === 'org' &&
+    validUntil !== null &&
+    (await countOtherPermanentOrgOwners(ctx.tenantId, row.id)) === 0
+  ) {
+    return fail(t('errors.lastOwner'))
+  }
+
+  const updated = await setAssignmentExpiry(ctx.tenantId, [row.id], validUntil)
+  if (!updated.length) return fail(t('errors.assignmentNotFound'))
+
+  await appendAudit({
+    tenantId: ctx.tenantId,
+    actorUserId: ctx.userId,
+    action: 'team.role.extend',
+    entityType: 'role_assignment',
+    entityId: row.id,
+    data: {
+      role: row.role,
+      scopeType: row.scopeType,
+      scopeId: row.scopeId,
+      grantee: row.userId,
+      previousValidUntil: row.validUntil?.toISOString() ?? null,
+      validUntil: validUntil?.toISOString() ?? null,
+    },
+  })
+  revalidateTeam(row.userId)
+  revalidatePath('/console/access')
+  return ok(undefined, t('grant.extended'))
 }
 
 // ─── Pending invitations ─────────────────────────────────────────────────────

@@ -69,7 +69,10 @@
     "expired": "Expired",
     "until": "until {date}",
     "never": "Never",
-    "open": "Open {name}"
+    "open": "Open {name}",
+    "expiresIn": "{n, plural, =0 {expires today} one {expires in # day} other {expires in # days}}",
+    "expiredOn": "expired {date}",
+    "noExpiry": "No expiry"
   },
   "pending": {
     "emptyTitle": "No pending invitations",
@@ -138,7 +141,12 @@
     "revoke": "Revoke",
     "revokeTitle": "Revoke this role?",
     "revokeDescription": "{summary} will be removed immediately. This is recorded in the audit trail.",
-    "revokeConfirm": "Revoke role"
+    "revokeConfirm": "Revoke role",
+    "extend": "Extend",
+    "extendTitle": "Extend access",
+    "extendDescription": "Set a new expiry for {summary}. Recorded in the audit trail.",
+    "extendConfirm": "Save expiry",
+    "extended": "Expiry updated"
   },
   "detail": {
     "party": "Company",
@@ -149,7 +157,10 @@
     "grantedMeta": "Granted by {by} on {date}",
     "system": "System",
     "effective": "Effective permissions",
-    "effectiveDescription": "What this member can actually do today, and where."
+    "effectiveDescription": "What this member can actually do today, and where.",
+    "explain": "Explain access",
+    "expiredSection": "Expired · {n}",
+    "noActive": "No active roles. Extend an expired grant below or grant a new role."
   },
   "errors": {
     "invalid": "Please check the form and try again.",
@@ -240,5 +251,13 @@
     "audit": {
       "read": "Read audit trail"
     }
+  },
+  "expiry": {
+    "label": "Expires",
+    "none": "No expiry",
+    "days": "{n} days",
+    "custom": "Custom",
+    "endsOn": "Access ends on {date}",
+    "noneHint": "Access stays until someone revokes it"
   }
 }

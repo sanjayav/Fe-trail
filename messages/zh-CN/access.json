@@ -1,1 +1,382 @@
-{}
+{
+  "studio": "权限中心",
+  "eyebrow": "设置",
+  "title": "权限中心",
+  "description": "谁在什么范围拥有哪些权限、依据是什么、何时到期，一目了然。在这里查看权限地图、诊断权限、审批申请并定期复核。",
+  "descriptionSelf": "查看本人权限及授权依据，按需申请更多权限。",
+  "cancel": "取消",
+  "listSep": "、",
+  "tabs": {
+    "overview": "概览",
+    "map": "权限地图",
+    "explain": "权限诊断",
+    "requests": "权限申请",
+    "reviews": "权限复核",
+    "fields": "字段级权限"
+  },
+  "kpis": {
+    "members": "成员",
+    "membersHint": "已启用的账号",
+    "external": "外部成员",
+    "externalHint": "供应商、实验室与客户",
+    "privileged": "高权限账号",
+    "privilegedHint": "组织所有者与管理员",
+    "expiringSoon": "即将到期",
+    "expiringSoonHint": "14 天内到期的授权",
+    "pendingRequests": "待审批",
+    "pendingRequestsHint": "等待处理的权限申请",
+    "openReviews": "进行中的复核",
+    "openReviewsHint": "尚未完成的复核"
+  },
+  "overview": {
+    "kpisLabel": "权限概况",
+    "postureTitle": "权限健康度",
+    "postureDescription": "自动检查通过情况",
+    "postureGood": "各项检查均已通过。建议每季度复核一次，保持当前状态。",
+    "postureAttention": "部分检查项需要处理，均支持一键修复。",
+    "shortcuts": {
+      "map": "权限地图",
+      "mapHint": "人员、角色与授权范围的完整关系",
+      "explain": "权限诊断",
+      "explainHint": "某人能否执行某项操作，依据是什么",
+      "reviews": "权限复核",
+      "reviewsHint": "逐项确认授权，保留或收回"
+    },
+    "expiringTitle": "即将到期",
+    "expiringDescription": "14 天内到期的限时授权，仍需使用的可直接续期。",
+    "expiringEmpty": "暂无即将到期的授权",
+    "expiringEmptyHint": "限时授权会在到期前 14 天出现在这里。",
+    "requestsTitle": "待审批申请",
+    "requestsDescription": "同事与合作方提交的权限申请。",
+    "viewAll": "查看全部"
+  },
+  "risks": {
+    "title": "风险提示",
+    "description": "持续检查审计中最常见的权限配置问题。",
+    "passed": "已通过 {passed}/{total}",
+    "clear": "正常",
+    "confirm": "确认",
+    "nothingToFix": "无需处理",
+    "fixedRevoked": "已收回 {n} 项授权",
+    "fixedLimited": "已为 {n} 项授权设置 90 天有效期",
+    "severity": {
+      "high": "高风险",
+      "medium": "中风险",
+      "low": "低风险"
+    },
+    "externalOrgWide": {
+      "title": "外部人员持有全组织权限",
+      "flagged": "{n} 名外部人员持有全组织范围的授权。外部人员的授权应限定在其所属企业。",
+      "ok": "供应商、实验室与客户均未持有全组织权限。",
+      "fix": "立即收回",
+      "fixTitle": "确认收回外部人员的全组织授权？",
+      "fixBody": "{n} 项授权将立即失效，历史记录保留在操作日志中。"
+    },
+    "externalNoExpiry": {
+      "title": "外部授权未设到期时间",
+      "flagged": "{n} 名外部人员的授权长期有效。合作方权限建议设置有效期。",
+      "ok": "所有外部授权均已设置到期时间。",
+      "fix": "统一设为 90 天",
+      "fixTitle": "为外部授权设置有效期？",
+      "fixBody": "{n} 项授权将在 90 天后到期，可随时续期。"
+    },
+    "dormantPublisher": {
+      "title": "长期未登录的发布账号",
+      "flagged": "{n} 人已超过 30 天未登录，但仍可签发护照。",
+      "ok": "可签发护照的成员近 30 天内均有登录。",
+      "fix": "发起复核",
+      "fixTitle": "发起权限复核？",
+      "fixBody": "将为当前所有授权生成复核清单，14 天内完成。"
+    },
+    "singlePublisher": {
+      "title": "发布人单点风险",
+      "flagged": "{n, plural, =0 {目前没有人可以签发护照。} other {仅 1 人可签发护照，此人不在岗时将无法发布。}}",
+      "ok": "至少 2 人可签发护照，不存在单点风险。",
+      "fix": "添加备岗发布人",
+      "fixTitle": "添加备岗发布人",
+      "fixBody": "为一名同事授予全组织范围的“发布人”角色。",
+      "member": "同事",
+      "fixConfirm": "授予发布人"
+    }
+  },
+  "map": {
+    "search": "搜索人员",
+    "filter": "按成员类型筛选",
+    "groups": {
+      "internal": "内部成员",
+      "supplier": "供应商",
+      "third_party": "实验室与核查机构",
+      "customer": "客户"
+    },
+    "legendGrant": "授权",
+    "legendExpiring": "14 天内到期",
+    "columns": {
+      "people": "人员",
+      "roles": "角色",
+      "scopes": "授权范围"
+    },
+    "sections": {
+      "masterdata": "主数据",
+      "parties": "合作方"
+    },
+    "daysShort": "{n} 天",
+    "clear": "取消选择",
+    "grantedBy": "授权人：{name}",
+    "openProfile": "查看成员",
+    "explain": "权限诊断",
+    "inspector": {
+      "title": "详情",
+      "hint": "悬停或点击地图中的任意节点",
+      "howTo": "悬停在人员上，查看其完整授权路径；点击授权范围，查看谁能在此操作及原因。",
+      "stats": {
+        "people": "人员",
+        "roles": "在用角色",
+        "grants": "有效授权"
+      }
+    },
+    "scopeSummary": "{type} · {n} 人有权访问",
+    "why": {
+      "direct": "直接授权",
+      "directHint": "授权范围正是此处。",
+      "fromOrg": "继承自组织",
+      "fromOrgHint": "全组织授权覆盖所有下级对象。",
+      "fromProduct": "继承自“{name}”",
+      "fromProductHint": "产品级授权覆盖该产品的工序与护照。",
+      "within": "产品内授权",
+      "withinHint": "此产品下工序或护照级的授权，在产品级检查中同样有效。",
+      "nobody": "暂无人员有权访问此处"
+    }
+  },
+  "explain": {
+    "question": "权限诊断",
+    "questionHint": "选择人员、操作和对象，即可查看判定结果及完整依据。",
+    "who": "人员",
+    "can": "能否执行",
+    "on": "对象",
+    "selfOnly": "您只能诊断本人的权限。组织管理员与审计员可诊断任何成员的权限。",
+    "wholeOrg": "整个组织",
+    "allowed": "允许",
+    "denied": "不允许",
+    "sentenceAllowed": "{name} 可以对“{object}”执行“{permission}”。",
+    "sentenceDenied": "{name} 不能对“{object}”执行“{permission}”。",
+    "reasoning": "判定依据",
+    "chain": {
+      "holds": "<b>{name}</b> 在 <b>{scope}</b> 拥有 <b>{role}</b> 角色",
+      "grantedBy": "由 {name} 于 {date} 授予",
+      "grantedOn": "授予于 {date}",
+      "expires": "有效期至 {date}",
+      "expiresNever": "长期有效",
+      "includes": "<b>{role}</b> 包含 <b>{permission}</b> 权限",
+      "platform": "平台管理员（Aeiforo）",
+      "platformHint": "平台管理员对所有企业拥有只读权限。",
+      "result": "判定结果：允许"
+    },
+    "alsoBy": "以下授权同样满足：",
+    "coverage": {
+      "org": "全组织授权覆盖“{object}”",
+      "anywhere": "未指定对象，任一范围持有该权限即可",
+      "exact": "授权范围正是“{object}”",
+      "sameType": "授权覆盖该类型的全部对象",
+      "withinProduct": "“{scope}”属于“{object}”，在产品级检查中同样有效",
+      "parentProduct": "“{object}”属于“{scope}”，产品级授权向下覆盖",
+      "orgOnly": "此项检查需要全组织范围的授权",
+      "otherScope": "授权范围“{scope}”不包含“{object}”"
+    },
+    "checked": "已检查 {n} 项授权",
+    "noGrants": "{name} 尚未分配任何角色。",
+    "why": {
+      "expired": "已于 {date} 到期",
+      "lacksPermission": "“{role}”不包含此权限"
+    },
+    "deniedFooter": "没有一项有效授权既包含“{permission}”，又覆盖“{object}”。",
+    "wouldGrant": "如何获得此权限",
+    "wouldGrantHint": "以下任一授权即可满足，已按最小权限排序。",
+    "leastPrivilege": "最小权限",
+    "request": "申请此权限",
+    "askAdmin": "请联系管理员授权",
+    "grant": "授予",
+    "grantTitle": "授予权限",
+    "grantBody": "为 {name} 授予“{role}”角色，授权范围：{scope}。",
+    "grantConfirm": "确认授予"
+  },
+  "requests": {
+    "button": "申请权限",
+    "sheetTitle": "申请权限",
+    "sheetDescription": "选择所需角色与授权范围，并说明理由。审批通过后立即生效。",
+    "requesting": "申请内容",
+    "reason": "申请理由",
+    "reasonHint": "审批人将据此决定，请写明业务需要。",
+    "reasonPlaceholder": "例如：12 月由我负责热轧卷护照的发布",
+    "submit": "提交申请",
+    "submitted": "申请已提交",
+    "approved": "已批准并完成授权",
+    "rejected": "已驳回",
+    "cancelled": "申请已撤回",
+    "bannerTitle": "{n} 条权限申请待您审批",
+    "bannerHint": "前往权限中心处理",
+    "pending": "待审批",
+    "history": "审批记录",
+    "emptyPending": "暂无待审批申请",
+    "emptyPendingHint": "同事或合作方提交的权限申请会显示在这里。",
+    "emptyHistory": "暂无审批记录",
+    "emptyHistoryHint": "已批准、驳回或撤回的申请会保留在这里，便于追溯。",
+    "asks": "申请",
+    "at": "范围",
+    "awaiting": "审批中",
+    "notYours": "等待其他审批人处理",
+    "decidedMeta": "{name} 于 {date} 处理",
+    "status": {
+      "pending": "待审批",
+      "approved": "已批准",
+      "rejected": "已驳回",
+      "cancelled": "已撤回"
+    },
+    "approve": "批准",
+    "reject": "驳回",
+    "approveTitle": "批准申请",
+    "rejectTitle": "驳回申请",
+    "expiryHint": "外部人员建议设置有效期",
+    "note": "审批意见",
+    "noteHint": "选填，申请人可见",
+    "approveConfirm": "批准并授权",
+    "rejectConfirm": "确认驳回",
+    "withdraw": "撤回"
+  },
+  "reviews": {
+    "back": "返回复核列表",
+    "progress": "已处理 {decided}/{total}",
+    "status": {
+      "open": "进行中",
+      "closed": "已完成"
+    },
+    "meta": "{name} 于 {date} 发起",
+    "due": "截止 {date}",
+    "closedOn": "{date} 完成",
+    "decision": {
+      "keep": "保留",
+      "revoke": "收回",
+      "pending": "待处理"
+    },
+    "close": "完成复核",
+    "search": "搜索人员或授权范围",
+    "filterRole": "按角色筛选",
+    "allRoles": "全部角色",
+    "all": "全部",
+    "externalOnly": "仅看外部人员",
+    "showing": "{n}/{total} 项",
+    "selected": "已选 {n} 项",
+    "bulkKeep": "批量保留",
+    "bulkRevoke": "批量收回",
+    "clearSelection": "取消选择",
+    "selectAll": "全选",
+    "columns": {
+      "person": "人员",
+      "access": "权限",
+      "lastLogin": "最近登录",
+      "decision": "复核结论"
+    },
+    "noMatches": "无匹配结果",
+    "dormant": "超过 30 天未登录",
+    "closeTitle": "确认完成本次复核？",
+    "closeBody": "{revoke, plural, =0 {本次不会收回任何授权。} other {将立即收回 # 项授权。}}收回的授权立即失效，历史记录完整保留。",
+    "closePendingNote": "仍有 {n} 项未处理，完成后将默认保留。",
+    "closeConfirmRevoke": "完成并收回 {n} 项",
+    "closeConfirm": "完成复核",
+    "bulkDone": "已更新 {n} 项",
+    "closed": "{n, plural, =0 {复核已完成，未收回任何授权} other {复核已完成，已收回 # 项授权}}",
+    "closedKeptOwner": "复核已完成，已收回 {n} 项授权；最后一位组织所有者已保留",
+    "defaultName": "权限复核 · {date}",
+    "start": "发起复核",
+    "startTitle": "发起权限复核",
+    "startBody": "将为当前 {n} 项有效授权生成复核清单，由复核人逐项确认保留或收回。",
+    "name": "复核名称",
+    "dueLabel": "截止时间",
+    "noDue": "不设截止",
+    "noDueHint": "不设截止时间",
+    "dueOn": "{date} 截止",
+    "startConfirm": "发起复核",
+    "introTitle": "定期复核，落实最小权限",
+    "introBody": "为全部授权生成快照，由复核人逐项确认保留或收回。完成复核后，收回的授权立即失效，记录完整保留，可直接作为 ISO 27001、SOC 2 审计的佐证材料。",
+    "empty": "暂无复核记录",
+    "emptyHint": "发起第一次权限复核，确认每位成员的授权是否仍有必要。",
+    "overdue": "已逾期"
+  },
+  "fields": {
+    "audiences": {
+      "public": {
+        "title": "公开视图",
+        "short": "公开",
+        "who": "任何扫码访问者",
+        "how": "无需登录。包含法规要求的最低信息及企业公开声明。"
+      },
+      "customer": {
+        "title": "授权方视图",
+        "short": "授权方",
+        "who": "客户与供应链合作方",
+        "how": "需登录且属于本企业合作网络，可查看质量证明书、CBAM 与供应链明细。"
+      },
+      "authority": {
+        "title": "监管视图",
+        "short": "监管",
+        "who": "市场监管、海关及本企业成员",
+        "how": "需登录，仅限内部成员与平台监管账号，可查看全部字段。"
+      }
+    },
+    "fieldsOf": "/ {total} 个字段",
+    "preview": {
+      "public": "预览公开视图",
+      "customer": "预览授权方视图",
+      "authority": "预览监管视图"
+    },
+    "noPublished": "发布护照后即可预览各视图。",
+    "matrixTitle": "字段可见性",
+    "matrixDescription": "每个护照字段对哪类访问者可见，与公开护照页的规则完全一致。",
+    "tiers": {
+      "public": "公开",
+      "legitimate": "授权方可见",
+      "authority": "仅监管可见"
+    },
+    "columns": {
+      "field": "字段",
+      "tier": "数据分级"
+    },
+    "visible": "可见",
+    "hidden": "不可见"
+  },
+  "portal": {
+    "title": "我的权限",
+    "description": "查看您在本企业的权限，按需申请更多权限。",
+    "current": "当前权限",
+    "currentHint": "已拥有的角色及到期时间。",
+    "noAccess": "暂无权限",
+    "noAccessHint": "提交权限申请，由生产企业管理员审批。",
+    "requests": "我的申请",
+    "requestsHint": "申请状态与审批意见。",
+    "noRequests": "暂无申请记录",
+    "requestTitle": "申请权限",
+    "requestHint": "所申请的角色仅在本企业范围内生效。",
+    "pendingNote": "{n} 条申请审批中",
+    "role": "角色",
+    "held": "已拥有",
+    "pending": "审批中",
+    "scopeNote": "授权范围：{company}"
+  },
+  "errors": {
+    "invalid": "请检查表单后重试",
+    "forbidden": "无权执行此操作",
+    "memberNotFound": "未找到该成员",
+    "scopeNotFound": "授权范围已不存在",
+    "reasonRequired": "请填写申请理由",
+    "roleSide": "该角色与成员类型不匹配",
+    "scopeNotAllowed": "该角色不能在此范围授予",
+    "alreadyHeld": "已拥有该权限",
+    "duplicateRequest": "已有相同的申请在审批中",
+    "requestNotPending": "该申请已处理",
+    "selfApproval": "不能审批自己的申请",
+    "cannotDecide": "无权审批此申请，需由有权授予该角色的人员处理",
+    "validUntilPast": "日期须晚于今天",
+    "nameRequired": "请填写复核名称",
+    "reviewClosed": "该复核已完成",
+    "noParty": "账号未关联企业"
+  }
+}

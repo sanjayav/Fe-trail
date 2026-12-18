@@ -142,13 +142,16 @@ function holdsAtOrAbove(ctx: TenantCtx, perm: Permission, scope: Scope, productI
 /**
  * Can `ctx` grant `role` at `scope`? Every permission of the role must be held by
  * the granter at that scope or an enclosing one (checked with `can()` and the
- * strict inheritance rule above). Org-scoped `team.manage` lifts the restriction.
+ * strict inheritance rule above). Org-scoped `team.manage` lifts the restriction,
+ * except for `org_owner`, which only holders of `org.manage` (owners) may grant or
+ * revoke — otherwise an org_admin could promote themselves (or approve a request) to owner.
  */
 export function canGrant(ctx: TenantCtx, options: ScopeOptions, role: RoleKey, scope: Scope): boolean {
   const def = ROLE_BY_KEY[role]
   if (!def || !def.scopes.includes(scope.type)) return false
   const resolved = resolveScope(options, scope)
   if (!resolved.valid) return false
+  if (role === 'org_owner' && !can(ctx, 'org.manage', { type: 'org' })) return false
   if (hasOrgTeamManage(ctx)) return true
   return def.permissions.every(
     (perm) =>
@@ -279,7 +282,7 @@ export async function insertAssignment(input: {
   validUntil: Date | null
 }): Promise<{ id: string; duplicate: boolean }> {
   const existing = await db
-    .select({ id: roleAssignments.id, scopeId: roleAssignments.scopeId })
+    .select({ id: roleAssignments.id, scopeId: roleAssignments.scopeId, validUntil: roleAssignments.validUntil })
     .from(roleAssignments)
     .where(
       and(
@@ -290,7 +293,16 @@ export async function insertAssignment(input: {
       ),
     )
   const dup = existing.find((e) => (e.scopeId ?? null) === (input.scope.id ?? null))
-  if (dup) return { id: dup.id, duplicate: true }
+  if (dup) {
+    const expired = dup.validUntil !== null && dup.validUntil.getTime() <= Date.now()
+    if (!expired) return { id: dup.id, duplicate: true }
+    // An expired grant (e.g. revoked by an access review) is re-activated, not reported as "already held".
+    await db
+      .update(roleAssignments)
+      .set({ validUntil: input.validUntil, grantedBy: input.grantedBy })
+      .where(and(eq(roleAssignments.tenantId, input.tenantId), eq(roleAssignments.id, dup.id)))
+    return { id: dup.id, duplicate: false }
+  }
   const [row] = await db
     .insert(roleAssignments)
     .values({

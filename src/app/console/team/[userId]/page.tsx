@@ -1,21 +1,24 @@
 import { notFound } from 'next/navigation'
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
-import { ShieldCheck, ShieldPlus } from 'lucide-react'
-import { Avatar, Badge, Card, EmptyState, PageHeader, StatusBadge } from '@/components/ui'
+import { Clock, History, ScanSearch, ShieldCheck, ShieldPlus } from 'lucide-react'
+import { Avatar, Badge, ButtonLink, Card, EmptyState, PageHeader, StatusBadge } from '@/components/ui'
 import { ROLE_BY_KEY, type Permission } from '@/domain/roles'
 import { pick } from '@/lib/i18n-text'
 import { cn } from '@/lib/cn'
 import { requireTenant } from '@/server/auth/session'
-import { canGrant, getMember } from '@/server/services/team'
+import { can } from '@/server/auth/rbac'
+import { expiresInDays } from '@/server/services/access'
+import { canGrant, getMember, type MemberAssignment } from '@/server/services/team'
+import { ExtendGrantButton } from '../_components/extend-grant-button'
 import { PERMISSION_GROUPS } from '../_components/role-matrix'
 import { buildPickerData, makeScopeLabeler } from '../_components/team-data'
 import { SIDE_FOR_KIND } from '../_components/types'
 import { GrantForm } from './grant-form'
 import { RevokeButton } from './revoke-button'
 
-function today(): { now: number; iso: string } {
+function today(): { now: number; date: Date } {
   const d = new Date()
-  return { now: d.getTime(), iso: d.toISOString().slice(0, 10) }
+  return { now: d.getTime(), date: d }
 }
 
 export default async function MemberPage({ params }: { params: Promise<{ userId: string }> }) {
@@ -33,7 +36,7 @@ export default async function MemberPage({ params }: { params: Promise<{ userId:
   if (!member) notFound()
 
   const label = await makeScopeLabeler(picker.raw, locale)
-  const { now, iso } = today()
+  const { now, date: nowDate } = today()
   const party = member.partyId ? picker.raw.parties.find((p) => p.id === member.partyId) : undefined
   const sideRoles = picker.roles.filter((r) => r.side === SIDE_FOR_KIND[member.kind])
 
@@ -49,6 +52,72 @@ export default async function MemberPage({ params }: { params: Promise<{ userId:
     }
   }
 
+  const isExpired = (a: MemberAssignment) => !!a.validUntil && a.validUntil.getTime() <= now
+  const active = member.assignments.filter((a) => !isExpired(a))
+  const expired = member.assignments.filter(isExpired)
+  const governs = can(ctx, 'team.manage', { type: 'org' })
+
+  const renderAssignment = (a: MemberAssignment) => {
+    const def = ROLE_BY_KEY[a.role]
+    const s = label(a.scopeType, a.scopeId)
+    const gone = isExpired(a)
+    const soon = expiresInDays(a, nowDate)
+    const roleName = pick(locale, def.label, def.labelZh)
+    const summary = a.scopeType === 'org' ? roleName : `${roleName} · ${s.label}`
+    const allowed =
+      canGrant(ctx, picker.raw, a.role, { type: a.scopeType, id: a.scopeId }) &&
+      (governs || (member.kind === 'internal' && a.scopeType !== 'party'))
+    return (
+      <li key={a.id} className={cn('flex flex-wrap items-start justify-between gap-3 py-3', gone && 'opacity-60')}>
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={cn('font-medium', gone && 'line-through decoration-muted')}>{roleName}</span>
+            <span className="rounded-sm border border-border px-1.5 py-px text-[11px] text-muted">
+              {t(`scopeTypes.${a.scopeType}`)}
+            </span>
+            {gone && (
+              <Badge tone="neutral" icon={History}>
+                {t('members.expired')}
+              </Badge>
+            )}
+            {soon !== null && (
+              <Badge tone="warning" icon={Clock}>
+                {t('members.expiresIn', { n: soon })}
+              </Badge>
+            )}
+          </div>
+          <div className="text-sm">
+            {s.label}
+            {s.detail && <span className="text-muted"> · {s.detail}</span>}
+          </div>
+          <div className="text-xs text-muted">
+            {t('detail.grantedMeta', {
+              by: a.grantedByName ?? t('detail.system'),
+              date: format.dateTime(a.createdAt, { dateStyle: 'medium' }),
+            })}
+            {' · '}
+            {a.validUntil
+              ? t(gone ? 'members.expiredOn' : 'members.until', {
+                  date: format.dateTime(a.validUntil, { dateStyle: 'medium' }),
+                })
+              : t('members.noExpiry')}
+          </div>
+        </div>
+        <div className="flex items-center gap-1">
+          {(gone || soon !== null) && (
+            <ExtendGrantButton
+              assignmentId={a.id}
+              summary={summary}
+              allowed={allowed}
+              variant={gone ? 'secondary' : 'ghost'}
+            />
+          )}
+          {!gone && <RevokeButton assignmentId={a.id} allowed={allowed} summary={summary} />}
+        </div>
+      </li>
+    )
+  }
+
   return (
     <div>
       <PageHeader
@@ -56,6 +125,14 @@ export default async function MemberPage({ params }: { params: Promise<{ userId:
         title={member.name}
         description={member.email}
         back={{ href: '/console/team', label: t('title') }}
+        actions={
+          can(ctx, 'team.manage', { type: 'org' }) || can(ctx, 'audit.read', { type: 'org' }) ? (
+            <ButtonLink href={`/console/access?tab=explain&user=${member.userId}`} variant="secondary">
+              <ScanSearch aria-hidden />
+              {t('detail.explain')}
+            </ButtonLink>
+          ) : undefined
+        }
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
@@ -99,60 +176,25 @@ export default async function MemberPage({ params }: { params: Promise<{ userId:
 
           {/* Role assignments */}
           <Card title={t('detail.assignments')} description={t('detail.assignmentsDescription')}>
-            {member.assignments.length === 0 ? (
+            {active.length === 0 && expired.length === 0 ? (
               <EmptyState
                 icon={ShieldPlus}
                 title={t('detail.noAssignments')}
                 description={t('detail.noAssignmentsHint')}
               />
+            ) : active.length === 0 ? (
+              <p className="text-sm text-muted">{t('detail.noActive')}</p>
             ) : (
-              <ul className="-my-2 divide-y divide-border">
-                {member.assignments.map((a) => {
-                  const def = ROLE_BY_KEY[a.role]
-                  const s = label(a.scopeType, a.scopeId)
-                  const expired = !!a.validUntil && a.validUntil.getTime() < now
-                  const roleName = pick(locale, def.label, def.labelZh)
-                  const allowed = canGrant(ctx, picker.raw, a.role, { type: a.scopeType, id: a.scopeId })
-                  return (
-                    <li key={a.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
-                      <div className="flex min-w-0 flex-col gap-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium">{roleName}</span>
-                          <span className="rounded-sm border border-border px-1.5 py-px text-[11px] text-muted">
-                            {t(`scopeTypes.${a.scopeType}`)}
-                          </span>
-                          {expired && (
-                            <Badge tone="warning" dot>
-                              {t('members.expired')}
-                            </Badge>
-                          )}
-                        </div>
-                        <div className="text-sm">
-                          {s.label}
-                          {s.detail && <span className="text-muted"> · {s.detail}</span>}
-                        </div>
-                        <div className="text-xs text-muted">
-                          {t('detail.grantedMeta', {
-                            by: a.grantedByName ?? t('detail.system'),
-                            date: format.dateTime(a.createdAt, { dateStyle: 'medium' }),
-                          })}
-                          {a.validUntil && (
-                            <>
-                              {' '}
-                              · {t('members.until', { date: format.dateTime(a.validUntil, { dateStyle: 'medium' }) })}
-                            </>
-                          )}
-                        </div>
-                      </div>
-                      <RevokeButton
-                        assignmentId={a.id}
-                        allowed={allowed}
-                        summary={a.scopeType === 'org' ? roleName : `${roleName} · ${s.label}`}
-                      />
-                    </li>
-                  )
-                })}
-              </ul>
+              <ul className="-my-2 divide-y divide-border">{active.map((a) => renderAssignment(a))}</ul>
+            )}
+            {expired.length > 0 && (
+              <div className="mt-5 rounded-card border border-dashed border-border bg-surface-2/50 p-4">
+                <div className="mb-2 flex items-center gap-2 text-label font-medium text-muted">
+                  <History className="size-3.5" aria-hidden />
+                  {t('detail.expiredSection', { n: expired.length })}
+                </div>
+                <ul className="divide-y divide-border">{expired.map((a) => renderAssignment(a))}</ul>
+              </div>
             )}
           </Card>
 
@@ -206,7 +248,7 @@ export default async function MemberPage({ params }: { params: Promise<{ userId:
                 options={picker.options}
                 grantable={picker.grantable}
                 fixedPartyId={member.kind === 'internal' ? null : member.partyId}
-                minDate={iso}
+                external={member.kind !== 'internal'}
               />
             )}
           </Card>
