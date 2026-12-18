@@ -1,1 +1,580 @@
-{}
+{
+  "launcher": {
+    "label": "Open the Fe Trail Guide",
+    "title": "Guide (?)"
+  },
+  "term": {
+    "more": "Open in glossary"
+  },
+  "panel": {
+    "title": "Fe Trail Guide",
+    "description": "Tours, tips for this page and a steel & CBAM glossary.",
+    "contact": "Contact us",
+    "feedback": "Send feedback",
+    "feedbackSubject": "Fe Trail feedback",
+    "tabs": {
+      "page": "This page",
+      "tours": "Tours",
+      "glossary": "Glossary",
+      "shortcuts": "Shortcuts"
+    }
+  },
+  "page": {
+    "eyebrow": "What can I do here?",
+    "recommended": "Recommended tour",
+    "terms": "Terms on this page"
+  },
+  "toursTab": {
+    "intro": "Short, hands-on walkthroughs. Each one opens the real pages and highlights what to look at.",
+    "progress": "{done} of {total} completed",
+    "reset": "Reset progress",
+    "meta": "{steps} steps · {minutes} min",
+    "minutes": "{minutes} min",
+    "done": "Completed",
+    "start": "Start tour",
+    "restart": "Restart tour"
+  },
+  "glossary": {
+    "search": "Search the glossary",
+    "placeholder": "Search terms, e.g. heat, CBAM, PCF",
+    "categories": "Categories",
+    "all": "All",
+    "count": "{count, plural, one {# term} other {# terms}}",
+    "empty": "No matching terms",
+    "emptyHint": "Try an abbreviation such as BF-BOF or USCC, or search in Chinese."
+  },
+  "shortcuts": {
+    "palette": "Search and jump anywhere",
+    "guide": "Open this guide",
+    "move": "Move through results",
+    "open": "Open the selected item",
+    "tourSteps": "Previous / next tour step",
+    "close": "Close a dialog or leave a tour",
+    "back": "Back to the previous list (in search)",
+    "hint": "Shortcuts don't fire while you are typing in a field."
+  },
+  "tour": {
+    "eyebrow": "{tour} · Step {step} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Finish",
+    "skip": "End tour",
+    "keys": "to move",
+    "loading": "Opening the next page…",
+    "finished": "Tour completed — explore on your own, or press ? for more."
+  },
+  "welcome": {
+    "eyebrow": "Welcome to Fe Trail",
+    "title": "Take the 2-minute tour?",
+    "description": "See how a steel coil gets its digital passport: from heat to coil to a signed, scannable record your EU buyers can trust.",
+    "descriptionPortal": "Your customer uses Fe Trail to collect product data. See where your tasks are and how to answer them in two minutes.",
+    "points": {
+      "c1": "Product to passport",
+      "c2": "Supplier collaboration",
+      "c3": "CBAM-ready data",
+      "p1": "Fill in tasks",
+      "p2": "Invite sub-suppliers",
+      "p3": "Support CBAM reporting"
+    },
+    "hintBefore": "Press",
+    "hintAfter": "any time for help",
+    "later": "Not now",
+    "start": "Start the tour",
+    "illus": {
+      "heat": "HEAT",
+      "slab": "SLAB",
+      "coil": "COIL"
+    }
+  },
+  "palette": {
+    "label": "Quick navigation",
+    "trigger": "Search or jump to…",
+    "placeholder": "Search passports, heat or coil numbers, suppliers… or jump to a page",
+    "placeholderPortal": "Search tasks, sub-suppliers… or jump to a page",
+    "placeholderTours": "Choose a tour",
+    "loading": "Loading…",
+    "searching": "Searching…",
+    "empty": "No results",
+    "emptyHint": "Try a heat number, a UPI or part of a company name.",
+    "groups": {
+      "recent": "Recent",
+      "actions": "Quick actions",
+      "navigation": "Go to",
+      "guide": "Guide",
+      "preferences": "Preferences",
+      "tours": "Guided tours"
+    },
+    "kinds": {
+      "passport": "Passports",
+      "unit": "Heats & coils",
+      "product": "Products",
+      "supplier": "Suppliers",
+      "member": "Members",
+      "task": "Tasks"
+    },
+    "actions": {
+      "newPassport": "New passport",
+      "inviteSupplier": "Invite a supplier",
+      "inviteSubSupplier": "Invite a sub-supplier",
+      "newRequest": "New data request",
+      "runCopilot": "Run CBAM Copilot",
+      "inviteMember": "Invite a team member"
+    },
+    "actionKeywords": {
+      "newPassport": "create passport dpp issue",
+      "inviteSupplier": "add supplier onboard vendor",
+      "newRequest": "task request data ask",
+      "runCopilot": "cbam ai check audit beta",
+      "inviteMember": "add user colleague role"
+    },
+    "guide": {
+      "tour": "Start a guided tour…",
+      "tourKeywords": "tour walkthrough onboarding help",
+      "panel": "Open the Fe Trail Guide",
+      "panelKeywords": "help tips guide",
+      "glossary": "Open the glossary",
+      "glossaryFor": "Look up “{q}” in the glossary",
+      "glossaryKeywords": "glossary term definition"
+    },
+    "prefs": {
+      "locale": "切换为中文",
+      "light": "Switch to light theme",
+      "dark": "Switch to dark theme"
+    },
+    "footer": {
+      "move": "to move",
+      "open": "to open",
+      "back": "back",
+      "toggle": "to close"
+    }
+  },
+  "perspective": {
+    "pill": "Viewing as",
+    "you": "You",
+    "title": "View as",
+    "description": "See the platform the way each role sees it. Your own access doesn't change.",
+    "selfHint": "Your own view",
+    "backToSelf": "Return to your own view",
+    "groups": {
+      "producer": "Your team",
+      "supplyChain": "Supply chain",
+      "customer": "Customers"
+    },
+    "bar": "You are viewing as <b>{name}</b>",
+    "sep": ", ",
+    "exit": "Exit",
+    "error": "Couldn't switch view. Please try again."
+  },
+  "tours": {
+    "welcome": {
+      "title": "Welcome to Fe Trail",
+      "description": "Your workspace, the navigation, search and help — in two minutes.",
+      "workspace": {
+        "title": "Your workspace",
+        "body": "Everything you see belongs to this company's workspace. Demo workspaces come with sample data you can clear at any time."
+      },
+      "nav": {
+        "title": "Navigation follows the work",
+        "body": "Passports and production at the top, then products and suppliers, data and CBAM, and finally your organisation. You only see what your role allows."
+      },
+      "home": {
+        "title": "Your home dashboard",
+        "body": "Open tasks, passports waiting for review and the latest activity — the best place to start each day."
+      },
+      "search": {
+        "title": "Find anything with ⌘K",
+        "body": "Press ⌘K (Ctrl+K on Windows) to jump to any page, find a passport by heat or coil number, look up a supplier or a colleague, or start an action."
+      },
+      "perspective": {
+        "title": "View as another role",
+        "body": "In a demo workspace, switch to a supplier, a lab or an EU importer to see exactly what they see. Your own access never changes."
+      },
+      "help": {
+        "title": "Help is always here",
+        "body": "Press ? for the guide: more tours, tips for the page you are on and a steel & CBAM glossary."
+      }
+    },
+    "productToPassport": {
+      "title": "From product to passport",
+      "description": "Model a product, collect data from suppliers, review it and publish a signed passport.",
+      "products": {
+        "title": "Start with the product",
+        "body": "Each product in the catalogue has a grade, a CN code, a production route and a data set version that decides which fields its passport needs."
+      },
+      "process": {
+        "title": "Map the process",
+        "body": "The process map breaks production into steps — sinter, blast furnace, converter, caster, hot strip mill. Each step gets an owner and the data it supplies."
+      },
+      "suppliers": {
+        "title": "Bring in your suppliers",
+        "body": "Invite ore, scrap, alloy and pellet suppliers. Each gets a separate portal and never sees your other suppliers."
+      },
+      "requests": {
+        "title": "Send data requests",
+        "body": "Ask a colleague or a supplier for specific fields — carbon footprint, recycled content, chemistry — with a due date. They answer and attach evidence."
+      },
+      "review": {
+        "title": "Review what comes back",
+        "body": "Submissions land in Awaiting review. Accept, or reject with a note; accepted values go to the data registry with their full lineage."
+      },
+      "create": {
+        "title": "Create the passport",
+        "body": "Pick the product and the heat or coil. Fe Trail pulls in every accepted value and lists what is still missing."
+      },
+      "publish": {
+        "title": "Approve and publish",
+        "body": "A passport moves from draft to review to approval. Publishing signs it digitally; later changes create a new version instead of overwriting."
+      },
+      "public": {
+        "title": "The public passport",
+        "body": "This is what the QR code on the coil tag opens. Anyone sees the public data; customers and authorities see more after signing in."
+      }
+    },
+    "supplierCollab": {
+      "title": "Supplier collaboration",
+      "description": "Invite suppliers, reach sub-suppliers, delegate tasks and collect evidence.",
+      "invite": {
+        "title": "Invite a supplier",
+        "body": "Enter the company and a contact. They get an invitation, confirm their company details and land in their own supplier portal."
+      },
+      "tiers": {
+        "title": "See the whole chain",
+        "body": "Suppliers invite their own sub-suppliers, so the network grows tier by tier. Here you see it as a tree, down to tier 3 and beyond."
+      },
+      "profile": {
+        "title": "The supplier profile",
+        "body": "Identifiers, contacts, the colleague who owns onboarding and every open task — in one place."
+      },
+      "delegate": {
+        "title": "Delegate a task",
+        "body": "A supplier can pass a task to the sub-supplier who actually holds the data. Every hand-off is recorded, so you always know who supplied what."
+      },
+      "evidence": {
+        "title": "Attach evidence",
+        "body": "Values come with proof — mill certificates, invoices, lab reports. Each file is fingerprinted, so it can't be swapped later."
+      },
+      "review": {
+        "title": "Review and accept",
+        "body": "Accept the submission or send it back with a note. The supplier sees the outcome straight away."
+      }
+    },
+    "rolesAccess": {
+      "title": "Roles & access",
+      "description": "Invite colleagues, grant roles at the right scope and see the platform through their eyes.",
+      "team": {
+        "title": "Invite your team",
+        "body": "Add colleagues by email and give each a role: organisation admin, product admin, reviewer, publisher, step owner and more."
+      },
+      "roles": {
+        "title": "Roles with a scope",
+        "body": "A role can cover the whole organisation or just one product, master-data area or process step — so people get exactly the access they need."
+      },
+      "studio": {
+        "title": "Access Studio",
+        "body": "See who can do what at a glance, handle access requests and run periodic access reviews."
+      },
+      "viewAs": {
+        "title": "View as",
+        "body": "Switch to any sample persona to check what they can and can't see before you invite real people."
+      },
+      "audit": {
+        "title": "Every change is logged",
+        "body": "Invitations, role grants and removals are written to a tamper-evident audit trail."
+      }
+    },
+    "cbam": {
+      "title": "CBAM reporting",
+      "description": "Embedded emissions per product, the Copilot readiness check and the export for your EU importers.",
+      "overview": {
+        "title": "CBAM at a glance",
+        "body": "Embedded emissions per CN code and installation, built from your passports — the figures your EU importers have to declare."
+      },
+      "values": {
+        "title": "Actual vs default values",
+        "body": "Rows backed by passports use actual values. Where data is missing the EU default applies — usually higher, which costs your buyers more."
+      },
+      "copilot": {
+        "title": "CBAM Copilot (Beta)",
+        "body": "Pick a product and the Copilot runs a readiness check: missing fields, exposure to default values and suggested fixes."
+      },
+      "export": {
+        "title": "Export for importers",
+        "body": "Download the operator communication file and send it to your EU importers for their CBAM declaration."
+      }
+    },
+    "supplierWelcome": {
+      "title": "Supplier portal basics",
+      "description": "Your tasks, your sub-suppliers and your company profile.",
+      "home": {
+        "title": "Your workspace",
+        "body": "Everything your customer has asked of you, with due dates and status."
+      },
+      "tasks": {
+        "title": "Fill in your tasks",
+        "body": "Open a task, enter the requested values and attach evidence. Submit when done — you'll see when it is accepted."
+      },
+      "subSuppliers": {
+        "title": "Invite sub-suppliers",
+        "body": "If the data comes from your own supplier, invite them and delegate the task. You still review what is submitted."
+      },
+      "company": {
+        "title": "Your company profile",
+        "body": "Keep your identifiers and contacts up to date; they appear on the passports your data feeds."
+      },
+      "help": {
+        "title": "Help is always here",
+        "body": "Press ? for the guide: tips for each page and a glossary of steel and CBAM terms."
+      }
+    }
+  },
+  "tips": {
+    "home": {
+      "title": "Home",
+      "items": [
+        "Check open tasks and passports waiting for your review.",
+        "Press ⌘K to find any heat, coil, supplier or colleague.",
+        "New here? Start the welcome tour from the Tours tab."
+      ]
+    },
+    "passports": {
+      "title": "Passports",
+      "items": [
+        "Filter by state to see drafts, passports in review and published ones.",
+        "Open a passport to check completeness, approve or publish it.",
+        "Published passports are revised, suspended or revoked — never edited in place."
+      ]
+    },
+    "passportNew": {
+      "title": "New passport",
+      "items": [
+        "Choose the product, then the heat or coil the passport covers.",
+        "The data set version decides which fields are required.",
+        "Accepted data is pulled in automatically; gaps are listed for follow-up."
+      ]
+    },
+    "passportDetail": {
+      "title": "Passport",
+      "items": [
+        "Completeness shows which fields are missing and who should supply them.",
+        "Send it for review and approval, then publish to sign it.",
+        "Open the public page to see what a QR scan shows."
+      ]
+    },
+    "production": {
+      "title": "Production",
+      "items": [
+        "Record heats, slabs and coils and link each to its parent.",
+        "A coil inherits chemistry and origin from its heat.",
+        "Any heat or coil can be issued a passport."
+      ]
+    },
+    "tasks": {
+      "title": "Tasks",
+      "items": [
+        "My tasks is what you need to fill in; Assigned out is what you are waiting for.",
+        "Use Awaiting review to accept or reject submissions.",
+        "Send a new request to ask a colleague or supplier for specific fields."
+      ]
+    },
+    "taskDetail": {
+      "title": "Task",
+      "items": [
+        "Fill in the requested fields and attach evidence.",
+        "Delegate the task if someone else holds the data.",
+        "The history shows every hand-off and review note."
+      ]
+    },
+    "products": {
+      "title": "Products",
+      "items": [
+        "Each product has a grade, CN code, route and data set version.",
+        "Open a product to manage its process map and product admins.",
+        "Press ⌘K to find a product by grade or CN code."
+      ]
+    },
+    "productDetail": {
+      "title": "Product",
+      "items": [
+        "Change the data set version to require more or fewer fields.",
+        "The process map decides who supplies which data.",
+        "Passports for this product inherit its model data."
+      ]
+    },
+    "process": {
+      "title": "Process map",
+      "items": [
+        "Add steps in production order, from raw materials to the finished coil.",
+        "Give each step an owner — a colleague or a supplier.",
+        "The fields on a step become data requests for its owner."
+      ]
+    },
+    "suppliers": {
+      "title": "Suppliers",
+      "items": [
+        "Invite suppliers; they confirm their own details in the portal.",
+        "Switch between tree and table views to see each tier.",
+        "Assign an onboarding owner to follow up with each supplier."
+      ]
+    },
+    "supplierDetail": {
+      "title": "Supplier",
+      "items": [
+        "Check identifiers (USCC, BPN) and contacts.",
+        "See their open tasks and sub-suppliers.",
+        "Suspending a supplier removes their access immediately."
+      ]
+    },
+    "masterData": {
+      "title": "Master data",
+      "items": [
+        "Sites, materials and certificates shared by all products.",
+        "Each site carries its BPN and CBAM installation details.",
+        "Certificates can be referenced from passports."
+      ]
+    },
+    "registry": {
+      "title": "Data registry",
+      "items": [
+        "Every accepted value with its source, time and evidence.",
+        "Corrections add a new version; nothing is overwritten.",
+        "Filter by product or field to trace a number back to its origin."
+      ]
+    },
+    "cbam": {
+      "title": "CBAM",
+      "items": [
+        "Embedded emissions per CN code and installation.",
+        "Rows from passports use actual values; the rest fall back to EU defaults.",
+        "Export the operator communication file for your importers."
+      ]
+    },
+    "copilot": {
+      "title": "CBAM Copilot (Beta)",
+      "items": [
+        "Pick one product to run a readiness check.",
+        "Beta results are simulated — use them to explore, not to file a declaration.",
+        "Findings point to the fields and suppliers that need attention."
+      ]
+    },
+    "organisation": {
+      "title": "Organisation",
+      "items": [
+        "Your company's legal name, USCC, BPN and addresses.",
+        "These identifiers appear on every passport you publish.",
+        "Changes are recorded in the audit trail."
+      ]
+    },
+    "team": {
+      "title": "Team & roles",
+      "items": [
+        "Invite colleagues and give each the narrowest role that works.",
+        "Roles can be limited to one product or process step.",
+        "Remove a role at any time; every change is logged."
+      ]
+    },
+    "memberDetail": {
+      "title": "Member",
+      "items": [
+        "Every role this person holds, with its scope.",
+        "Add or remove roles; each change is logged.",
+        "In a demo workspace, use View as to check what they see."
+      ]
+    },
+    "access": {
+      "title": "Access Studio",
+      "items": [
+        "See who can do what across products and process steps.",
+        "Approve or reject access requests.",
+        "Run an access review to keep or revoke each grant."
+      ]
+    },
+    "brand": {
+      "title": "Brand",
+      "items": [
+        "Design the public passport page: logo, colours and layout.",
+        "Preview it in English and Chinese before publishing.",
+        "Changes apply to every published passport."
+      ]
+    },
+    "audit": {
+      "title": "Audit trail",
+      "items": [
+        "Every change, who made it and when.",
+        "Entries are hash-chained, so tampering is detectable.",
+        "Filter by person, action or object."
+      ]
+    },
+    "upgrade": {
+      "title": "Upgrade",
+      "items": [
+        "The trial limits products, passports and suppliers.",
+        "Upgrading keeps all the data you have entered.",
+        "Questions? Contact us from the bottom of this panel."
+      ]
+    },
+    "workspace": {
+      "title": "Workspace",
+      "items": [
+        "Load or clear sample data at any time.",
+        "Sample records are marked and never mixed with your own data.",
+        "Invite colleagues to explore the demo with you."
+      ]
+    },
+    "portalHome": {
+      "title": "Home",
+      "items": [
+        "Every task your customer has sent you, with due dates.",
+        "Rejected tasks show the reviewer's note.",
+        "Keep your company details up to date."
+      ]
+    },
+    "portalTasks": {
+      "title": "Tasks",
+      "items": [
+        "Open a task to fill it in and attach evidence.",
+        "Delegate a task to a sub-supplier who holds the data.",
+        "Submitted tasks are locked until they are reviewed."
+      ]
+    },
+    "portalTaskDetail": {
+      "title": "Task",
+      "items": [
+        "Fill in each requested field; the unit is shown next to it.",
+        "Attach evidence such as certificates or lab reports.",
+        "Submit when done — the review result appears here."
+      ]
+    },
+    "portalCompany": {
+      "title": "Company",
+      "items": [
+        "Confirm your company name, USCC and address.",
+        "These details appear on the passports your data feeds.",
+        "Keep the main contact current."
+      ]
+    },
+    "portalSubSuppliers": {
+      "title": "Sub-suppliers",
+      "items": [
+        "Invite the companies that supply you.",
+        "Delegate tasks to them; you review what they send.",
+        "They only see the tasks you pass on."
+      ]
+    },
+    "portalTeam": {
+      "title": "Team",
+      "items": [
+        "Invite colleagues from your company.",
+        "Give contributors fill-in-only access.",
+        "Remove people who leave."
+      ]
+    },
+    "general": {
+      "title": "Fe Trail",
+      "items": [
+        "Press ⌘K to search and jump anywhere.",
+        "Start a guided tour from the Tours tab.",
+        "Hover a dotted term to see what it means."
+      ]
+    }
+  }
+}
