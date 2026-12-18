@@ -1,0 +1,244 @@
+{
+  "eyebrow": "设置",
+  "title": "团队与角色",
+  "description": "明确谁能在哪个范围内做什么。角色按范围授予：整个组织、单个产品、某一主数据领域、某道工序、某家供应商或单份护照。",
+  "cancel": "取消",
+  "tier": "第 {tier} 级",
+  "tabs": {
+    "all": "全部",
+    "internal": "内部成员",
+    "external": "供应商与第三方",
+    "pending": "待接受邀请",
+    "roles": "角色权限矩阵"
+  },
+  "columns": {
+    "invitee": "受邀人",
+    "role": "角色",
+    "invitedBy": "邀请人",
+    "expires": "有效期至",
+    "actions": "操作",
+    "member": "成员",
+    "membership": "成员类型",
+    "roles": "角色与范围",
+    "lastLogin": "最近登录",
+    "status": "状态",
+    "open": "查看"
+  },
+  "kinds": {
+    "internal": "内部",
+    "supplier": "供应商",
+    "third_party": "第三方",
+    "customer": "客户"
+  },
+  "kindHints": {
+    "internal": "本公司员工，在管理控制台中担任生产方角色。",
+    "supplier": "供应商或下级供应商的人员，在供应商门户中工作。",
+    "third_party": "实验室、检验机构或核查机构，在门户中提交检测结果或核查声明。",
+    "customer": "买家或欧盟进口商，可查看所收到护照中的合法利益方数据。"
+  },
+  "sides": {
+    "producer": "生产方",
+    "supplier": "供应商",
+    "third_party": "第三方",
+    "customer": "客户"
+  },
+  "scopeTypes": {
+    "org": "组织",
+    "product": "产品",
+    "masterdata": "主数据",
+    "step": "工序",
+    "party": "合作方",
+    "passport": "护照"
+  },
+  "scope": {
+    "org": "整个组织",
+    "unknown": "已删除的对象"
+  },
+  "areas": {
+    "sites": "生产场所",
+    "materials": "原材料",
+    "suppliers": "供应商",
+    "certificates": "证书",
+    "factors": "排放因子"
+  },
+  "members": {
+    "emptyTitle": "暂无成员",
+    "emptyDescription": "邀请同事、供应商或核查机构，并为每人授予恰好满足其工作所需范围的角色。",
+    "you": "我",
+    "noRoles": "未分配角色",
+    "expired": "已过期",
+    "until": "有效期至 {date}",
+    "never": "从未登录",
+    "open": "查看 {name}"
+  },
+  "pending": {
+    "emptyTitle": "暂无待接受的邀请",
+    "emptyDescription": "尚未被接受的邀请会显示在这里，并注明角色与有效期。",
+    "copyLink": "复制链接",
+    "copyLinkHint": "生成新的安全链接，原链接随即失效",
+    "revoke": "撤销",
+    "newLinkTitle": "新的邀请链接",
+    "newLinkDescription": "已为 {email} 生成新链接，原链接已失效。",
+    "revokeTitle": "确定撤销邀请？",
+    "revokeDescription": "发送给 {email} 的邀请链接将立即失效。",
+    "revokeConfirm": "撤销邀请"
+  },
+  "invite": {
+    "button": "邀请成员",
+    "title": "邀请成员",
+    "description": "受邀人加入时将获得一个指定范围的角色，接受邀请后可再追加其他角色。",
+    "email": "邮箱",
+    "name": "姓名",
+    "language": "语言",
+    "kind": "成员类型",
+    "party": "所属企业",
+    "partyHint": "此人所属的供应商、实验室或客户企业。",
+    "noPartiesOfKind": "暂无此类企业，请先在“供应商”中添加。",
+    "submit": "生成邀请",
+    "created": "邀请已生成",
+    "shareHint": "请将此链接发送给受邀人。链接在有效期内仅可使用一次。",
+    "another": "继续邀请",
+    "done": "完成",
+    "copy": "复制",
+    "copied": "链接已复制",
+    "copiedShort": "已复制",
+    "copyFailed": "复制失败，请手动选中链接复制。",
+    "linkLabel": "安全邀请链接",
+    "emailNote": "邮件发送功能将在正式上线时开通，目前请直接分享此安全链接。",
+    "reissued": "已生成新的邀请链接",
+    "revoked": "邀请已撤销"
+  },
+  "picker": {
+    "role": "角色",
+    "scope": "授权范围",
+    "noRoles": "该成员类型暂无可用角色。",
+    "orgScope": "适用于整个组织，涵盖所有产品、工序与护照。",
+    "area": "主数据领域",
+    "noProducts": "暂无产品。",
+    "noSteps": "该产品尚未配置工序。",
+    "noParties": "暂无合作企业。",
+    "noPassports": "暂无护照。",
+    "ownParty": "合作方角色始终限定于该成员所属企业。"
+  },
+  "delegation": {
+    "roleDisabled": "您只能授予自己在该范围或更高范围内已拥有的权限。",
+    "scopeDisabled": "只有在您已拥有该角色全部权限的范围内，才能授予此角色。",
+    "optionSuffix": "无权委派",
+    "nothingToGrant": "您目前没有可委派的权限。",
+    "revokeDisabled": "您只能撤销自己有权授予的角色。"
+  },
+  "grant": {
+    "title": "授予角色",
+    "description": "在指定范围内追加角色。每次授权都会记入审计追踪。",
+    "validUntil": "有效期至",
+    "validUntilHint": "选填，留空表示长期有效。",
+    "submit": "授予角色",
+    "granted": "角色已授予",
+    "revoked": "角色已撤销",
+    "revoke": "撤销",
+    "revokeTitle": "确定撤销此角色？",
+    "revokeDescription": "将立即移除“{summary}”，此操作会记入审计追踪。",
+    "revokeConfirm": "撤销角色"
+  },
+  "detail": {
+    "party": "所属企业",
+    "assignments": "已分配角色",
+    "assignmentsDescription": "每个角色在其范围及下级范围内生效。",
+    "noAssignments": "尚未分配角色",
+    "noAssignmentsHint": "该成员可以登录，但在授予角色前无法查看或操作任何内容。",
+    "grantedMeta": "由 {by} 于 {date} 授予",
+    "system": "系统",
+    "effective": "实际权限",
+    "effectiveDescription": "该成员当前实际可执行的操作及其适用范围。"
+  },
+  "errors": {
+    "invalid": "请检查表单后重试。",
+    "fieldInvalid": "请检查此字段。",
+    "partyRequired": "请选择此人所属的企业。",
+    "roleSide": "该角色与成员类型不匹配。",
+    "scopeNotAllowed": "该角色不能在此范围内授予。",
+    "delegation": "您只能授予自己在该范围或更高范围内已拥有的权限。",
+    "alreadyMember": "此人已是成员，请在其成员详情页追加角色。",
+    "memberNotFound": "未找到该成员。",
+    "validUntilPast": "有效期必须晚于今天。",
+    "duplicate": "该成员在此范围内已拥有此角色。",
+    "assignmentNotFound": "该角色分配已不存在。",
+    "lastOwner": "不能移除最后一位组织所有者。",
+    "invitationNotFound": "该邀请已不在待接受状态。",
+    "forbidden": "仅组织管理员可代表供应商、实验室或客户添加成员。"
+  },
+  "matrix": {
+    "title": "角色权限矩阵",
+    "description": "试点版本的固定角色及各角色包含的权限。完整版平台支持自定义角色。",
+    "role": "角色 · 授权范围",
+    "groups": {
+      "organisation": "组织",
+      "catalogue": "产品目录",
+      "data": "数据",
+      "passports": "护照",
+      "oversight": "监督"
+    },
+    "granted": "包含",
+    "notGranted": "不包含",
+    "legend": "权限说明",
+    "legendDescription": "各项权限的中英文对照。"
+  },
+  "inheritance": {
+    "title": "授权范围说明",
+    "description": "角色在其授权范围内生效，并向下覆盖所有下级对象。",
+    "org": "所有产品、工序、护照及主数据领域",
+    "product": "单个产品及其工序与护照",
+    "step": "工艺流程中的某道工序",
+    "passport": "单份护照",
+    "masterdata": "生产场所、原材料、供应商、证书或排放因子",
+    "party": "某家供应商、实验室或客户企业",
+    "rule1": "“HR coil S355JR”的产品管理员无权访问其他产品。",
+    "rule2": "您只能授予自己已拥有的权限，且范围不得大于自己的授权范围。",
+    "rule3": "每一次授权与撤销都会写入防篡改的审计追踪。"
+  },
+  "permissions": {
+    "org": {
+      "manage": "管理组织信息"
+    },
+    "team": {
+      "manage": "管理团队与角色"
+    },
+    "brand": {
+      "manage": "设计护照品牌"
+    },
+    "product": {
+      "manage": "管理产品"
+    },
+    "masterdata": {
+      "edit": "编辑主数据"
+    },
+    "process": {
+      "edit": "编辑工艺流程"
+    },
+    "supplier": {
+      "invite": "邀请供应商",
+      "delegate": "委派供应商入驻"
+    },
+    "task": {
+      "assign": "分配数据任务"
+    },
+    "data": {
+      "submit": "提交数据",
+      "review": "审核数据"
+    },
+    "production": {
+      "record": "记录炉号与卷号"
+    },
+    "passport": {
+      "create": "创建护照",
+      "approve": "审批护照",
+      "publish": "签署并发布护照"
+    },
+    "compliance": {
+      "view": "查看合规与 CBAM"
+    },
+    "audit": {
+      "read": "查看审计追踪"
+    }
+  }
+}

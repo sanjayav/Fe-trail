@@ -1,0 +1,111 @@
+{
+  "eyebrow": "设置",
+  "title": "护照品牌",
+  "description": "设置买家、进口商及监管机构看到的公开护照页面样式。品牌设置仅影响展示，修改后无需重新签署护照。",
+  "viewLive": "查看已发布护照",
+  "readOnly": "您可以查看品牌设置，仅品牌经理可修改。",
+  "save": "保存品牌设置",
+  "saved": "品牌设置已保存，已发布的护照即刻生效",
+  "saveNote": "修改将立即应用于所有已发布的护照。",
+  "logo": {
+    "title": "企业标志",
+    "description": "显示在护照页眉。建议同时提供深色模式版本，便于使用深色模式的读者浏览。",
+    "light": "浅色背景",
+    "dark": "深色背景",
+    "alt": "{which}标志",
+    "choose": "选择文件",
+    "remove": "移除",
+    "hint": "支持 PNG、SVG、WebP 或 JPEG，不超过 400 KB。高度不低于 28 像素，建议使用透明背景。"
+  },
+  "accent": {
+    "title": "强调色",
+    "description": "用于护照页面中的链接、按钮及重点信息。状态颜色与验证印章为固定样式，不可修改。",
+    "swatches": "推荐强调色",
+    "custom": "自定义颜色",
+    "picker": "选择颜色"
+  },
+  "swatches": {
+    "temper": "回火蓝",
+    "graphite": "石墨灰",
+    "slate": "钢青蓝",
+    "teal": "深青",
+    "patina": "铜绿",
+    "indigo": "靛蓝",
+    "bronze": "青铜",
+    "oxide": "氧化红"
+  },
+  "contrast": {
+    "label": "白底对比度",
+    "pass": "符合 AA 标准（≥ {min}:1）",
+    "failBadge": "低于 AA 标准（{min}:1）",
+    "fail": "对比度不足",
+    "warning": "该颜色的文字不易辨认。对比度达到 4.5:1 之前无法保存。",
+    "useSuggestion": "改用 {hex}"
+  },
+  "preset": {
+    "title": "排版风格",
+    "description": "决定护照标题样式与信息密度。",
+    "editorial": "典雅",
+    "editorialHint": "衬线标题，留白舒展",
+    "industrial": "工业",
+    "industrialHint": "紧凑无衬线，醒目利落",
+    "technical": "技术",
+    "technicalHint": "无衬线配等宽标注，信息密集"
+  },
+  "content": {
+    "title": "标语与联系方式",
+    "description": "可选：显示在企业名称下方的标语，以及供护照读者联系的邮箱。",
+    "tagline": "英文标语",
+    "taglineZh": "中文标语",
+    "contactEmail": "联系邮箱",
+    "contactHint": "显示在护照上，供读者咨询产品相关问题。",
+    "credit": "在页眉显示“Fe Trail · 技术支持 Aeiforo”",
+    "creditHint": "在企业标志旁显示一枚小型署名标签。",
+    "creditOffNote": "关闭后，署名仍会以小字显示在护照页脚。"
+  },
+  "preview": {
+    "title": "实时预览",
+    "live": "未保存的修改将在此显示",
+    "language": "预览语言",
+    "theme": "预览主题",
+    "light": "浅色",
+    "dark": "深色",
+    "note": "正式护照中的数值来自已签名、已核验的数据，此处以灰色占位条示意。"
+  },
+  "passportPreview": {
+    "overline": "钢铁产品数字护照",
+    "verified": "签名已验证",
+    "issuedBy": "签发方：{issuer}",
+    "version": "第 1 版",
+    "productFallback": "您的产品",
+    "sectionTitle": "碳足迹",
+    "rowPcf": "产品碳足迹",
+    "rowClass": "绩效等级",
+    "rowMethod": "核算方法",
+    "cta": "下载质量证明书",
+    "link": "核算说明",
+    "contact": "联系方式",
+    "headerCredit": "Fe Trail · 技术支持 Aeiforo",
+    "footerCredit": "由 Fe Trail 签发 · 技术支持 Aeiforo · 合作伙伴 SmartESG"
+  },
+  "errors": {
+    "forbidden": "您没有修改品牌设置的权限。",
+    "invalid": "请检查标出的字段。",
+    "contrast": "该强调色在白底上的对比度仅为 {ratio}:1，建议改用 {suggestion}。",
+    "field": {
+      "accent": "请输入十六进制颜色值，例如 #2D5BD0。",
+      "preset": "请选择排版风格。",
+      "tagline": "不超过 120 个字符。",
+      "taglineZh": "不超过 60 个字符。",
+      "contactEmail": "请输入有效的邮箱地址。",
+      "showPlatformCredit": "取值无效。",
+      "removeLogo": "取值无效。",
+      "removeLogoDark": "取值无效。"
+    },
+    "logo": {
+      "type": "请使用 PNG、SVG、WebP 或 JPEG 文件。",
+      "size": "标志文件不能超过 400 KB。",
+      "unsafe": "该 SVG 含有脚本或嵌入内容，无法使用。"
+    }
+  }
+}

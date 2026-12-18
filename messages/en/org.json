@@ -1,0 +1,73 @@
+{
+  "eyebrow": "Settings",
+  "title": "Organisation",
+  "description": "Your company profile, trusted identifiers and plan. These details appear as the issuer on every passport you publish.",
+  "profile": {
+    "title": "Company profile",
+    "description": "Legal name and registration details, in English and Chinese.",
+    "readOnly": "Only the organisation owner can edit these details.",
+    "save": "Save changes",
+    "saved": "Organisation profile saved",
+    "noChanges": "No changes to save"
+  },
+  "fields": {
+    "name": "Legal name (English)",
+    "nameZh": "中文名称",
+    "uscc": "Unified Social Credit Code (USCC)",
+    "usccHint": "18 characters, as printed on the business licence (GB 32100-2015).",
+    "usccValid": "Valid",
+    "usccInvalid": "Check digit mismatch",
+    "country": "Country",
+    "city": "City",
+    "address": "Registered address",
+    "eori": "EORI number",
+    "eoriHint": "Needed by EU importers for CBAM declarations. Optional.",
+    "website": "Website"
+  },
+  "errors": {
+    "forbidden": "You don't have permission to manage the organisation.",
+    "invalid": "Please check the highlighted fields.",
+    "field": {
+      "name": "Enter the legal name (2–160 characters).",
+      "nameZh": "Up to 160 characters.",
+      "uscc": "This is not a valid USCC — the check digit doesn't match.",
+      "city": "Up to 80 characters.",
+      "address": "Up to 240 characters.",
+      "country": "Choose a country.",
+      "eori": "An EORI starts with a two-letter country code followed by up to 15 letters or digits.",
+      "website": "Enter a valid web address."
+    }
+  },
+  "bpn": {
+    "title": "Business Partner Number",
+    "issued": "Issued",
+    "missing": "Not issued",
+    "label": "BPNL · legal entity",
+    "mintHint": "Issue your legal-entity BPN so EU buyers can match your passports to your company across Catena-X data spaces.",
+    "mint": "Mint BPNL",
+    "askOwner": "No BPNL yet. Ask your organisation owner to mint one.",
+    "explain": "The BPN is the Catena-X identifier for business partners (standard CX-0010): BPNL for a legal entity, BPNS for a site, BPNA for an address. It is 16 characters long and protected by ISO 7064 check digits. Once issued it never changes.",
+    "alreadyIssued": "A BPNL has already been issued for this organisation.",
+    "mintFailed": "The BPNL could not be generated. Please try again.",
+    "minted": "BPNL {bpnl} issued"
+  },
+  "did": {
+    "title": "Issuer DID",
+    "explain": "Every passport you publish is signed with this decentralised identifier (did:web). Verifiers resolve it to fetch your public key and check that a passport is genuine and unaltered."
+  },
+  "plan": {
+    "title": "Plan & usage",
+    "trial": "Free trial",
+    "full": "Full platform",
+    "trialRemaining": "Trial remaining",
+    "daysLeft": "{count, plural, =0 {Ends today} one {# day} other {# days}}",
+    "limits": {
+      "products": "Products",
+      "passports": "Passports",
+      "suppliers": "Suppliers"
+    },
+    "usage": "{used} of {max}",
+    "unlimitedUsage": "{used} · unlimited",
+    "upgrade": "Unlock the full platform"
+  }
+}

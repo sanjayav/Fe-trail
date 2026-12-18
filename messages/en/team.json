@@ -1,0 +1,244 @@
+{
+  "eyebrow": "Settings",
+  "title": "Team & roles",
+  "description": "Who can do what, and where. Roles are granted at a scope — the whole organisation, one product, a master-data area, a process step, a supplier or a single passport.",
+  "cancel": "Cancel",
+  "tier": "Tier {tier}",
+  "tabs": {
+    "all": "All",
+    "internal": "Internal",
+    "external": "Suppliers & third parties",
+    "pending": "Pending invitations",
+    "roles": "Role matrix"
+  },
+  "columns": {
+    "invitee": "Invitee",
+    "role": "Role",
+    "invitedBy": "Invited by",
+    "expires": "Expires",
+    "actions": "Actions",
+    "member": "Member",
+    "membership": "Membership",
+    "roles": "Roles & scope",
+    "lastLogin": "Last login",
+    "status": "Status",
+    "open": "Open"
+  },
+  "kinds": {
+    "internal": "Internal",
+    "supplier": "Supplier",
+    "third_party": "Third party",
+    "customer": "Customer"
+  },
+  "kindHints": {
+    "internal": "An employee of your company. Gets producer roles in the console.",
+    "supplier": "A user at one of your suppliers or sub-suppliers. Works in the supplier portal.",
+    "third_party": "A lab, inspector or verifier. Submits results or verifies claims in the portal.",
+    "customer": "A buyer or EU importer. Sees legitimate-interest data on passports they receive."
+  },
+  "sides": {
+    "producer": "Producer",
+    "supplier": "Supplier",
+    "third_party": "Third party",
+    "customer": "Customer"
+  },
+  "scopeTypes": {
+    "org": "Organisation",
+    "product": "Product",
+    "masterdata": "Master data",
+    "step": "Process step",
+    "party": "Party",
+    "passport": "Passport"
+  },
+  "scope": {
+    "org": "Whole organisation",
+    "unknown": "Removed item"
+  },
+  "areas": {
+    "sites": "Sites",
+    "materials": "Materials",
+    "suppliers": "Suppliers",
+    "certificates": "Certificates",
+    "factors": "Emission factors"
+  },
+  "members": {
+    "emptyTitle": "No members here yet",
+    "emptyDescription": "Invite colleagues, suppliers or verifiers and give each a role scoped to exactly what they need.",
+    "you": "You",
+    "noRoles": "No roles",
+    "expired": "Expired",
+    "until": "until {date}",
+    "never": "Never",
+    "open": "Open {name}"
+  },
+  "pending": {
+    "emptyTitle": "No pending invitations",
+    "emptyDescription": "Invitations that haven't been accepted yet appear here, with their role and expiry.",
+    "copyLink": "Copy link",
+    "copyLinkHint": "Issues a fresh secure link; the previous link stops working",
+    "revoke": "Revoke",
+    "newLinkTitle": "New invitation link",
+    "newLinkDescription": "A fresh link for {email}. The previous link no longer works.",
+    "revokeTitle": "Revoke invitation?",
+    "revokeDescription": "The link sent to {email} will stop working immediately.",
+    "revokeConfirm": "Revoke invitation"
+  },
+  "invite": {
+    "button": "Invite member",
+    "title": "Invite a member",
+    "description": "They'll join with exactly one role at one scope. You can add more roles after they accept.",
+    "email": "Email",
+    "name": "Name",
+    "language": "Language",
+    "kind": "Membership",
+    "party": "Company",
+    "partyHint": "The supplier, lab or customer organisation this person belongs to.",
+    "noPartiesOfKind": "No companies of this type yet. Add one under Suppliers first.",
+    "submit": "Create invitation",
+    "created": "Invitation created",
+    "shareHint": "Send this link to the person you invited. It is valid for a limited time and can be used once.",
+    "another": "Invite another",
+    "done": "Done",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "copiedShort": "Copied",
+    "copyFailed": "Couldn't copy — select the link and copy it manually.",
+    "linkLabel": "Secure invitation link",
+    "emailNote": "Email delivery will be enabled at go-live; share this secure link.",
+    "reissued": "New invitation link issued",
+    "revoked": "Invitation revoked"
+  },
+  "picker": {
+    "role": "Role",
+    "scope": "Scope",
+    "noRoles": "No roles are available for this membership type.",
+    "orgScope": "Applies to the whole organisation: every product, step and passport.",
+    "area": "Master-data area",
+    "noProducts": "No products yet.",
+    "noSteps": "This product has no process steps yet.",
+    "noParties": "No companies yet.",
+    "noPassports": "No passports yet.",
+    "ownParty": "Party roles always apply to the member's own company."
+  },
+  "delegation": {
+    "roleDisabled": "You can only grant permissions you hold yourself at this scope or above.",
+    "scopeDisabled": "You can only grant this role where you already hold all of its permissions.",
+    "optionSuffix": "not delegable",
+    "nothingToGrant": "You don't hold any permissions you could delegate.",
+    "revokeDisabled": "You can only revoke roles you would be allowed to grant."
+  },
+  "grant": {
+    "title": "Grant a role",
+    "description": "Add another role at a scope. Every grant is recorded in the audit trail.",
+    "validUntil": "Valid until",
+    "validUntilHint": "Optional. Leave empty for no expiry.",
+    "submit": "Grant role",
+    "granted": "Role granted",
+    "revoked": "Role revoked",
+    "revoke": "Revoke",
+    "revokeTitle": "Revoke this role?",
+    "revokeDescription": "{summary} will be removed immediately. This is recorded in the audit trail.",
+    "revokeConfirm": "Revoke role"
+  },
+  "detail": {
+    "party": "Company",
+    "assignments": "Role assignments",
+    "assignmentsDescription": "Each role applies at its scope and everything beneath it.",
+    "noAssignments": "No roles yet",
+    "noAssignmentsHint": "This member can sign in but can't see or do anything until you grant a role.",
+    "grantedMeta": "Granted by {by} on {date}",
+    "system": "System",
+    "effective": "Effective permissions",
+    "effectiveDescription": "What this member can actually do today, and where."
+  },
+  "errors": {
+    "invalid": "Please check the form and try again.",
+    "fieldInvalid": "Please check this field.",
+    "partyRequired": "Choose the company this person belongs to.",
+    "roleSide": "This role doesn't match the membership type.",
+    "scopeNotAllowed": "This role can't be granted at that scope.",
+    "delegation": "You can only grant permissions you hold yourself at this scope or above.",
+    "alreadyMember": "This person is already a member. Grant them an extra role from their profile.",
+    "memberNotFound": "Member not found.",
+    "validUntilPast": "The expiry date must be in the future.",
+    "duplicate": "This member already has that role at that scope.",
+    "assignmentNotFound": "That role assignment no longer exists.",
+    "lastOwner": "You can't remove the last organisation owner.",
+    "invitationNotFound": "That invitation is no longer pending.",
+    "forbidden": "Only organisation administrators can admit people on behalf of a supplier, lab or customer."
+  },
+  "matrix": {
+    "title": "Role matrix",
+    "description": "The fixed roles of the pilot and the permissions each one bundles. Custom roles arrive with the full platform.",
+    "role": "Role · scopes",
+    "groups": {
+      "organisation": "Organisation",
+      "catalogue": "Catalogue",
+      "data": "Data",
+      "passports": "Passports",
+      "oversight": "Oversight"
+    },
+    "granted": "Included",
+    "notGranted": "Not included",
+    "legend": "Permission legend",
+    "legendDescription": "Each permission in English and Chinese."
+  },
+  "inheritance": {
+    "title": "How scope works",
+    "description": "A role applies at its scope and flows down to everything beneath it.",
+    "org": "Every product, step, passport and area",
+    "product": "One product, its steps and its passports",
+    "step": "One stage of the process map",
+    "passport": "A single passport",
+    "masterdata": "Sites, materials, suppliers, certificates or factors",
+    "party": "One supplier, lab or customer company",
+    "rule1": "A Product admin of “HR coil S355JR” has no access to other products.",
+    "rule2": "You can only grant permissions you hold yourself, at the same scope or a narrower one.",
+    "rule3": "Every grant and revocation is written to the tamper-evident audit trail."
+  },
+  "permissions": {
+    "org": {
+      "manage": "Manage organisation"
+    },
+    "team": {
+      "manage": "Manage team & roles"
+    },
+    "brand": {
+      "manage": "Design passport brand"
+    },
+    "product": {
+      "manage": "Manage products"
+    },
+    "masterdata": {
+      "edit": "Edit master data"
+    },
+    "process": {
+      "edit": "Edit process maps"
+    },
+    "supplier": {
+      "invite": "Invite suppliers",
+      "delegate": "Delegate supplier onboarding"
+    },
+    "task": {
+      "assign": "Assign data tasks"
+    },
+    "data": {
+      "submit": "Submit data",
+      "review": "Review submissions"
+    },
+    "production": {
+      "record": "Record heats & coils"
+    },
+    "passport": {
+      "create": "Create passports",
+      "approve": "Approve passports",
+      "publish": "Sign & publish passports"
+    },
+    "compliance": {
+      "view": "View compliance & CBAM"
+    },
+    "audit": {
+      "read": "Read audit trail"
+    }
+  }
+}

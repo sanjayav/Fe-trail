@@ -1,0 +1,111 @@
+{
+  "eyebrow": "Settings",
+  "title": "Passport brand",
+  "description": "How your public passport pages look to buyers, importers and authorities. Branding is presentation only — changing it never re-signs a passport.",
+  "viewLive": "View a live passport",
+  "readOnly": "You can view the brand settings. Only brand managers can change them.",
+  "save": "Save brand",
+  "saved": "Brand saved — live passports now use it",
+  "saveNote": "Changes apply to every published passport immediately.",
+  "logo": {
+    "title": "Logo",
+    "description": "Shown in the passport header. Provide a dark-mode variant for readers using dark mode.",
+    "light": "Light background",
+    "dark": "Dark background",
+    "alt": "Logo for {which}",
+    "choose": "Choose file",
+    "remove": "Remove",
+    "hint": "PNG, SVG, WebP or JPEG, up to 400 KB. At least 28 px high; transparent background recommended."
+  },
+  "accent": {
+    "title": "Accent colour",
+    "description": "Used for links, buttons and highlights on your passport pages. Status colours and the verified seal are fixed.",
+    "swatches": "Suggested accent colours",
+    "custom": "Custom colour",
+    "picker": "Pick a colour"
+  },
+  "swatches": {
+    "temper": "Temper blue",
+    "graphite": "Graphite",
+    "slate": "Slate blue",
+    "teal": "Deep teal",
+    "patina": "Patina green",
+    "indigo": "Indigo",
+    "bronze": "Bronze",
+    "oxide": "Oxide red"
+  },
+  "contrast": {
+    "label": "Contrast on white",
+    "pass": "Passes AA (≥ {min}:1)",
+    "failBadge": "Below AA ({min}:1)",
+    "fail": "Contrast too low",
+    "warning": "Text in this colour will be hard to read. Saving is blocked until it reaches 4.5:1.",
+    "useSuggestion": "Use {hex}"
+  },
+  "preset": {
+    "title": "Typography preset",
+    "description": "Sets the passport's headline style and density.",
+    "editorial": "Editorial",
+    "editorialHint": "Serif headlines, generous spacing",
+    "industrial": "Industrial",
+    "industrialHint": "Tight sans, bold and compact",
+    "technical": "Technical",
+    "technicalHint": "Sans with mono overlines, dense"
+  },
+  "content": {
+    "title": "Tagline & contact",
+    "description": "Optional text under your company name and a contact address for passport readers.",
+    "tagline": "Tagline (English)",
+    "taglineZh": "Tagline (中文)",
+    "contactEmail": "Contact email",
+    "contactHint": "Shown on the passport for questions about your products.",
+    "credit": "Show “Fe Trail · powered by Aeiforo” credit in the header",
+    "creditHint": "A small credit chip next to your logo.",
+    "creditOffNote": "The credit line still appears in small print in the passport footer."
+  },
+  "preview": {
+    "title": "Live preview",
+    "live": "Unsaved changes show here",
+    "language": "Preview language",
+    "theme": "Preview theme",
+    "light": "Light",
+    "dark": "Dark",
+    "note": "Values on the real passport come from signed, verified data. Grey bars stand in for them here."
+  },
+  "passportPreview": {
+    "overline": "Steel product passport",
+    "verified": "Signature verified",
+    "issuedBy": "Issued by {issuer}",
+    "version": "Version 1",
+    "productFallback": "Your product",
+    "sectionTitle": "Carbon footprint",
+    "rowPcf": "Product carbon footprint",
+    "rowClass": "Performance class",
+    "rowMethod": "Calculation method",
+    "cta": "Download mill certificate",
+    "link": "How this was calculated",
+    "contact": "Contact",
+    "headerCredit": "Fe Trail · powered by Aeiforo",
+    "footerCredit": "Issued on Fe Trail · Powered by Aeiforo · In partnership with SmartESG"
+  },
+  "errors": {
+    "forbidden": "You don't have permission to change the brand.",
+    "invalid": "Please check the highlighted fields.",
+    "contrast": "The accent only reaches {ratio}:1 on white. Try {suggestion} instead.",
+    "field": {
+      "accent": "Enter a hex colour such as #2D5BD0.",
+      "preset": "Choose a preset.",
+      "tagline": "Up to 120 characters.",
+      "taglineZh": "Up to 60 characters.",
+      "contactEmail": "Enter a valid email address.",
+      "showPlatformCredit": "Invalid value.",
+      "removeLogo": "Invalid value.",
+      "removeLogoDark": "Invalid value."
+    },
+    "logo": {
+      "type": "Use a PNG, SVG, WebP or JPEG file.",
+      "size": "The logo must be 400 KB or smaller.",
+      "unsafe": "This SVG contains scripts or embedded content and can't be used."
+    }
+  }
+}
