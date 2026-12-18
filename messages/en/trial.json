@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Start your free trial · Fe Trail",
+    "title": "Request a pilot",
     "description": "Signed, bilingual steel product passports with CBAM-ready embedded emissions. Start a 90-day free trial or request the full platform."
   },
   "badge": "Free trial",
@@ -67,7 +67,7 @@
     "placeholders": {
       "name": "Li Wei",
       "email": "name@company.com",
-      "company": "Huagang Steel Co., Ltd.",
+      "company": "Aeiforo Steel Co., Ltd.",
       "role": "Head of sustainability",
       "phone": "+86 138 0000 0000",
       "select": "Select…",
@@ -247,7 +247,7 @@
         "hosting": {
           "label": "Hosting",
           "trial": "Shared trial environment",
-          "full": "Supabase-hosted with row-level security"
+          "full": "Dedicated, isolated environment"
         },
         "residency": {
           "label": "Data residency",

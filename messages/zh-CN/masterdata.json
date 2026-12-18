@@ -1,11 +1,20 @@
 {
   "eyebrow": "主数据",
   "title": "主数据",
-  "description": "所有护照共用的基础档案：厂区与产线、投入物料、证书，以及各领域的负责人。",
-  "readOnly": "只读：您不是「{area}」的数据管理专员",
+  "description": "所有护照共用的基础数据：生产基地与产线、原材料、证书，以及各领域负责人。",
+  "readOnly": "只读：您不是“{area}”的数据管理专员",
   "tier": "{n} 级",
-  "tabs": { "sites": "厂区", "materials": "物料", "certificates": "证书", "stewards": "负责人" },
-  "actions": { "cancel": "取消", "save": "保存", "done": "完成" },
+  "tabs": {
+    "sites": "生产基地",
+    "materials": "原材料",
+    "certificates": "证书",
+    "stewards": "负责人"
+  },
+  "actions": {
+    "cancel": "取消",
+    "save": "保存",
+    "done": "完成"
+  },
   "fields": {
     "name": "名称（英文）",
     "nameZh": "名称（中文）",
@@ -13,7 +22,7 @@
     "city": "城市",
     "country": "国家/地区",
     "party": "运营方",
-    "cbamInstallationId": "CBAM 设施编号",
+    "cbamInstallationId": "CBAM 装置编号",
     "bpns": "BPNS",
     "category": "类别",
     "supplier": "供应商",
@@ -28,13 +37,15 @@
     "file": "文件"
   },
   "hints": {
-    "party": "除非由供应商运营，否则保持为本组织。",
+    "party": "如由供应商运营请选择该供应商，否则保持为本企业。",
     "cbam": "如已知，请填写欧盟 CBAM 登记系统中的编号。",
     "bpns": "可留空并在列表中一键生成，或粘贴已有的 Catena-X BPNS。",
-    "supplier": "通常供应此物料的供应商。",
+    "supplier": "通常供应此原材料的供应商。",
     "file": "PDF 或图片，不超过 8 MB。"
   },
-  "placeholders": { "issuer": "如 SGS、TÜV 南德、中国质量认证中心" },
+  "placeholders": {
+    "issuer": "如 SGS、TÜV 南德、中国质量认证中心"
+  },
   "functions": {
     "mine": "矿山",
     "pellet_plant": "球团厂",
@@ -68,49 +79,69 @@
     "iso_14001": "ISO 14001",
     "iso_50001": "ISO 50001",
     "responsiblesteel": "ResponsibleSteel",
-    "epd": "环境产品声明 (EPD)",
+    "epd": "环境产品声明（EPD）",
     "cbam_verification": "CBAM 核查",
     "pcf_verification": "碳足迹核查",
     "mtc_3_1": "EN 10204 3.1 质量证明书"
   },
-  "subjects": { "tenant": "本组织", "site": "厂区", "product": "产品", "party": "供应商" },
+  "subjects": {
+    "tenant": "本企业",
+    "site": "生产基地",
+    "product": "产品",
+    "party": "供应商"
+  },
   "areas": {
-    "sites": { "title": "厂区与产线", "body": "工厂、车间及实验室，各配有 BPNS。" },
-    "materials": { "title": "投入物料", "body": "铁矿石、球团、废钢品类、合金及锌锭。" },
-    "suppliers": { "title": "供应商", "body": "供应商及下级供应商的入驻管理。" },
-    "certificates": { "title": "证书", "body": "ISO、ResponsibleSteel、EPD 及各类核查证书。" },
-    "factors": { "title": "排放因子", "body": "注明数据来源的排放因子。" }
+    "sites": {
+      "title": "生产基地与产线",
+      "body": "工厂、车间与实验室，各自配有 BPNS。"
+    },
+    "materials": {
+      "title": "原材料",
+      "body": "铁矿石、球团、废钢品类、合金及锌锭。"
+    },
+    "suppliers": {
+      "title": "供应商",
+      "body": "供应商及二级供应商的入驻管理。"
+    },
+    "certificates": {
+      "title": "证书",
+      "body": "ISO、ResponsibleSteel、EPD 及各类核查证书。"
+    },
+    "factors": {
+      "title": "排放因子",
+      "body": "注明数据来源的排放因子。"
+    }
   },
   "sites": {
-    "add": "添加厂区",
-    "edit": "编辑厂区",
-    "sheetBody": "运行工序的工厂、车间或实验室。",
-    "ownSite": "本组织",
+    "add": "添加生产基地",
+    "edit": "编辑生产基地",
+    "sheetBody": "执行工序的工厂、车间或实验室。",
+    "ownSite": "本企业",
     "mint": "生成 BPNS",
     "minted": "已生成 BPNS {bpns}",
-    "created": "厂区已添加",
-    "updated": "厂区已更新",
-    "emptyTitle": "尚未添加厂区",
-    "emptyBody": "添加工厂与产线，以便工序和 CBAM 数据关联到具体设施。"
+    "created": "生产基地已添加",
+    "updated": "生产基地已更新",
+    "emptyTitle": "暂无生产基地",
+    "emptyBody": "添加工厂与产线后，工序和 CBAM 数据即可关联到具体生产基地。"
   },
   "materials": {
-    "add": "添加物料",
-    "edit": "编辑物料",
-    "sheetBody": "钢材生产所用的投入物料及其供应商。",
+    "add": "添加原材料",
+    "edit": "编辑原材料",
+    "sheetBody": "炼钢所用的原材料及其供应商。",
     "noSupplier": "未关联供应商",
-    "created": "物料已添加",
-    "updated": "物料已更新",
-    "emptyTitle": "尚未添加投入物料",
-    "emptyBody": "列出铁矿石、废钢品类、合金等投入物料，并关联对应供应商。"
+    "created": "原材料已添加",
+    "updated": "原材料已更新",
+    "emptyTitle": "暂无原材料",
+    "emptyBody": "录入铁矿石、废钢品类、合金等原材料，并关联对应供应商。"
   },
   "certificates": {
     "add": "上传证书",
-    "sheetBody": "将证书关联到本组织、厂区、产品或供应商。",
+    "sheetBody": "将证书关联到本企业、生产基地、产品或供应商。",
     "save": "保存证书",
     "pickSubject": "请选择…",
     "created": "证书已保存",
     "updated": "证书已更新",
-    "emptyTitle": "尚未上传证书",
+    "emptyTitle": "暂无证书",
     "emptyBody": "上传 ISO、ResponsibleSteel、EPD 或核查证书，系统将在到期前提醒您。",
     "expiringCount": "{n} 份证书即将到期",
     "noExpiry": "长期有效",
@@ -119,27 +150,30 @@
     "view": "查看"
   },
   "stewards": {
-    "intro": "数据管理专员负责维护某一主数据领域。可将该职责委派给同事或供应商管理员，被委派人仅能编辑该领域内的记录。",
+    "intro": "数据管理专员负责维护某一主数据领域。该职责可转授给同事或供应商管理员，被授权人仅能编辑该领域内的记录。",
     "heading": "负责人",
     "none": "尚未指定负责人",
     "supplierBadge": "供应商",
-    "orgWide": "另由全组织数据管理专员覆盖：{names}",
-    "delegate": "委派权限",
-    "sheetTitle": "委派「{area}」",
-    "sheetBody": "被委派人将成为该领域的数据管理专员，权限仅限于此领域，可随时撤销。",
+    "orgWide": "全组织数据管理专员同样负责此领域：{names}",
+    "delegate": "转授权限",
+    "sheetTitle": "转授“{area}”",
+    "sheetBody": "被授权人将成为该领域的数据管理专员，权限仅限于此领域，可随时撤销。",
     "assign": "设为负责人",
     "sendInvite": "生成邀请",
-    "mode": { "existing": "现有用户", "invite": "邮件邀请" },
+    "mode": {
+      "existing": "现有成员",
+      "invite": "邮件邀请"
+    },
     "person": "人员",
-    "personHint": "包括供应商用户，例如由供应商管理员维护其自身供应的物料。",
+    "personHint": "包括供应商用户，例如由供应商管理员自行维护其供应的原材料。",
     "pickPerson": "请选择人员…",
-    "internal": "本组织团队",
+    "internal": "本企业成员",
     "external": "供应商用户",
     "name": "姓名",
     "email": "工作邮箱",
-    "company": "所属公司",
+    "company": "所属企业",
     "companyHint": "选择供应商，即可邀请其人员担任负责人。",
-    "ourOrg": "本组织",
+    "ourOrg": "本企业",
     "inviteLink": "邀请链接：请发送给对方",
     "already": "已是该领域负责人",
     "assigned": "已指定负责人",
@@ -149,15 +183,15 @@
   },
   "errors": {
     "forbidden": "您没有编辑此领域的权限。",
-    "invalid": "请检查标出的字段。",
+    "invalid": "请按提示修改标红的字段。",
     "required": "此项为必填。",
     "bpns": "请输入有效的 BPNS（以 BPNS 开头，共 16 位）。",
     "notFound": "未找到该记录。",
     "dates": "到期日期须晚于生效日期。",
     "fileTooLarge": "文件超过 8 MB。",
     "fileEmpty": "文件为空。",
-    "email": "请输入有效的电子邮箱。",
+    "email": "请输入有效的邮箱地址。",
     "pickMember": "请选择人员。",
-    "notMember": "此人不是贵组织的成员。"
+    "notMember": "此人不是本企业成员。"
   }
 }

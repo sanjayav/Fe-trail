@@ -1,19 +1,24 @@
 {
   "eyebrow": "供应链",
   "title": "供应商",
-  "description": "按层级管理供应商网络：哪些已完成入驻、各自的入驻负责人，以及仍待提交的数据。",
-  "readOnly": "您可以查看供应商网络。如需新增供应商入驻，请联系数据管理专员。",
+  "description": "按层级管理供应商网络：入驻进度、入驻负责人，以及仍待提交的数据。",
+  "readOnly": "当前为只读。如需新增供应商，请联系数据管理专员。",
   "tier": "{n} 级",
-  "actions": { "onboard": "供应商入驻", "cancel": "取消", "done": "完成", "addSub": "添加下级供应商" },
+  "actions": {
+    "onboard": "邀请供应商",
+    "cancel": "取消",
+    "done": "完成",
+    "addSub": "添加二级供应商"
+  },
   "limit": {
-    "cta": "解锁完整平台",
-    "usage": "免费试用已有 {used}/{limit} 家供应商",
-    "title": "已达到试用版 {limit} 家供应商上限",
-    "body": "完整平台支持不限数量的供应商、更深的供应链层级及 ERP 系统对接。"
+    "cta": "升级正式版",
+    "usage": "免费试用已添加 {used}/{limit} 家供应商",
+    "title": "已达试用版 {limit} 家供应商上限",
+    "body": "正式版不限供应商数量，支持更多供应链层级及 ERP 系统对接。"
   },
   "empty": {
     "title": "梳理您的供应链",
-    "body": "邀请第一家供应商。对方可自行完善企业信息、添加团队成员，并邀请其下级供应商。"
+    "body": "邀请第一家供应商。对方可自行完善企业信息、添加团队成员，并邀请其二级供应商。"
   },
   "summary": {
     "network": "合作企业",
@@ -22,7 +27,10 @@
     "onboarding": "入驻中",
     "openTasks": "待办任务"
   },
-  "view": { "tree": "层级", "table": "表格" },
+  "view": {
+    "tree": "层级",
+    "table": "表格"
+  },
   "cols": {
     "company": "企业",
     "country": "国家/地区",
@@ -33,10 +41,15 @@
     "tasks": "待办任务",
     "activity": "最近动态"
   },
-  "pipeline": { "label": "入驻状态：{status}", "invited": "已邀请", "onboarding": "入驻中", "active": "已启用" },
+  "pipeline": {
+    "label": "入驻状态：{status}",
+    "invited": "已邀请",
+    "onboarding": "入驻中",
+    "active": "已启用"
+  },
   "primaryRoles": {
     "supplier": "供应商",
-    "sub_supplier": "下级供应商",
+    "sub_supplier": "二级供应商",
     "lab": "实验室",
     "verifier": "核查机构",
     "customer": "客户"
@@ -47,15 +60,23 @@
     "coke_supplier": "焦炭",
     "scrap_supplier": "废钢",
     "alloy_supplier": "铁合金",
-    "precursor_supplier": "CBAM 前体",
+    "precursor_supplier": "CBAM 前体材料",
     "zinc_supplier": "锌锭",
     "lab": "检测实验室",
     "verifier": "核查机构",
     "importer": "欧盟进口商",
     "logistics": "物流"
   },
-  "kinds": { "supplier": "供应商", "third_party": "实验室 / 核查机构", "customer": "客户" },
-  "kindHints": { "supplier": "供应原料或前体产品", "third_party": "检测、检验或核查", "customer": "接收产品数字护照" },
+  "kinds": {
+    "supplier": "供应商",
+    "third_party": "实验室 / 核查机构",
+    "customer": "客户"
+  },
+  "kindHints": {
+    "supplier": "供应原材料或前体材料",
+    "third_party": "检测、检验或核查",
+    "customer": "接收数字产品护照"
+  },
   "fields": {
     "name": "企业名称（英文）",
     "nameZh": "企业名称（中文）",
@@ -71,20 +92,20 @@
     "address": "注册地址"
   },
   "hints": {
-    "uscc": "共 18 位，系统将按 GB 32100 校验码进行核验。",
+    "uscc": "共 18 位，系统将按 GB 32100 自动校验。",
     "registration": "选填，当地企业注册号或增值税号。",
-    "parent": "选择上级供应商，即可将该企业添加为其下级供应商（层级 +1）。",
+    "parent": "选择上级供应商，即可将该企业添加为其二级供应商（层级 +1）。",
     "owner": "负责推动该供应商完成入驻的人员。",
     "address": "与营业执照一致。"
   },
   "onboard": {
-    "title": "供应商入驻",
+    "title": "邀请供应商入驻",
     "body": "系统将创建企业档案，邀请其联系人担任供应商管理员，并跟踪入驻进度直至启用。",
-    "subTitle": "邀请下级供应商",
-    "subBody": "邀请向贵公司供货的企业。对方将作为下一级供应商加入，并可填报您委派的数据请求。",
+    "subTitle": "邀请二级供应商",
+    "subBody": "邀请为您供货的企业。对方将作为下一级供应商加入，并可完成您转派的填报任务。",
     "done": "已向 {name} 发出邀请",
     "another": "继续邀请",
-    "shareLink": "请将此链接发送给联系人，对方可借此以供应商管理员身份登录。",
+    "shareLink": "请将此链接发给联系人，对方可通过该链接以供应商管理员身份登录。",
     "inviteLink": "邀请链接",
     "linkExpiry": "链接 14 天内有效。",
     "willBeTier": "将作为 {n} 级供应商加入",
@@ -93,7 +114,7 @@
     "contact": "联系人",
     "role": "供应链角色",
     "position": "层级与负责人",
-    "under": "上级供应商：",
+    "under": "上级供应商",
     "direct": "直接供应商（1 级）"
   },
   "owner": {
@@ -107,18 +128,23 @@
     "steward": "供应商数据负责人",
     "reassigned": "入驻负责人已更新"
   },
-  "status": { "changed": "供应商状态已更新", "activate": "设为启用", "suspend": "暂停合作", "reactivate": "恢复启用" },
+  "status": {
+    "changed": "供应商状态已更新",
+    "activate": "设为启用",
+    "suspend": "停用",
+    "reactivate": "重新启用"
+  },
   "errors": {
     "forbidden": "您没有执行此操作的权限。",
-    "limit": "免费试用最多可添加 {limit} 家供应商。解锁完整平台即可继续添加。",
+    "limit": "免费试用最多可添加 {limit} 家供应商，升级正式版即可继续添加。",
     "limitPortal": "本次试用的供应商数量已达上限，请联系您的客户。",
-    "invalid": "请检查标出的字段。",
+    "invalid": "请按提示修改标红的字段。",
     "tierLimit": "免费试用支持的供应链层级最多为 {max} 级。",
-    "notMember": "此人不是该组织的成员。",
+    "notMember": "此人不是本企业成员。",
     "parent": "未找到所选的上级供应商。",
     "notFound": "未找到该供应商。",
-    "uscc": "统一社会信用代码无效。",
-    "email": "请输入有效的电子邮箱。",
+    "uscc": "统一社会信用代码无效，请核对后重新输入。",
+    "email": "请输入有效的邮箱地址。",
     "required": "此项为必填。",
     "noParty": "您的账号尚未关联企业。"
   },
@@ -133,46 +159,51 @@
   },
   "detail": {
     "eyebrow": "供应商 · {n} 级",
-    "subSuppliers": "下级供应商",
+    "subSuppliers": "二级供应商",
     "subSuppliersBody": "通过该供应商供货的上游企业。",
-    "noSubs": "暂无下级供应商",
-    "noSubsBody": "供应商可在其门户中自行邀请下级供应商。",
+    "noSubs": "暂无二级供应商",
+    "noSubsBody": "供应商可在其门户中自行邀请二级供应商。",
     "steps": "负责的工序",
-    "stepsBody": "工艺流程中由该供应商提供数据的工序。",
+    "stepsBody": "工艺流程图中由该供应商提供数据的工序。",
     "noSteps": "尚未指派任何工序",
-    "noStepsBody": "可在产品的工艺流程中将工序指派给该供应商。",
+    "noStepsBody": "可在产品的工艺流程图中将工序指派给该供应商。",
     "attrs": "{n} 项属性",
-    "tasks": "数据任务",
-    "noTasks": "暂无任务",
-    "noTasksBody": "当该供应商负责的工序需要数据时，任务会显示在这里。",
+    "tasks": "填报任务",
+    "noTasks": "暂无填报任务",
+    "noTasksBody": "该供应商负责的工序需要数据时，任务会显示在这里。",
     "task": "任务",
     "attributes": "属性数",
     "due": "截止日期",
     "data": "已提交数据",
     "dataBody": "该供应商提交的全部数据及其核验状态。",
-    "noData": "尚未提交数据",
-    "noDataBody": "提交的数据将连同完整溯源信息显示在这里。",
+    "noData": "暂无提交数据",
+    "noDataBody": "提交的数据会连同完整溯源信息显示在这里。",
     "attribute": "属性",
     "value": "数值",
     "verification": "核验状态",
     "submitted": "提交时间",
-    "evidence": "证明文件",
+    "evidence": "佐证材料",
     "profile": "企业资料",
     "directSupplier": "{org} 的直接供应商",
     "since": "邀请日期",
     "users": "用户",
-    "noUsers": "尚无人员加入",
+    "noUsers": "暂无人员加入",
     "certificates": "证书",
-    "noCerts": "尚未上传证书",
+    "noCerts": "暂无证书",
     "expired": "已过期"
   },
-  "cadence": { "per_heat": "每炉", "monthly": "每月", "annual": "每年", "once": "一次性" },
+  "cadence": {
+    "per_heat": "每炉",
+    "monthly": "每月",
+    "annual": "每年",
+    "once": "一次性"
+  },
   "certKinds": {
     "iso_9001": "ISO 9001",
     "iso_14001": "ISO 14001",
     "iso_50001": "ISO 50001",
     "responsiblesteel": "ResponsibleSteel",
-    "epd": "环境产品声明 (EPD)",
+    "epd": "环境产品声明（EPD）",
     "cbam_verification": "CBAM 核查",
     "pcf_verification": "碳足迹核查",
     "mtc_3_1": "EN 10204 3.1 质量证明书"
@@ -180,48 +211,51 @@
   "company": {
     "title": "企业资料",
     "eyebrow": "{org} 的供应商",
-    "description": "请保持企业信息准确，您的客户将在签发产品数字护照时引用这些信息。",
+    "description": "请保持企业信息准确，您的客户签发数字产品护照时会引用这些信息。",
     "noParty": "尚未关联企业",
     "noPartyBody": "您的账号尚未关联供应商企业，请联系对接人重新发送邀请。",
     "profile": "基本信息",
-    "profileBody": "所有修改均会记入审计日志。",
+    "profileBody": "所有修改都会记入操作日志。",
     "identifiers": "标识信息",
     "certificates": "证书",
-    "certificatesBody": "贵公司的 ISO、ResponsibleSteel 等证书。",
-    "noCerts": "尚未上传证书",
-    "noCertsBody": "证书只需上传一次，即可在各项数据请求中复用。",
-    "readOnly": "仅贵公司的供应商管理员可以编辑这些信息。",
+    "certificatesBody": "本企业的 ISO、ResponsibleSteel 等证书。",
+    "noCerts": "暂无证书",
+    "noCertsBody": "证书只需上传一次，即可在各项填报任务中复用。",
+    "readOnly": "仅本企业的供应商管理员可编辑以下信息。",
     "save": "保存资料",
     "saved": "企业资料已保存"
   },
   "portalSubs": {
-    "title": "下级供应商",
-    "description": "向贵公司供货的企业。邀请对方加入后，即可直接填报数据请求。",
-    "invite": "邀请下级供应商",
-    "tierCapped": "免费试用支持的供应链层级最多为 {max} 级，因此无法在此继续添加下级供应商。",
-    "emptyTitle": "暂无下级供应商",
-    "emptyBody": "邀请为您供货的矿山、工厂或贸易商。每家企业都有独立门户，可接收数据请求。",
+    "title": "二级供应商",
+    "description": "为您供货的企业。邀请对方入驻后，即可由其直接完成填报任务。",
+    "invite": "邀请二级供应商",
+    "tierCapped": "免费试用最多支持 {max} 级供应链，暂无法继续添加二级供应商。",
+    "emptyTitle": "暂无二级供应商",
+    "emptyBody": "邀请为您供货的矿山、工厂或贸易商。每家企业都有独立门户，可接收填报任务。",
     "contact": "联系人"
   },
   "team": {
-    "title": "团队",
-    "description": "贵公司中可填报数据请求、上传证明材料的人员。",
+    "title": "成员管理",
+    "description": "本企业中可完成填报任务、上传佐证材料的人员。",
     "members": "成员",
     "emptyTitle": "暂无成员",
-    "emptyBody": "邀请同事一起分担工作。",
+    "emptyBody": "邀请同事一起分担填报工作。",
     "you": "（您）",
     "neverSignedIn": "尚未登录",
     "pending": "待接受的邀请",
     "pendingBody": "已邀请但尚未加入。",
     "invite": "邀请同事",
     "inviteTitle": "邀请同事",
-    "inviteBody": "对方将以贵公司成员身份加入 Fe Trail，并可查看贵公司的数据请求。",
+    "inviteBody": "对方将以本企业成员身份加入 Fe Trail，并可查看本企业的填报任务。",
     "send": "生成邀请",
     "name": "姓名",
     "email": "工作邮箱",
     "role": "角色",
-    "roleHint": "填报人负责填写任务；管理员还可管理团队及下级供应商。",
-    "roles": { "supplier_contributor": "填报人", "supplier_admin": "管理员" },
+    "roleHint": "填报人负责填写任务；管理员还可管理成员及二级供应商。",
+    "roles": {
+      "supplier_contributor": "填报人",
+      "supplier_admin": "管理员"
+    },
     "invited": "已为 {name} 生成邀请"
   }
 }

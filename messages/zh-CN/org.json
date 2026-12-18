@@ -1,14 +1,14 @@
 {
   "eyebrow": "设置",
   "title": "企业信息",
-  "description": "企业基本资料、可信标识与套餐信息。这些信息将作为签发方显示在您发布的每一份产品数字护照上。",
+  "description": "企业基本资料、可信标识与套餐信息。发布的每份护照都会以此作为签发方信息。",
   "profile": {
     "title": "企业资料",
-    "description": "中英文法定名称及注册信息。",
+    "description": "中英文法定名称及工商注册信息。",
     "readOnly": "仅组织所有者可修改以下信息。",
     "save": "保存修改",
     "saved": "企业资料已保存",
-    "noChanges": "没有需要保存的修改"
+    "noChanges": "内容未修改"
   },
   "fields": {
     "name": "英文法定名称",
@@ -26,11 +26,11 @@
   },
   "errors": {
     "forbidden": "您没有管理企业信息的权限。",
-    "invalid": "请检查标出的字段。",
+    "invalid": "请按提示修改标红的字段。",
     "field": {
       "name": "请输入法定名称（2–160 个字符）。",
       "nameZh": "不超过 160 个字符。",
-      "uscc": "统一社会信用代码无效：校验码不符。",
+      "uscc": "统一社会信用代码校验位不正确，请核对后重新输入。",
       "city": "不超过 80 个字符。",
       "address": "不超过 240 个字符。",
       "country": "请选择国家/地区。",
@@ -43,31 +43,31 @@
     "issued": "已签发",
     "missing": "未签发",
     "label": "BPNL · 法人实体",
-    "mintHint": "签发法人实体 BPN 后，欧盟买家即可在 Catena-X 数据空间中将您的产品数字护照与贵司准确对应。",
+    "mintHint": "签发法人 BPN 后，欧盟买家即可在 Catena-X 数据空间中将您的护照与贵司准确匹配。",
     "mint": "生成 BPNL",
     "askOwner": "尚未签发 BPNL，请联系组织所有者生成。",
-    "explain": "BPN 是 Catena-X 的业务伙伴标识（标准 CX-0010）：BPNL 对应法人实体，BPNS 对应生产场所，BPNA 对应地址。编号共 16 位，采用 ISO 7064 校验位保护，一经签发永不变更。",
-    "alreadyIssued": "该组织已签发 BPNL。",
+    "explain": "BPN 是 Catena-X 的业务伙伴编号（标准 CX-0010）：BPNL 对应法人实体，BPNS 对应生产基地，BPNA 对应地址。编号共 16 位，采用 ISO 7064 校验位，签发后不可变更。",
+    "alreadyIssued": "本企业已签发 BPNL。",
     "mintFailed": "BPNL 生成失败，请重试。",
     "minted": "已签发 BPNL {bpnl}"
   },
   "did": {
     "title": "签发方 DID",
-    "explain": "您发布的每一份产品数字护照都使用此去中心化标识（did:web）签名。核查方通过它获取贵司公钥，验证护照真实且未被篡改。"
+    "explain": "发布的每份护照均使用该去中心化标识（did:web）签名。核验方据此获取贵司公钥，确认护照真实、未被篡改。"
   },
   "plan": {
     "title": "套餐与用量",
     "trial": "免费试用",
-    "full": "完整版平台",
-    "trialRemaining": "试用剩余",
+    "full": "正式版",
+    "trialRemaining": "试用期剩余",
     "daysLeft": "{count, plural, =0 {今日到期} other {# 天}}",
     "limits": {
       "products": "产品",
-      "passports": "产品数字护照",
+      "passports": "护照",
       "suppliers": "供应商"
     },
     "usage": "{used} / {max}",
     "unlimitedUsage": "{used} · 不限",
-    "upgrade": "开通完整版平台"
+    "upgrade": "升级正式版"
   }
 }

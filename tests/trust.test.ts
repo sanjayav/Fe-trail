@@ -19,7 +19,7 @@ describe('BPN (CX-0010, ISO/IEC 7064 MOD 1271-36)', () => {
 
   it('mints deterministic, valid 16-char BPNs of every kind', () => {
     for (const kind of ['L', 'S', 'A'] as const) {
-      for (const seed of ['huagang', 'site:bf2', 'pellet', '唐山', '']) {
+      for (const seed of ['aeiforo-steel', 'site:bf2', 'pellet', '唐山', '']) {
         const a = mintBpn(kind, seed)
         expect(a).toHaveLength(16)
         expect(a.startsWith(`BPN${kind}`)).toBe(true)
@@ -32,7 +32,7 @@ describe('BPN (CX-0010, ISO/IEC 7064 MOD 1271-36)', () => {
   })
 
   it('rejects any single-character flip', () => {
-    const bpns = [mintBpn('L', 'huagang'), mintBpn('S', 'bof'), 'BPNL00000003AYRE']
+    const bpns = [mintBpn('L', 'aeiforo-steel'), mintBpn('S', 'bof'), 'BPNL00000003AYRE']
     for (const b of bpns) {
       for (let i = 4; i < 16; i++) {
         for (const c of ALPHA36) {
@@ -100,7 +100,7 @@ describe('signing (JCS + Ed25519)', () => {
   })
 
   it('round-trips a signature regardless of key order', () => {
-    const body = { id: 'FT-HG-H26-3K1187-05523', attributes: { 'carbon.pcf': { value: 2.08 } }, version: 1 }
+    const body = { id: 'FT-AEI-H263K1187-05523', attributes: { 'carbon.pcf': { value: 2.08 } }, version: 1 }
     const s = sign.signBody(body)
     expect(s.bodySha256).toMatch(/^[0-9a-f]{64}$/)
     expect(s.keyId).toBe('did:web:passport.example.com#key-test')

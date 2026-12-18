@@ -29,20 +29,20 @@
   },
   "kind": {
     "trial": "免费试用",
-    "full_platform": "完整平台"
+    "full_platform": "正式版"
   },
   "plan": {
     "trial": "试用版",
-    "full": "完整平台"
+    "full": "正式版"
   },
   "overview": {
     "eyebrow": "平台管理",
-    "title": "总览",
+    "title": "概览",
     "description": "Fe Trail 全平台的线索、租户与使用情况。",
     "leads30": "线索 · 近 30 天",
     "leads7": "近 7 天 {count} 条",
     "leadsTotal": "累计 {count} 条",
-    "fullPlatformLeads": "完整平台申请 {count} 条",
+    "fullPlatformLeads": "正式版申请 {count} 条",
     "sparkLabel": "近 30 天每日线索数。共 {total} 条，单日最高 {peak} 条。",
     "sparkStart": "30 天前",
     "sparkEnd": "今天",
@@ -50,12 +50,12 @@
     "pipelineEmpty": "暂无线索。",
     "tenants": "租户",
     "trialTenants": "试用中",
-    "fullTenants": "完整平台",
+    "fullTenants": "正式版",
     "expiring": "14 天内试用到期",
     "expired": "试用已到期",
-    "usage": "平台使用情况",
+    "usage": "平台用量",
     "published": "已发布护照",
-    "publishedHint": "护照共 {total} 本",
+    "publishedHint": "共 {total} 份护照",
     "scans": "护照扫描 · 近 30 天",
     "activeUsers": "活跃用户 · 近 7 天",
     "activity": "最新动态",
@@ -67,13 +67,13 @@
   "leads": {
     "eyebrow": "平台管理",
     "title": "线索",
-    "description": "来自官网、合作伙伴及应用内升级的免费试用与完整平台申请。",
+    "description": "来自官网、合作伙伴及应用内升级的免费试用与正式版申请。",
     "views": {
       "pipeline": "看板",
       "table": "列表"
     },
     "filters": {
-      "search": "搜索姓名、邮箱或公司",
+      "search": "搜索姓名、邮箱或企业",
       "kind": "类型",
       "partner": "合作伙伴",
       "country": "国家/地区",
@@ -87,11 +87,11 @@
     "count": "{count} 条线索",
     "empty": {
       "title": "没有符合条件的线索",
-      "description": "免费试用页面提交的申请及应用内升级请求将显示在这里。"
+      "description": "免费试用页提交的申请及应用内升级申请会显示在这里。"
     },
     "emptyColumn": "暂无",
     "columns": {
-      "company": "公司",
+      "company": "企业",
       "contact": "联系人",
       "kind": "类型",
       "status": "状态",
@@ -101,7 +101,7 @@
       "owner": "负责人"
     },
     "freeMail": "个人邮箱",
-    "freeMailHint": "使用个人邮箱域名，开通前请核实公司信息。",
+    "freeMailHint": "使用个人邮箱域名，开通前请核实企业信息。",
     "changeStatus": "更改状态",
     "statusUpdated": "状态已更新",
     "fromApp": "应用内"
@@ -112,11 +112,11 @@
     "fields": {
       "name": "姓名",
       "email": "邮箱",
-      "company": "公司",
+      "company": "企业名称",
       "role": "职务",
       "country": "国家/地区",
       "phone": "电话",
-      "companySize": "公司规模",
+      "companySize": "企业规模",
       "products": "关注的产品",
       "supplierCount": "供应商数量",
       "message": "留言"
@@ -151,13 +151,13 @@
     },
     "provision": {
       "title": "开通试用租户",
-      "description": "为该公司创建试用工作空间，并邀请 {email} 担任组织所有者。",
-      "limits": "90 天 · 3 个产品 · 100 本护照 · 25 家供应商",
+      "description": "为该企业创建试用工作空间，并邀请 {email} 担任组织所有者。",
+      "limits": "90 天 · 3 个产品 · 100 份护照 · 25 家供应商",
       "button": "开通试用租户",
-      "confirm": "确定立即创建试用租户并发送所有者邀请？",
+      "confirm": "确认立即创建试用租户并发送所有者邀请？",
       "done": "试用租户已开通",
       "inviteLabel": "所有者邀请链接",
-      "inviteHint": "请将此链接发送给客户。链接仅显示一次，14 天后失效。",
+      "inviteHint": "请将此链接发给客户。链接仅显示一次，14 天后失效。",
       "reissue": "生成新邀请链接",
       "reissued": "已生成新的邀请链接",
       "provisioned": "已关联租户",
@@ -167,7 +167,7 @@
   "tenants": {
     "eyebrow": "平台管理",
     "title": "租户",
-    "description": "Fe Trail 上的所有组织，含套餐、额度及使用情况。",
+    "description": "Fe Trail 上的全部企业，含套餐、额度及用量。",
     "count": "{count} 个租户",
     "columns": {
       "name": "租户",
@@ -183,12 +183,12 @@
     "passportsCell": "{published} / {total}",
     "empty": {
       "title": "暂无租户",
-      "description": "可从线索详情页开通试用租户。"
+      "description": "可在线索详情页开通试用租户。"
     }
   },
   "tenant": {
     "back": "租户",
-    "usage": "使用情况",
+    "usage": "用量",
     "of": "{used} / {limit}",
     "unlimited": "{used} · 不限",
     "usageLabels": {
@@ -197,9 +197,9 @@
       "suppliers": "供应商",
       "users": "用户"
     },
-    "supplierProgress": "{invited} 家供应商中 {active} 家已激活",
+    "supplierProgress": "已激活 {active}/{invited} 家供应商",
     "info": {
-      "title": "组织信息",
+      "title": "企业信息",
       "slug": "标识",
       "uscc": "统一社会信用代码",
       "bpnl": "BPNL",
@@ -215,18 +215,18 @@
     "lastLogin": "最近登录",
     "products": "产品",
     "noProducts": "暂无产品。",
-    "audit": "最近审计记录",
-    "noAudit": "暂无审计记录。",
+    "audit": "最近操作日志",
+    "noAudit": "暂无操作日志。",
     "events": "平台事件",
     "leads": "相关线索",
     "noLeads": "暂无相关线索。",
     "actions": {
       "extend": "试用延长 30 天",
       "extended": "试用已延长至 {date}",
-      "convert": "转为完整平台",
-      "convertConfirm": "确定将该租户转为完整平台？试用额度及到期日将被取消。",
-      "converted": "已转为完整平台",
-      "ownerOnly": "仅 Aeiforo 可将租户转为完整平台。"
+      "convert": "转为正式版",
+      "convertConfirm": "确认将该租户转为正式版？试用额度及到期日将一并取消。",
+      "converted": "已转为正式版",
+      "ownerOnly": "仅 Aeiforo 可将租户转为正式版。"
     },
     "roles": "角色"
   },
@@ -242,7 +242,7 @@
     },
     "empty": {
       "title": "暂无动态",
-      "description": "有新线索或租户开始使用后，事件将显示在这里。"
+      "description": "有新线索进入或租户开始使用后，事件会显示在这里。"
     },
     "platform": "平台",
     "by": "操作人：{name}"
@@ -254,7 +254,7 @@
     "lead_owner_changed": "线索负责人变更",
     "tenant_provisioned": "已开通试用租户",
     "tenant_trial_extended": "试用已延长",
-    "tenant_converted": "已转为完整平台",
+    "tenant_converted": "已转为正式版",
     "tenant_created": "租户已创建",
     "invitation_created": "已发送邀请",
     "invitation_accepted": "邀请已接受",
@@ -263,8 +263,8 @@
     "product_created": "已创建产品",
     "supplier_invited": "已邀请供应商",
     "passport_published": "护照已发布",
-    "passport_revoked": "护照已撤销",
-    "passport_suspended": "护照已暂停",
+    "passport_revoked": "护照已作废",
+    "passport_suspended": "护照已停用",
     "login": "用户登录",
     "invitation_sent": "已发送邀请",
     "plan_changed": "套餐变更",
@@ -279,5 +279,10 @@
     "notTrial": "该租户不是试用套餐。",
     "invalid": "请检查输入内容。",
     "generic": "操作失败，请稍后重试。"
+  },
+  "workspaceKind": {
+    "sandbox": "自助体验空间",
+    "pilot": "试点",
+    "customer": "正式客户"
   }
 }

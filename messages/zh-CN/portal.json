@@ -1,58 +1,58 @@
 {
-  "eyebrow": "供应商门户",
+  "eyebrow": "合作方门户",
   "home": {
-    "title": "首页",
+    "title": "工作台",
     "greeting": "{name}，您好",
-    "description": "响应{org}的数据请求，上传证明材料，并将请求转交给您的下级供应商。",
-    "yourCompany": "贵公司",
+    "description": "处理 {org} 下发的填报任务，上传佐证材料，也可转派给您的二级供应商。",
+    "yourCompany": "本企业",
     "tier": "第 {tier} 级供应商",
     "supplies": "供货给 {name}",
     "uscc": "统一社会信用代码",
     "openTasks": "查看我的任务",
     "stats": {
-      "open": "待处理请求",
+      "open": "待处理任务",
       "openHint": "等待您提供数据",
       "overdue": "已逾期",
       "overdueHint": "已超过截止日期",
       "onTrack": "均在期限内",
       "submitted": "近期已提交",
-      "submittedHint": "已提交或已接受",
-      "subSuppliers": "下级供应商",
+      "submittedHint": "已提交或已通过",
+      "subSuppliers": "二级供应商",
       "manage": "管理"
     },
-    "needs": "{org}需要您提供的数据",
-    "needsHint": "待处理的数据请求，按时间倒序排列。",
-    "allDone": "已全部完成",
-    "allDoneHint": "{org}有新的数据需求时会通知您。",
+    "needs": "{org} 需要您提供的数据",
+    "needsHint": "待处理的填报任务，按时间倒序排列。",
+    "allDone": "任务已全部完成",
+    "allDoneHint": "{org} 有新的数据需求时会通知您。",
     "recent": "近期提交",
-    "noRecent": "尚未提交数据"
+    "noRecent": "暂无提交记录"
   },
   "tasks": {
-    "title": "数据请求",
-    "description": "来自{org}及其供应链的数据请求。您可以直接填报、上传证明材料，或委派给下级供应商。",
-    "requestFrom": "来自{org}的请求",
+    "title": "填报任务",
+    "description": "来自 {org} 及其供应链的填报任务。可直接填报、上传佐证材料，或转派给同事及二级供应商。",
+    "requestFrom": "来自 {org} 的任务",
     "tabs": {
       "open": "待办",
       "submitted": "已提交",
-      "delegated": "我委派的",
+      "delegated": "我转派的",
       "all": "全部"
     },
     "empty": {
       "open": {
-        "title": "暂无待办请求",
-        "description": "新的数据请求将显示在这里。"
+        "title": "暂无待办任务",
+        "description": "新的填报任务会显示在这里。"
       },
       "submitted": {
-        "title": "尚未提交数据",
-        "description": "您已响应的请求将显示在这里。"
+        "title": "暂无提交记录",
+        "description": "已填报的任务会显示在这里。"
       },
       "delegated": {
-        "title": "您尚未委派任何请求",
-        "description": "您转交给下级供应商或同事的请求将显示在这里。"
+        "title": "暂无转派记录",
+        "description": "转派给二级供应商或同事的任务会显示在这里。"
       },
       "all": {
-        "title": "暂无数据请求",
-        "description": "客户发起数据请求后，将显示在这里。"
+        "title": "暂无填报任务",
+        "description": "客户下发填报任务后，会显示在这里。"
       }
     }
   }

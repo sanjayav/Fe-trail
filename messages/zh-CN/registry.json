@@ -1,16 +1,16 @@
 {
   "eyebrow": "数据溯源",
-  "title": "数据登记册",
-  "description": "护照背后的每一项现行数据：来自何处、由谁提交、如何核验，以及被哪些护照引用。",
+  "title": "数据台账",
+  "description": "护照所用每项现行数据的来源、提交人、核验方式及引用护照。",
   "stats": {
     "points": "现行数据点",
     "pointsHint": "每个对象、每个数据项的最新值",
     "verified": "已核验",
     "verifiedHint": "其中 {count} 项经第三方核验",
-    "evidence": "附证明材料",
+    "evidence": "附佐证材料",
     "evidenceHint": "已关联上传文件",
     "revised": "已修订",
-    "revisedHint": "至少被替代过一次"
+    "revisedHint": "至少更正过一次"
   },
   "filters": {
     "search": "搜索数据项、炉号、卷号、供应商或数值",
@@ -28,7 +28,7 @@
     "verification": "核验",
     "submittedBy": "提交方",
     "date": "记录时间",
-    "evidence": "证明材料",
+    "evidence": "佐证材料",
     "lineage": "溯源"
   },
   "subjectType": {
@@ -36,22 +36,22 @@
     "trace_unit": "炉次 / 钢卷",
     "passport": "护照",
     "party": "供应商",
-    "site": "厂址"
+    "site": "生产基地"
   },
   "traceKind": {
     "heat": "炉次",
     "slab": "板坯",
     "coil": "钢卷",
-    "lot": "批号",
+    "lot": "批次",
     "bundle": "捆"
   },
   "versions": "{count} 个版本",
   "openLineage": "查看溯源",
-  "footer": "共 {count} 个数据点 · 只增不改，哈希封存",
-  "trustNote": "数据从不被覆盖。每次更正都会生成指向原值的新版本，且每个版本都以 SHA-256 哈希封存。",
+  "footer": "共 {count} 个数据点 · 只增不改，哈希锁定",
+  "trustNote": "数据只增不改。每次更正都会生成一个指向原值的新版本，每个版本均以 SHA-256 哈希锁定。",
   "empty": {
-    "title": "尚无数据记录",
-    "description": "当团队、供应商和实验室响应数据请求，或生产环节录入化学成分后，数据将汇集到这里。",
+    "title": "暂无数据",
+    "description": "团队、供应商和实验室完成填报任务，或生产环节录入化学成分后，数据会汇集到这里。",
     "filtered": "没有符合筛选条件的数据点",
     "filteredHint": "请尝试清除筛选，或搜索其他炉号、卷号。"
   },
@@ -69,13 +69,13 @@
     "hash": "行哈希",
     "hashOk": "校验通过",
     "hashBad": "不一致",
-    "reviewedBy": "{name} 于 {date} 接受",
+    "reviewedBy": "{name} 于 {date} 审核通过",
     "rejectedBy": "{name} 于 {date} 驳回",
     "origin": "来源",
-    "delegation": "委派路径",
-    "noTask": "直接录入，未经数据请求。",
+    "delegation": "转派路径",
+    "noTask": "直接录入，未经填报任务。",
     "passports": "引用的护照",
-    "noPassports": "尚无护照引用此数据。",
+    "noPassports": "暂无护照引用此数据。",
     "pinned": "已固定于签名版本 v{version}",
     "covers": "护照覆盖该批次"
   }

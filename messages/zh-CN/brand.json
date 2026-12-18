@@ -1,15 +1,15 @@
 {
   "eyebrow": "设置",
   "title": "护照品牌",
-  "description": "设置买家、进口商及监管机构看到的公开护照页面样式。品牌设置仅影响展示，修改后无需重新签署护照。",
+  "description": "设置买家、进口商及监管机构看到的公开护照页面样式。品牌仅影响展示效果，修改后不会重新签名护照。",
   "viewLive": "查看已发布护照",
-  "readOnly": "您可以查看品牌设置，仅品牌经理可修改。",
+  "readOnly": "当前为只读，仅品牌经理可修改品牌设置。",
   "save": "保存品牌设置",
-  "saved": "品牌设置已保存，已发布的护照即刻生效",
+  "saved": "品牌设置已保存，已发布的护照即时生效",
   "saveNote": "修改将立即应用于所有已发布的护照。",
   "logo": {
     "title": "企业标志",
-    "description": "显示在护照页眉。建议同时提供深色模式版本，便于使用深色模式的读者浏览。",
+    "description": "显示在护照页眉。建议同时上传深色模式版本。",
     "light": "浅色背景",
     "dark": "深色背景",
     "alt": "{which}标志",
@@ -19,7 +19,7 @@
   },
   "accent": {
     "title": "强调色",
-    "description": "用于护照页面中的链接、按钮及重点信息。状态颜色与验证印章为固定样式，不可修改。",
+    "description": "用于护照页面的链接、按钮与重点信息。状态颜色与核验印章为固定样式。",
     "swatches": "推荐强调色",
     "custom": "自定义颜色",
     "picker": "选择颜色"
@@ -54,13 +54,13 @@
   },
   "content": {
     "title": "标语与联系方式",
-    "description": "可选：显示在企业名称下方的标语，以及供护照读者联系的邮箱。",
+    "description": "选填：企业名称下方的标语，以及供护照读者联系的邮箱。",
     "tagline": "英文标语",
     "taglineZh": "中文标语",
     "contactEmail": "联系邮箱",
     "contactHint": "显示在护照上，供读者咨询产品相关问题。",
-    "credit": "在页眉显示“Fe Trail · 技术支持 Aeiforo”",
-    "creditHint": "在企业标志旁显示一枚小型署名标签。",
+    "credit": "在页眉显示“Fe Trail · Aeiforo 提供技术支持”",
+    "creditHint": "在企业标志旁显示一个小型署名标签。",
     "creditOffNote": "关闭后，署名仍会以小字显示在护照页脚。"
   },
   "preview": {
@@ -73,24 +73,24 @@
     "note": "正式护照中的数值来自已签名、已核验的数据，此处以灰色占位条示意。"
   },
   "passportPreview": {
-    "overline": "钢铁产品数字护照",
+    "overline": "钢铁数字产品护照",
     "verified": "签名已验证",
     "issuedBy": "签发方：{issuer}",
     "version": "第 1 版",
     "productFallback": "您的产品",
     "sectionTitle": "碳足迹",
     "rowPcf": "产品碳足迹",
-    "rowClass": "绩效等级",
+    "rowClass": "碳绩效等级",
     "rowMethod": "核算方法",
     "cta": "下载质量证明书",
-    "link": "核算说明",
+    "link": "查看核算说明",
     "contact": "联系方式",
-    "headerCredit": "Fe Trail · 技术支持 Aeiforo",
-    "footerCredit": "由 Fe Trail 签发 · 技术支持 Aeiforo · 合作伙伴 SmartESG"
+    "headerCredit": "Fe Trail · Aeiforo 提供技术支持",
+    "footerCredit": "Fe Trail 签发 · Aeiforo 提供技术支持 · 合作伙伴 SmartESG"
   },
   "errors": {
     "forbidden": "您没有修改品牌设置的权限。",
-    "invalid": "请检查标出的字段。",
+    "invalid": "请按提示修改标红的字段。",
     "contrast": "该强调色在白底上的对比度仅为 {ratio}:1，建议改用 {suggestion}。",
     "field": {
       "accent": "请输入十六进制颜色值，例如 #2D5BD0。",
@@ -104,7 +104,7 @@
     },
     "logo": {
       "type": "请使用 PNG、SVG、WebP 或 JPEG 文件。",
-      "size": "标志文件不能超过 400 KB。",
+      "size": "标志文件不能超过 400 KB",
       "unsafe": "该 SVG 含有脚本或嵌入内容，无法使用。"
     }
   }

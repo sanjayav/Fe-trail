@@ -1,14 +1,14 @@
 {
   "eyebrow": "生产",
   "title": "炉次、板坯与钢卷",
-  "description": "登记炼钢车间的每一炉次，以及由其浇铸、轧制而成的板坯和钢卷。每个钢卷都可以拥有独立的产品数字护照。",
+  "description": "登记炼钢车间的每个炉次，以及由其连铸、轧制而成的板坯和钢卷。每个钢卷都可单独签发护照。",
   "cancel": "取消",
   "allProducts": "全部产品",
   "filterProduct": "按产品筛选",
   "search": "搜索炉号或卷号",
   "summary": "共 {heats} 个炉次 · {tonnes} 吨",
   "passportsCount": "{count, plural, =0 {暂无护照} other {# 份护照}}",
-  "tree": "共 {count} 个钢卷",
+  "tree": "共 {count} 卷",
   "noSlabs": "该炉次尚未登记板坯或钢卷。",
   "completeness": "数据完整度",
   "missing": "缺少 {count} 项必填数据",
@@ -18,7 +18,7 @@
     "heat": "炉次",
     "slab": "板坯",
     "coil": "钢卷",
-    "lot": "批号",
+    "lot": "批次",
     "bundle": "捆"
   },
   "fields": {
@@ -28,7 +28,7 @@
     "producedAt": "浇铸日期",
     "tonnage": "重量",
     "slabs": "板坯数",
-    "coilsPerSlab": "每坯钢卷数"
+    "coilsPerSlab": "每块板坯轧制卷数"
   },
   "record": {
     "button": "登记炉次",
@@ -45,14 +45,14 @@
     "label": "熔炼分析",
     "button": "录入化学成分",
     "title": "化学成分 · {code}",
-    "description": "熔炼分析结果，质量百分比。数据适用于该炉次的所有板坯和钢卷。",
-    "note": "每次录入都会生成新版本，历史数值保留在数据登记册中。",
+    "description": "熔炼分析结果（质量百分比），适用于该炉次的所有板坯和钢卷。",
+    "note": "每次录入都会生成新版本，历史数值保留在数据台账中。",
     "submit": "保存化学成分",
     "saving": "保存中…"
   },
   "empty": {
-    "title": "尚未登记炉次",
-    "description": "登记第一个炉次，开始从炼钢车间到钢卷、再到产品数字护照的全程追溯。",
+    "title": "暂无炉次",
+    "description": "登记第一个炉次，开启从炼钢车间到钢卷、再到数字产品护照的全程追溯。",
     "filtered": "没有符合筛选条件的炉次"
   },
   "toast": {
@@ -61,15 +61,15 @@
   },
   "errors": {
     "forbidden": "您没有登记生产数据的权限。",
-    "invalid": "部分信息无效。",
-    "notFound": "未找到对应的产品或厂址。",
-    "fixFields": "请修正标出的字段。",
+    "invalid": "部分信息有误，请检查后重试。",
+    "notFound": "未找到对应的产品或生产基地。",
+    "fixFields": "请按提示修改标红的字段。",
     "duplicate": "该炉号已存在。",
     "nothing": "请至少填写一项数值。",
     "field": {
       "code": "仅可使用字母、数字及 - . /（3–40 个字符）。",
       "productId": "请选择产品。",
-      "siteId": "请选择有效的厂址。",
+      "siteId": "请选择有效的生产基地。",
       "producedAt": "请输入有效日期。",
       "quantityT": "请输入大于零的重量。",
       "slabs": "范围为 0–20。",

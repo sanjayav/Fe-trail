@@ -47,59 +47,71 @@ Every string in `messages/zh-CN/*.json` follows this guide.
 
 ## 4. Glossary (use these exact terms)
 
-| English                                       | 中文                                               | Note                                          |
-| --------------------------------------------- | -------------------------------------------------- | --------------------------------------------- |
-| Digital product passport                      | 数字产品护照 (short: 数字护照, or 护照 in context) | Measure word: 份                              |
-| Dashboard / Home                              | 工作台                                             | Standard in Chinese SaaS. Avoid 主页 / 仪表板 |
-| Workspace                                     | 工作空间                                           |                                               |
-| Sandbox / demo workspace                      | 体验空间                                           |                                               |
-| Sample data                                   | 示例数据                                           |                                               |
-| Organisation (customer company)               | 企业                                               | 组织 only in the RBAC context                 |
-| Organisation settings                         | 企业信息                                           |                                               |
-| Team & roles                                  | 成员与权限                                         |                                               |
-| Role / Permission / Scope                     | 角色 / 权限 / 授权范围                             |                                               |
-| Invite                                        | 邀请                                               |                                               |
-| Access request                                | 权限申请                                           |                                               |
-| Access review                                 | 权限复核                                           |                                               |
-| Audit trail                                   | 操作日志                                           | 审计日志 in compliance contexts               |
-| Tenant (admin only)                           | 租户                                               | Never shown to customers                      |
-| Product catalogue                             | 产品目录                                           |                                               |
-| Data set version                              | 数据集版本                                         |                                               |
-| Master data                                   | 主数据                                             |                                               |
-| Site / Installation                           | 生产基地 / 设施 (CBAM: 装置)                       |                                               |
-| Supplier / Sub-supplier                       | 供应商 / 二级供应商                                | Tier N → N 级供应商                           |
-| Onboarding                                    | 入驻                                               | 供应商入驻                                    |
-| Process map / Step                            | 工艺流程图 / 工序                                  |                                               |
-| Step owner                                    | 工序负责人                                         |                                               |
-| Data request / task                           | 填报任务                                           |                                               |
-| Submit / Review / Accept / Reject             | 提交 / 审核 / 通过 / 驳回                          |                                               |
-| Delegate                                      | 转派                                               |                                               |
-| Data registry                                 | 数据台账                                           | Very natural in Chinese industry              |
-| Lineage                                       | 数据溯源                                           |                                               |
-| Evidence                                      | 佐证材料                                           |                                               |
-| Heat / Heat number                            | 炉次 / 炉号                                        |                                               |
-| Slab / Coil / Bundle                          | 板坯 / 钢卷 / 捆                                   |                                               |
-| Coil number                                   | 卷号                                               |                                               |
-| Mill test certificate (EN 10204 3.1)          | 质量证明书（质保书）                               |                                               |
-| Chemical composition / Mechanical properties  | 化学成分 / 力学性能                                |                                               |
-| Carbon footprint / PCF                        | 碳足迹 / 产品碳足迹                                |                                               |
-| Carbon performance class                      | 碳绩效等级                                         |                                               |
-| Recycled content                              | 再生料含量                                         |                                               |
-| Pre- / post-consumer scrap                    | 加工废钢 / 社会废钢                                | Industry terms; avoid literal 消费前/后       |
-| Embedded emissions (CBAM)                     | 隐含排放                                           |                                               |
-| Direct / Indirect emissions                   | 直接排放 / 间接排放                                |                                               |
-| Precursor                                     | 前体材料                                           |                                               |
-| Default value / Actual value                  | 默认值 / 实际值                                    |                                               |
-| CBAM                                          | 欧盟碳边境调节机制（CBAM）                         | Spell out the first time, then CBAM           |
-| Operator communication template               | 运营者数据通报模板                                 |                                               |
-| Verifier / Verification                       | 核查机构 / 第三方核查                              |                                               |
-| Publish / Revise / Suspend / Revoke           | 发布 / 修订 / 停用 / 作废                          |                                               |
-| Signature verification                        | 签名验证                                           |                                               |
-| Issuer                                        | 签发方                                             |                                               |
-| Public / Legitimate interest / Authority view | 公开视图 / 授权方视图 / 监管视图                   |                                               |
-| Free trial / Full platform                    | 免费试用 / 正式版                                  |                                               |
-| Beta                                          | 公测版 (badge: Beta)                               |                                               |
-| Copilot                                       | 智能助手                                           | CBAM 智能助手                                 |
+| English                                       | 中文                                               | Note                                            |
+| --------------------------------------------- | -------------------------------------------------- | ----------------------------------------------- |
+| Digital product passport                      | 数字产品护照 (short: 数字护照, or 护照 in context) | Measure word: 份 (never 本). Never 产品数字护照 |
+| Dashboard / Home                              | 工作台                                             | Standard in Chinese SaaS. Avoid 主页 / 仪表板   |
+| Workspace                                     | 工作空间                                           |                                                 |
+| Sandbox / demo workspace                      | 体验空间                                           |                                                 |
+| Sample data                                   | 示例数据                                           |                                                 |
+| Organisation (customer company)               | 企业                                               | 组织 only in the RBAC context                   |
+| Organisation settings                         | 企业信息                                           |                                                 |
+| Team & roles                                  | 成员与权限                                         |                                                 |
+| Role / Permission / Scope                     | 角色 / 权限 / 授权范围                             |                                                 |
+| Invite                                        | 邀请                                               |                                                 |
+| Access request                                | 权限申请                                           |                                                 |
+| Access review                                 | 权限复核                                           |                                                 |
+| Audit trail                                   | 操作日志                                           | 审计日志 in compliance contexts                 |
+| Tenant (admin only)                           | 租户                                               | Never shown to customers                        |
+| Product catalogue                             | 产品目录                                           |                                                 |
+| Data set version                              | 数据集版本                                         |                                                 |
+| Master data                                   | 主数据                                             |                                                 |
+| Site / Installation                           | 生产基地 / 设施 (CBAM: 装置)                       |                                                 |
+| Supplier / Sub-supplier                       | 供应商 / 二级供应商                                | Tier N → N 级供应商                             |
+| Onboarding                                    | 入驻                                               | 供应商入驻                                      |
+| Process map / Step                            | 工艺流程图 / 工序                                  |                                                 |
+| Step owner                                    | 工序负责人                                         |                                                 |
+| Data request / task                           | 填报任务                                           |                                                 |
+| Submit / Review / Accept / Reject             | 提交 / 审核 / 通过 / 驳回                          |                                                 |
+| Delegate                                      | 转派                                               |                                                 |
+| Data registry                                 | 数据台账                                           | Very natural in Chinese industry                |
+| Lineage                                       | 数据溯源                                           |                                                 |
+| Evidence                                      | 佐证材料                                           |                                                 |
+| Heat / Heat number                            | 炉次 / 炉号                                        |                                                 |
+| Slab / Coil / Bundle                          | 板坯 / 钢卷 / 捆                                   |                                                 |
+| Coil number                                   | 卷号                                               |                                                 |
+| Mill test certificate (EN 10204 3.1)          | 质量证明书（质保书）                               |                                                 |
+| Chemical composition / Mechanical properties  | 化学成分 / 力学性能                                |                                                 |
+| Carbon footprint / PCF                        | 碳足迹 / 产品碳足迹                                |                                                 |
+| Carbon performance class                      | 碳绩效等级                                         |                                                 |
+| Recycled content                              | 再生料含量                                         |                                                 |
+| Pre- / post-consumer scrap                    | 加工废钢 / 社会废钢                                | Industry terms; avoid literal 消费前/后         |
+| Embedded emissions (CBAM)                     | 隐含排放                                           |                                                 |
+| Direct / Indirect emissions                   | 直接排放 / 间接排放                                |                                                 |
+| Precursor                                     | 前体材料                                           |                                                 |
+| Default value / Actual value                  | 默认值 / 实际值                                    |                                                 |
+| CBAM                                          | 欧盟碳边境调节机制（CBAM）                         | Spell out the first time, then CBAM             |
+| Operator communication template               | 运营者数据通报模板                                 |                                                 |
+| Verifier / Verification                       | 核查机构 / 第三方核查                              |                                                 |
+| Publish / Revise / Suspend / Revoke           | 发布 / 修订 / 停用 / 作废                          |                                                 |
+| Signature verification                        | 签名验证                                           |                                                 |
+| Issuer                                        | 签发方                                             |                                                 |
+| Public / Legitimate interest / Authority view | 公开视图 / 授权方视图 / 监管视图                   |                                                 |
+| Free trial / Full platform                    | 免费试用 / 正式版                                  |                                                 |
+| Beta                                          | 公测版 (badge: Beta)                               |                                                 |
+| Copilot                                       | 智能助手                                           | CBAM 智能助手                                   |
+| Explain access                                | 权限诊断                                           | Avoid 权限模拟                                  |
+| Delegate a permission / stewardship           | 转授                                               | 转派 is for tasks only                          |
+| Delegate a task                               | 转派                                               | Never 委派 / 转交                               |
+| Send back / return to draft                   | 退回                                               | Reject = 驳回                                   |
+| Approve (access request, passport)            | 审批 / 批准                                        | Data review = 审核; access review = 复核        |
+| Revoke a grant (in a review)                  | 收回                                               | Revoke a role/invitation = 撤销                 |
+| Input materials                               | 原材料                                             | Not 物料 / 投入物料                             |
+| Installation (CBAM)                           | 装置                                               | Not 设施                                        |
+| Operator (CBAM)                               | 运营者                                             | ESPR economic operator = 经营者                 |
+| ESPR steel delegated act                      | ESPR 钢铁授权法案（草案）                          | Always add 尚未正式通过 / 指示性 where shown    |
+| Legitimate-interest tier                      | 授权方 / 授权方视图                                | Avoid 合法利益方                                |
+| Lot                                           | 批次                                               | 批号 only for a lot number                      |
 
 ## 5. Before and after
 

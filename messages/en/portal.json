@@ -1,5 +1,5 @@
 {
-  "eyebrow": "Supplier portal",
+  "eyebrow": "Partner portal",
   "home": {
     "title": "Home",
     "greeting": "Welcome, {name}",
@@ -29,7 +29,7 @@
   },
   "tasks": {
     "title": "Data requests",
-    "description": "Requests from {org} and its supply chain. Fill them in, attach evidence or delegate them to a sub-supplier.",
+    "description": "Requests from {org} and its supply chain. Fill them in, attach evidence, or pass them on to a colleague or sub-supplier.",
     "requestFrom": "Request from {org}",
     "tabs": {
       "open": "To do",

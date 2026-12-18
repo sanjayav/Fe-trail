@@ -1,12 +1,12 @@
 {
   "eyebrow": "工艺流程图",
   "title": "钢铁生产工艺流程",
-  "description": "{product} · {route} 工艺路线 · 数据集 {ds}。梳理从原料到成品钢卷的每一道工序，并指定每项数据的提供方。",
+  "description": "{product} · {route} 工艺路线 · 数据集 {ds}。梳理从原料到成品钢卷的每道工序，并指定每项数据由谁提供。",
   "cancel": "取消",
   "flowLabel": "按顺序排列的工序",
-  "noSteps": "当前流程图没有工序。可从工具栏添加，或按工艺路线模板重置。",
-  "activeNote": "当前流程图已生效。下一次修改将生成草稿版本 v{next}，确认后再发布。",
-  "draftNote": "草稿：修改已保存但尚未生效，发布后此版本方可启用。",
+  "noSteps": "当前流程图暂无工序。可从工具栏添加，或按工艺路线模板重置。",
+  "activeNote": "当前流程图已生效。再次修改将生成草稿版本 v{next}，确认无误后发布。",
+  "draftNote": "草稿：修改已保存但尚未生效，发布后此版本才会启用。",
   "status": {
     "draft": "草稿",
     "active": "已生效"
@@ -24,7 +24,7 @@
   "flow": {
     "inputs": "原料",
     "inputsSub": "铁矿 · 废钢 · 合金",
-    "passport": "产品数字护照",
+    "passport": "数字产品护照",
     "passportSub": "数据集 {ds}"
   },
   "cadence": {
@@ -36,13 +36,13 @@
   "ownerKind": {
     "internal": "内部",
     "supplier": "供应商",
-    "sub_supplier": "下级供应商",
+    "sub_supplier": "二级供应商",
     "lab": "实验室",
     "third_party": "第三方"
   },
   "ownerMode": {
     "user": "内部人员",
-    "supplier": "供应商 / 下级供应商",
+    "supplier": "供应商 / 二级供应商",
     "third_party": "第三方（实验室 / 核查机构）",
     "none": "暂不指派"
   },
@@ -64,7 +64,7 @@
   },
   "node": {
     "open": "配置工序：{name}",
-    "noSite": "未指定厂址",
+    "noSite": "未指定生产基地",
     "assign": "指派负责人",
     "attributes": "{count, plural, =0 {无数据项} other {# 项数据}}",
     "ring": "最新炉次已有 {filled}/{total} 项数据"
@@ -72,9 +72,9 @@
   "fields": {
     "name": "工序名称（英文）",
     "nameZh": "工序名称（中文）",
-    "site": "厂址 / 产线",
-    "ownSites": "本公司厂址",
-    "partySites": "供应商厂址",
+    "site": "生产基地 / 产线",
+    "ownSites": "本企业生产基地",
+    "partySites": "供应商生产基地",
     "cadence": "数据频次"
   },
   "sheet": {
@@ -84,12 +84,12 @@
     "choose": "请选择…",
     "noOwners": "暂无符合条件的合作方，请先在供应商页面添加。",
     "attributes": "本工序提供的数据项",
-    "attributesHint": "来自数据集 {ds}。勾选的数据项将作为数据请求发送给负责人。",
+    "attributesHint": "来自数据集 {ds}。勾选的数据项将作为填报任务下发给负责人。",
     "mandatory": "必填",
     "alsoIn": "亦见：{step}",
     "remove": "删除工序",
     "confirmRemove": "确认删除",
-    "request": "发起数据请求",
+    "request": "发起填报任务",
     "save": "保存工序",
     "saving": "保存中…"
   },
@@ -106,7 +106,7 @@
   "reset": {
     "title": "按模板重置？",
     "description": "按标准 {route} 工艺路线重建流程图。",
-    "body": "系统将根据模板生成新的草稿版本，并带出默认厂址和数据项。当前版本保留在历史中，发布前不会产生任何变化。",
+    "body": "系统将根据模板生成新的草稿版本，并带出默认生产基地和数据项。当前版本保留在历史记录中，发布前不会有任何变化。",
     "confirm": "重置为模板"
   },
   "empty": {
@@ -127,9 +127,9 @@
   },
   "errors": {
     "forbidden": "您没有编辑此工艺流程图的权限。",
-    "invalid": "部分信息无效。",
+    "invalid": "部分信息有误，请检查后重试。",
     "notFound": "未找到该产品。",
-    "fixFields": "请修正标出的字段。",
+    "fixFields": "请按提示修改标红的字段。",
     "nameRequired": "请填写工序名称。",
     "pickOwner": "请选择对应类型的负责人。"
   }
