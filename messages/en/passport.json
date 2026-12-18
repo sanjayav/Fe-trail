@@ -1,0 +1,247 @@
+{
+  "meta": {
+    "title": "{product} · {upi} · Digital Product Passport",
+    "description": "Digital Product Passport for {product}, heat {heat}, issued by {issuer}. Carbon footprint, recycled content, mill certificate data and a verifiable signature."
+  },
+  "docType": "Digital Product Passport",
+  "seal": {
+    "valid": "Verified passport",
+    "invalid": "Signature check failed",
+    "validHint": "Signature verified against the issuer's public key",
+    "invalidHint": "The signed body does not match the signature"
+  },
+  "lang": {
+    "label": "Language",
+    "en": "EN",
+    "zh": "中文"
+  },
+  "views": {
+    "label": "Access tier",
+    "public": "Public",
+    "customer": "Customer",
+    "authority": "Authority",
+    "demoNote": "Every field carries an access tier. Customer and authority views require signing in with an authorised account.",
+    "customerBanner": "Legitimate-interest view — shown to registered customers and supply-chain partners",
+    "authorityBanner": "Authority view — full data set for the issuer, market-surveillance and customs authorities"
+  },
+  "banners": {
+    "revokedTitle": "Passport revoked",
+    "revoked": "The issuer has revoked this passport. The data below is kept for the record and must not be relied on.",
+    "suspendedTitle": "Passport suspended",
+    "suspended": "The issuer has temporarily suspended this passport while its data is being reviewed."
+  },
+  "hero": {
+    "eyebrow": "Digital Product Passport",
+    "grade": "Grade",
+    "gradeGb": "GB/T equivalent",
+    "gradeGbHint": "Indicative equivalence, not a certified claim",
+    "form": "Product form",
+    "route": "Route",
+    "upi": "Unique product identifier",
+    "heat": "Heat no.",
+    "slab": "Slab no.",
+    "coil": "Coil no.",
+    "bundle": "Bundle no.",
+    "dataSet": "Data set {version}",
+    "issued": "Issued",
+    "version": "Version {version}",
+    "quantity": "Quantity",
+    "tonnes": "{value} t",
+    "standard": "Standard",
+    "cn": "CN code",
+    "producedAt": "Produced",
+    "producer": "Producer",
+    "versionLabel": "Version"
+  },
+  "forms": {
+    "hrc": "Hot-rolled coil",
+    "crc": "Cold-rolled coil",
+    "hdg": "Hot-dip galvanised coil",
+    "plate": "Plate",
+    "rebar": "Reinforcing bar",
+    "wire_rod": "Wire rod",
+    "section": "Section"
+  },
+  "routes": {
+    "bf_bof": "Blast furnace – basic oxygen furnace (BF-BOF)",
+    "dri_eaf": "Direct reduced iron – electric arc furnace (DRI-EAF)",
+    "scrap_eaf": "Scrap-based electric arc furnace (EAF)"
+  },
+  "carbon": {
+    "title": "Carbon footprint",
+    "pcfLabel": "Product carbon footprint, cradle-to-gate",
+    "unit": "t CO₂e per tonne of steel",
+    "classTitle": "Carbon performance class",
+    "classNote": "Draft EU classes for hot-rolled flat steel — indicative, not yet adopted.",
+    "classLabel": "Class {cls}",
+    "threshold": "< {max}",
+    "thresholdLast": "≥ {min}",
+    "method": "Calculation method",
+    "energyMix": "Renewable electricity",
+    "scopeTitle": "Emissions by scope",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Upstream scope 3",
+    "primaryData": "Primary data share",
+    "notDeclared": "Not declared",
+    "cbamTitle": "CBAM embedded emissions",
+    "cbamSubtitle": "Specific embedded emissions per tonne, EU CBAM Regulation 2023/956",
+    "direct": "Direct",
+    "indirect": "Indirect",
+    "precursor": "Precursors",
+    "total": "Total embedded",
+    "installation": "Installation",
+    "basis": "Basis",
+    "basisActual": "Actual values",
+    "basisDefault": "Default values"
+  },
+  "recycled": {
+    "title": "Recycled content",
+    "total": "Total recycled content",
+    "pre": "Pre-consumer scrap",
+    "post": "Post-consumer scrap",
+    "virgin": "Primary material",
+    "eol": "End of life",
+    "soc": "Substances of concern"
+  },
+  "chemistry": {
+    "title": "Chemical composition",
+    "subtitle": "Heat (ladle) analysis, % by mass",
+    "element": "Element",
+    "value": "Value"
+  },
+  "mechanical": {
+    "title": "Mechanical properties",
+    "subtitle": "Tensile test, transverse",
+    "property": "Property",
+    "value": "Value"
+  },
+  "mtc": {
+    "title": "Inspection certificate EN 10204 3.1",
+    "badge": "EN 10204 3.1",
+    "document": "Document",
+    "onRequest": "Available from the producer on request"
+  },
+  "identity": {
+    "title": "Identification",
+    "subtitle": "Mandatory product information (draft ESPR steel delegated act, Annex VII)"
+  },
+  "origin": {
+    "title": "Origin & route",
+    "subtitle": "From raw material to the finished product",
+    "tier": "Tier {tier} supplier",
+    "process": "Producer",
+    "final": "This product",
+    "countryOfOrigin": "Country of origin",
+    "meltPour": "Melted and poured in",
+    "manufactured": "Manufactured"
+  },
+  "functions": {
+    "mine": "Mine",
+    "pellet_plant": "Pellet plant",
+    "coke_plant": "Coke plant",
+    "blast_furnace": "Blast furnace",
+    "dri_plant": "Direct reduction",
+    "bof_shop": "Basic oxygen furnace",
+    "eaf_shop": "Electric arc furnace",
+    "ladle_furnace": "Ladle furnace",
+    "caster": "Continuous caster",
+    "hot_strip_mill": "Hot strip mill",
+    "cold_mill": "Cold mill",
+    "coating_line": "Coating line",
+    "scrap_yard": "Scrap yard",
+    "warehouse": "Warehouse",
+    "lab": "Laboratory",
+    "ferroalloy_plant": "Ferroalloy plant",
+    "other": "Site"
+  },
+  "supply": {
+    "title": "Supply chain",
+    "subtitle": "Suppliers that contributed data to this passport — names and countries only",
+    "tier1": "Tier 1 · direct suppliers",
+    "tier2": "Tier 2 · sub-suppliers",
+    "empty": "No supplier data is part of this passport version."
+  },
+  "certs": {
+    "title": "Certificates & declarations",
+    "issuedBy": "Issued by {issuer}",
+    "validUntil": "Valid until {date}",
+    "expired": "Expired",
+    "empty": "No certificates are referenced.",
+    "kinds": {
+      "iso_9001": "ISO 9001 · Quality management",
+      "iso_14001": "ISO 14001 · Environmental management",
+      "iso_50001": "ISO 50001 · Energy management",
+      "iso_45001": "ISO 45001 · Occupational health and safety",
+      "responsiblesteel": "ResponsibleSteel site certification",
+      "epd": "Environmental Product Declaration (EPD)",
+      "cbam_verification": "CBAM emissions verification",
+      "pcf_verification": "Carbon footprint verification",
+      "mtc_3_1": "Inspection certificate EN 10204 3.1",
+      "other": "Certificate"
+    },
+    "subject": {
+      "tenant": "Company",
+      "product": "Product",
+      "site": "Site"
+    }
+  },
+  "verification": {
+    "unverified": "Unverified",
+    "self_declared": "Self-declared",
+    "reviewed": "Reviewed by producer",
+    "third_party_verified": "Third-party verified",
+    "rejected": "Rejected"
+  },
+  "source": {
+    "manual": "Producer entry",
+    "supplier": "Supplier",
+    "lab": "Laboratory",
+    "calculation": "Calculated",
+    "erp": "ERP / MES",
+    "default": "Default value",
+    "master_data": "Master data"
+  },
+  "locked": {
+    "legitimate": "Shown to registered customers with a legitimate interest.",
+    "authority": "Shown to competent authorities only.",
+    "preview": "Preview this view"
+  },
+  "all": {
+    "title": "Full data set",
+    "summary": "All {count} fields visible in this view",
+    "field": "Field",
+    "value": "Value",
+    "provenance": "Source · verification"
+  },
+  "trust": {
+    "title": "Integrity & signature",
+    "subtitle": "This passport is a signed document. Anyone can check that the data has not changed since the issuer signed it.",
+    "issuer": "Issuer",
+    "did": "Issuer DID",
+    "uscc": "Unified Social Credit Code",
+    "bpnl": "Business partner number (BPNL)",
+    "keyId": "Signing key",
+    "sha": "Body SHA-256",
+    "signature": "Signature",
+    "signedAt": "Signed",
+    "algorithm": "Ed25519 over RFC 8785 canonical JSON",
+    "verify": "Verify signature",
+    "json": "Signed JSON",
+    "previous": "Previous version",
+    "changeReason": "Change in this version",
+    "qr": "Scan to open this passport"
+  },
+  "footer": {
+    "credit": "Issued on Fe Trail · powered by Aeiforo · in partnership with SmartESG",
+    "contact": "Contact",
+    "website": "Website",
+    "regulatory": "Prepared against the draft ESPR steel delegated act (not yet adopted) and EU CBAM Regulation 2023/956.",
+    "printed": "Printed copy of {upi}, version {version}. The online passport is authoritative."
+  },
+  "notFound": {
+    "title": "Passport not found",
+    "body": "No published passport matches this code. Check the QR code or ask the producer for a new link.",
+    "home": "Go to Fe Trail"
+  }
+}

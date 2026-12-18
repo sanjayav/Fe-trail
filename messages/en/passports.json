@@ -1,0 +1,259 @@
+{
+  "title": "Passports",
+  "description": "Create, review, sign and publish steel product passports — one per coil or heat.",
+  "new": "New passport",
+  "tabs": {
+    "all": "All"
+  },
+  "filters": {
+    "search": "Search UPI, heat or coil number",
+    "product": "All products",
+    "dataSet": "All data sets",
+    "apply": "Apply"
+  },
+  "columns": {
+    "upi": "UPI",
+    "product": "Product",
+    "heatCoil": "Heat / coil",
+    "dataSet": "Data set",
+    "state": "Status",
+    "version": "Version",
+    "completeness": "Completeness",
+    "published": "Published",
+    "scans": "Scans"
+  },
+  "empty": {
+    "title": "No passports yet",
+    "description": "Create the first passport from a coil or heat recorded in production."
+  },
+  "wizard": {
+    "title": "New passport",
+    "description": "Pick the product, the data set and the batch. Fe Trail checks the data before you create the draft.",
+    "steps": {
+      "product": "Product",
+      "dataSet": "Data set",
+      "batch": "Batch",
+      "completeness": "Completeness",
+      "create": "Create"
+    },
+    "product": {
+      "title": "Choose a product",
+      "hint": "The passport inherits the product's grade, standard, CN code and route.",
+      "emptyTitle": "No products you can issue passports for",
+      "empty": "Add a product to the catalogue, or ask an admin to make you its product admin.",
+      "goToProducts": "Go to products"
+    },
+    "dataSet": {
+      "title": "Choose the data set",
+      "hint": "Each version is a strict superset of the previous one. The product's default is preselected.",
+      "default": "Product default",
+      "attributes": "Attributes",
+      "mandatory": "Mandatory",
+      "base": "Baseline: the draft ESPR steel act, model level",
+      "adds": "Adds {count} attributes to {previous}"
+    },
+    "batch": {
+      "title": "Choose the batch",
+      "hint": "Pick a heat, then the coil this passport covers.",
+      "hintLong": "Pick a heat, then a bundle — or the whole heat-lot.",
+      "noHeats": "No heats recorded yet",
+      "noHeatsHint": "Record a heat with its slabs and coils in production first.",
+      "goToProduction": "Go to production",
+      "heats": "Heats",
+      "units": "Coils & bundles",
+      "unitsCount": "{count, plural, =0 {no coils} one {# coil} other {# coils}}",
+      "pickHeat": "Select a heat to see its coils.",
+      "wholeHeat": "Whole heat-lot",
+      "hasPassport": "Has a passport"
+    },
+    "completeness": {
+      "title": "Completeness",
+      "hint": "Values resolved for this coil from the passport, coil, slab, heat, product, sites and suppliers.",
+      "loading": "Checking the data…",
+      "missingCount": "{count, plural, one {# mandatory value missing} other {# mandatory values missing}}",
+      "present": "present",
+      "missing": "missing",
+      "derived": "From master data",
+      "mandatoryFilled": "{filled} of {total} mandatory attributes present",
+      "filled": "{filled} of {total} attributes in the data set",
+      "unverified": "{count, plural, one {# value not yet verified} other {# values not yet verified}}",
+      "missingTitle": "Missing mandatory data",
+      "allMandatory": "All mandatory attributes are present.",
+      "requestData": "Request missing data",
+      "canStillCreate": "You can create the draft now; approval waits until the data is complete."
+    },
+    "create": {
+      "title": "Create the draft",
+      "hint": "The passport starts as a draft. Submit it for review when the data is complete.",
+      "note": "The UPI is derived from the organisation, heat and coil numbers. Nothing is public until the passport is signed and published.",
+      "submit": "Create draft",
+      "done": "Draft created"
+    }
+  },
+  "errors": {
+    "forbidden": "You don't have permission to do that for this product.",
+    "not_found": "Passport not found.",
+    "invalid_state": "This action isn't available in the passport's current status. Refresh and try again.",
+    "incomplete": "Mandatory data is still missing. Complete it before approving.",
+    "limit_reached": "Your free trial's passport limit has been reached. Unlock the full platform to create more.",
+    "trace_unit_required": "Choose a coil, bundle or heat for this passport.",
+    "reason_required": "Please give a reason.",
+    "generic": "Something went wrong. Please try again."
+  },
+  "feedback": {
+    "created": "Draft passport created",
+    "submit": "Submitted for review",
+    "return": "Returned to draft",
+    "approve": "Passport approved",
+    "published": "Signed and published as version {version}",
+    "suspend": "Passport suspended",
+    "reinstate": "Passport reinstated",
+    "revoke": "Passport revoked"
+  },
+  "detail": {
+    "eyebrow": "Passport",
+    "previewPublic": "Preview public page",
+    "approveBlocked": "{count, plural, one {# mandatory value is missing} other {# mandatory values are missing}}",
+    "scans30": "{count} in 30 days",
+    "tabs": {
+      "data": "Data",
+      "completeness": "Completeness",
+      "versions": "Versions",
+      "activity": "Activity",
+      "qr": "QR & links"
+    },
+    "actions": {
+      "submit": "Submit for review",
+      "return": "Return to draft",
+      "approve": "Approve",
+      "publish": "Sign & publish",
+      "revise": "Revise",
+      "suspend": "Suspend",
+      "reinstate": "Reinstate",
+      "revoke": "Revoke"
+    },
+    "confirm": {
+      "submit": {
+        "title": "Submit for review?",
+        "body": "A reviewer checks the data and approves the passport. You can still be asked for changes."
+      },
+      "return": {
+        "title": "Return to draft?",
+        "body": "The passport goes back to its author. Add a note so they know what to fix."
+      },
+      "approve": {
+        "title": "Approve this passport?",
+        "body": "All mandatory data is present. A publisher then signs and publishes it."
+      },
+      "publish": {
+        "title": "Sign and publish?",
+        "body": "Fe Trail freezes the data, signs it with the organisation's Ed25519 key and publishes version 1. The QR code goes live immediately."
+      },
+      "revise": {
+        "title": "Publish a new version?",
+        "body": "The current data is re-resolved and signed as a new version. Earlier versions stay verifiable."
+      },
+      "suspend": {
+        "title": "Suspend this passport?",
+        "body": "The public page shows a warning until you reinstate it."
+      },
+      "reinstate": {
+        "title": "Reinstate this passport?",
+        "body": "The warning on the public page is removed. No new version is created."
+      },
+      "revoke": {
+        "title": "Revoke this passport?",
+        "body": "Revocation is permanent. The public page shows a revoked banner and the data must no longer be relied on."
+      },
+      "reasonLabel": "Reason",
+      "noteLabel": "Note (optional)",
+      "reasonPlaceholder": "e.g. corrected tensile test result from the lab"
+    },
+    "data": {
+      "pinned": "Values as signed in version {version}.",
+      "live": "Live values resolved from the data registry. They are frozen when the passport is published.",
+      "attribute": "Attribute",
+      "value": "Value",
+      "missing": "Missing",
+      "masterData": "Master data"
+    },
+    "versions": {
+      "empty": "No published versions yet",
+      "emptyHint": "Versions appear when the passport is signed and published.",
+      "initial": "Initial issue",
+      "current": "Current",
+      "keyId": "Key ID",
+      "diff": "Changes since v{version}",
+      "noChanges": "No attribute values changed."
+    },
+    "activity": {
+      "empty": "No activity yet",
+      "system": "System"
+    },
+    "qr": {
+      "alt": "QR code for passport {upi}",
+      "download": "Download QR (SVG)",
+      "notPublished": "The link resolves once the passport is published.",
+      "title": "Public links",
+      "hint": "Print the QR on the coil tag, the mill certificate or the delivery note. It opens without an app.",
+      "publicUrl": "Public URL",
+      "views": "Access-tier views (demo)",
+      "view": {
+        "public": "Public",
+        "customer": "Customer · legitimate interest",
+        "authority": "Authority · full data set"
+      },
+      "verify": "Verify signature",
+      "json": "Signed JSON"
+    }
+  },
+  "cbam": {
+    "eyebrow": "Compliance",
+    "title": "CBAM embedded emissions",
+    "description": "Specific embedded emissions per product and installation, and the tonnage covered by published passports — ready for your EU importers.",
+    "export": "Export operator communication (CSV)",
+    "period": {
+      "title": "CBAM definitive period since 1 January 2026",
+      "body": "EU importers must now declare the embedded emissions of the steel they import each year and surrender CBAM certificates. They depend on actual, installation-level values from you; default values are penalised. Each published passport pins its direct, indirect and precursor values."
+    },
+    "stats": {
+      "tonnes": "Tonnage covered",
+      "tonnesHint": "{count, plural, one {from # published passport} other {from # published passports}}",
+      "embedded": "Total embedded emissions",
+      "embeddedHint": "Tonnage × (direct + indirect + precursor)",
+      "precursors": "Supplier requests outstanding",
+      "precursorsHint": "{total} precursor requests in total"
+    },
+    "table": {
+      "title": "Per product and installation",
+      "description": "Weighted by tonnage across published passports. Products without a published passport show model-level values.",
+      "empty": "No products yet",
+      "emptyHint": "Add products and publish passports to see embedded emissions.",
+      "goods": "Goods",
+      "installation": "Installation",
+      "direct": "Direct (t CO₂e/t)",
+      "indirect": "Indirect (t CO₂e/t)",
+      "precursor": "Precursors (t CO₂e/t)",
+      "tonnes": "Quantity (t)",
+      "total": "Embedded (t CO₂e)",
+      "basis": "Basis",
+      "passports": "{count, plural, =0 {no passports} one {# passport} other {# passports}}",
+      "modelOnly": "Model-level estimate"
+    },
+    "basis": {
+      "actual": "Actual",
+      "default": "Default",
+      "mixed": "Mixed"
+    },
+    "templateNote": "The CSV follows the summary of the EU Commission's operator communication template. Mapping to the official Excel template v2.1 sheets is the next step.",
+    "precursors": {
+      "title": "Precursor data from suppliers",
+      "description": "Pig iron, DRI and ferroalloy suppliers report their own embedded emissions through supplier tasks.",
+      "empty": "No precursor suppliers yet",
+      "supplier": "Supplier",
+      "request": "Request",
+      "notRequested": "Not requested yet",
+      "notRequestedBadge": "Not requested"
+    }
+  }
+}

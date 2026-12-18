@@ -1,0 +1,145 @@
+{
+  "greeting": {
+    "morning": "Good morning, {name}",
+    "afternoon": "Good afternoon, {name}",
+    "evening": "Good evening, {name}"
+  },
+  "subtitle": "Here is where your passports, suppliers and data requests stand today.",
+  "trial": {
+    "title": "Free trial",
+    "daysLeft": "{count, plural, =0 {Your free trial ends today} one {Free trial · # day left} other {Free trial · # days left}}",
+    "body": "Everything in the trial is real: signed passports, live QR codes and supplier portals.",
+    "products": "Products",
+    "passports": "Passports",
+    "suppliers": "Suppliers",
+    "unlock": "Unlock full platform"
+  },
+  "kpi": {
+    "published": "Published passports",
+    "pipeline": "{review} in review · {draft} draft",
+    "products": "Products",
+    "productsHint": "In the catalogue",
+    "suppliers": "Active suppliers",
+    "suppliersHint": "{onboarding} onboarding",
+    "tasks": "Open data tasks",
+    "tasksHint": "{open} open · {review} awaiting review"
+  },
+  "checklist": {
+    "title": "Next steps",
+    "progress": "{done} of {total} done",
+    "done": "Done",
+    "todo": "To do",
+    "items": {
+      "company": {
+        "title": "Complete the company profile",
+        "hint": "USCC, address and identifiers — the BPNL is minted for you."
+      },
+      "brand": {
+        "title": "Brand the passport page",
+        "hint": "Logo, accent colour and contact for the public page."
+      },
+      "product": {
+        "title": "Add your first product",
+        "hint": "Grade, standard, CN code, route and default data set."
+      },
+      "process": {
+        "title": "Map the process",
+        "hint": "Start from a route template and assign each step an owner."
+      },
+      "suppliers": {
+        "title": "Invite suppliers",
+        "hint": "Pellet, scrap and ferroalloy suppliers fill their own data."
+      },
+      "passport": {
+        "title": "Publish your first passport",
+        "hint": "Pick a coil, check completeness, sign and publish."
+      }
+    }
+  },
+  "states": {
+    "title": "Passports by status",
+    "empty": "No passports yet.",
+    "scans": "{count, plural, =0 {No QR scans in the last 30 days} one {# QR scan in the last 30 days} other {# QR scans in the last 30 days}}"
+  },
+  "quick": {
+    "title": "Quick actions",
+    "newPassport": "New passport",
+    "inviteSupplier": "Invite a supplier",
+    "tasks": "Data tasks",
+    "inviteTeam": "Invite a colleague",
+    "brand": "Passport branding"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "empty": "Nothing has happened yet.",
+    "system": "System",
+    "open": "Open",
+    "actions": {
+      "passport_create": "created a passport draft",
+      "passport_submit": "submitted a passport for review",
+      "passport_return": "returned a passport to draft",
+      "passport_approve": "approved a passport",
+      "passport_publish": "signed and published a passport",
+      "passport_revise": "published a new passport version",
+      "passport_suspend": "suspended a passport",
+      "passport_reinstate": "reinstated a passport",
+      "passport_revoke": "revoked a passport",
+      "cbam_export": "exported the CBAM operator communication",
+      "product_created": "added a product",
+      "product_updated": "updated a product",
+      "product_data_set_changed": "changed a product's data set",
+      "process_map_created": "created a process map",
+      "task_created": "created a data task",
+      "task_submitted": "submitted data",
+      "task_delegated": "delegated a data task",
+      "task_accepted": "accepted submitted data",
+      "task_rejected": "rejected submitted data",
+      "supplier_invited": "invited a supplier",
+      "supplier_status_changed": "changed a supplier's status",
+      "supplier_onboarding_owner_changed": "reassigned supplier onboarding",
+      "production_heat_recorded": "recorded a heat",
+      "production_chemistry_recorded": "recorded heat chemistry",
+      "site_created": "added a site",
+      "site_updated": "updated a site",
+      "site_bpns_minted": "minted a site BPNS",
+      "material_created": "added a material",
+      "material_updated": "updated a material",
+      "certificate_created": "added a certificate",
+      "certificate_updated": "updated a certificate",
+      "brand_update": "updated the passport branding",
+      "org_profile_update": "updated the company profile",
+      "org_bpnl_mint": "minted the company BPNL",
+      "team_invite": "invited a colleague",
+      "team_role_grant": "granted a role",
+      "team_role_revoke": "revoked a role",
+      "invitation_created": "sent an invitation",
+      "invitation_sent": "sent an invitation",
+      "invitation_accepted": "accepted an invitation",
+      "role_granted": "granted a role",
+      "role_revoked": "revoked a role",
+      "party_profile_updated": "updated a supplier profile",
+      "plan_upgrade_requested": "requested the full platform",
+      "tenant_provisioned": "provisioned the organisation",
+      "passport_created": "created a passport draft",
+      "passport_submitted": "submitted a passport for review",
+      "passport_approved": "approved a passport",
+      "passport_verification_requested": "requested third-party verification",
+      "tenant_created": "created the organisation",
+      "task_reviewed": "reviewed submitted data",
+      "brand_updated": "updated the passport brand",
+      "certificate_added": "added a certificate",
+      "data_point_rejected": "rejected a data point",
+      "data_point_superseded": "corrected a data point",
+      "invitation_reissued": "reissued an invitation",
+      "member_joined": "joined the organisation",
+      "org_identifiers_updated": "updated company identifiers",
+      "party_created": "added a supply-chain partner",
+      "party_invited": "invited a supplier",
+      "team_invite_reissue": "reissued an invitation",
+      "team_invite_revoke": "revoked an invitation",
+      "tenant_converted_full": "upgraded to the full platform",
+      "tenant_trial_extended": "extended the trial",
+      "trace_heat_recorded": "recorded a heat"
+    }
+  }
+}

@@ -1,0 +1,259 @@
+{
+  "title": "产品数字护照",
+  "description": "创建、审核、签名并发布钢铁产品数字护照——每卷或每炉一本。",
+  "new": "新建护照",
+  "tabs": {
+    "all": "全部"
+  },
+  "filters": {
+    "search": "搜索 UPI、炉号或卷号",
+    "product": "全部产品",
+    "dataSet": "全部数据集",
+    "apply": "筛选"
+  },
+  "columns": {
+    "upi": "UPI",
+    "product": "产品",
+    "heatCoil": "炉号 / 卷号",
+    "dataSet": "数据集",
+    "state": "状态",
+    "version": "版本",
+    "completeness": "完整度",
+    "published": "发布时间",
+    "scans": "扫码次数"
+  },
+  "empty": {
+    "title": "尚无护照",
+    "description": "从生产记录中选择一个钢卷或炉次，创建第一本护照。"
+  },
+  "wizard": {
+    "title": "新建护照",
+    "description": "选择产品、数据集和批次。创建草稿前，系统会先检查数据完整度。",
+    "steps": {
+      "product": "产品",
+      "dataSet": "数据集",
+      "batch": "批次",
+      "completeness": "完整度",
+      "create": "创建"
+    },
+    "product": {
+      "title": "选择产品",
+      "hint": "护照将沿用该产品的牌号、执行标准、CN 编码和工艺路线。",
+      "emptyTitle": "暂无可签发护照的产品",
+      "empty": "请先在产品目录中添加产品，或请管理员将您设为该产品的产品管理员。",
+      "goToProducts": "前往产品目录"
+    },
+    "dataSet": {
+      "title": "选择数据集",
+      "hint": "每个版本均完整包含上一版本的全部内容。已默认选中该产品的默认数据集。",
+      "default": "产品默认",
+      "attributes": "属性数",
+      "mandatory": "必填项",
+      "base": "基础版：欧盟 ESPR 钢铁法案草案，型号级",
+      "adds": "在 {previous} 基础上新增 {count} 项属性"
+    },
+    "batch": {
+      "title": "选择批次",
+      "hint": "先选择炉号，再选择本护照对应的钢卷。",
+      "hintLong": "先选择炉号，再选择捆号，或选择整炉批次。",
+      "noHeats": "尚无炉次记录",
+      "noHeatsHint": "请先在生产模块中录入炉次及其板坯和钢卷。",
+      "goToProduction": "前往生产记录",
+      "heats": "炉次",
+      "units": "钢卷 / 捆",
+      "unitsCount": "{count} 卷",
+      "pickHeat": "选择炉次后显示其钢卷。",
+      "wholeHeat": "整炉批次",
+      "hasPassport": "已有护照"
+    },
+    "completeness": {
+      "title": "数据完整度",
+      "hint": "按护照、钢卷、板坯、炉次、产品、场地及供应商的顺序解析该钢卷的数据。",
+      "loading": "正在检查数据…",
+      "missingCount": "缺少 {count} 项必填数据",
+      "present": "已提供",
+      "missing": "缺失",
+      "derived": "来自主数据",
+      "mandatoryFilled": "必填属性已提供 {filled} / {total} 项",
+      "filled": "数据集属性已提供 {filled} / {total} 项",
+      "unverified": "{count} 项数据尚未核验",
+      "missingTitle": "缺失的必填数据",
+      "allMandatory": "所有必填属性均已提供。",
+      "requestData": "发起数据收集任务",
+      "canStillCreate": "现在即可创建草稿；数据补齐后方可审批。"
+    },
+    "create": {
+      "title": "创建草稿",
+      "hint": "护照以草稿状态创建。数据完整后提交审核。",
+      "note": "UPI 由企业、炉号和卷号生成。护照签名并发布前，任何内容都不会公开。",
+      "submit": "创建草稿",
+      "done": "草稿已创建"
+    }
+  },
+  "errors": {
+    "forbidden": "您没有该产品的此项操作权限。",
+    "not_found": "未找到该护照。",
+    "invalid_state": "护照当前状态下无法执行此操作，请刷新后重试。",
+    "incomplete": "仍有必填数据缺失，请补齐后再审批。",
+    "limit_reached": "免费试用的护照数量已达上限。开通完整平台即可继续创建。",
+    "trace_unit_required": "请为本护照选择钢卷、捆或炉次。",
+    "reason_required": "请填写原因。",
+    "generic": "操作失败，请重试。"
+  },
+  "feedback": {
+    "created": "护照草稿已创建",
+    "submit": "已提交审核",
+    "return": "已退回草稿",
+    "approve": "护照已审批",
+    "published": "已签名并发布为第 {version} 版",
+    "suspend": "护照已暂停",
+    "reinstate": "护照已恢复",
+    "revoke": "护照已撤销"
+  },
+  "detail": {
+    "eyebrow": "护照",
+    "previewPublic": "预览公开页面",
+    "approveBlocked": "缺少 {count} 项必填数据",
+    "scans30": "近 30 天 {count} 次",
+    "tabs": {
+      "data": "数据",
+      "completeness": "完整度",
+      "versions": "版本",
+      "activity": "动态",
+      "qr": "二维码与链接"
+    },
+    "actions": {
+      "submit": "提交审核",
+      "return": "退回草稿",
+      "approve": "审批通过",
+      "publish": "签名并发布",
+      "revise": "修订",
+      "suspend": "暂停",
+      "reinstate": "恢复",
+      "revoke": "撤销"
+    },
+    "confirm": {
+      "submit": {
+        "title": "提交审核？",
+        "body": "审核人将检查数据并审批护照，如有问题可能会退回修改。"
+      },
+      "return": {
+        "title": "退回草稿？",
+        "body": "护照将退回给创建人。请填写备注说明需要修改的内容。"
+      },
+      "approve": {
+        "title": "审批通过该护照？",
+        "body": "所有必填数据均已提供。审批后由发布人签名并发布。"
+      },
+      "publish": {
+        "title": "签名并发布？",
+        "body": "系统将冻结当前数据，使用企业的 Ed25519 密钥签名并发布第 1 版。二维码随即生效。"
+      },
+      "revise": {
+        "title": "发布新版本？",
+        "body": "系统将重新解析当前数据并签名为新版本，历史版本仍可验证。"
+      },
+      "suspend": {
+        "title": "暂停该护照？",
+        "body": "恢复之前，公开页面将显示警示信息。"
+      },
+      "reinstate": {
+        "title": "恢复该护照？",
+        "body": "公开页面的警示信息将被移除，不会生成新版本。"
+      },
+      "revoke": {
+        "title": "撤销该护照？",
+        "body": "撤销不可恢复。公开页面将显示“已撤销”横幅，相关数据不得再作为依据。"
+      },
+      "reasonLabel": "原因",
+      "noteLabel": "备注（选填）",
+      "reasonPlaceholder": "例如：根据检验机构结果更正抗拉强度"
+    },
+    "data": {
+      "pinned": "以下为第 {version} 版签名时的数据。",
+      "live": "以下为从数据登记中实时解析的数据，发布时将被冻结。",
+      "attribute": "属性",
+      "value": "数值",
+      "missing": "缺失",
+      "masterData": "主数据"
+    },
+    "versions": {
+      "empty": "尚无已发布版本",
+      "emptyHint": "护照签名发布后，此处将显示各版本。",
+      "initial": "首次签发",
+      "current": "当前版本",
+      "keyId": "密钥 ID",
+      "diff": "相较第 {version} 版的变更",
+      "noChanges": "属性数值无变化。"
+    },
+    "activity": {
+      "empty": "暂无动态",
+      "system": "系统"
+    },
+    "qr": {
+      "alt": "护照 {upi} 的二维码",
+      "download": "下载二维码（SVG）",
+      "notPublished": "护照发布后链接方可访问。",
+      "title": "公开链接",
+      "hint": "可将二维码印在钢卷标签、质量证明书或发货单上，无需安装任何应用即可打开。",
+      "publicUrl": "公开网址",
+      "views": "访问层级视图（演示）",
+      "view": {
+        "public": "公开",
+        "customer": "客户 · 合法利益方",
+        "authority": "监管机构 · 完整数据集"
+      },
+      "verify": "签名验证",
+      "json": "签名 JSON"
+    }
+  },
+  "cbam": {
+    "eyebrow": "合规",
+    "title": "CBAM 隐含排放",
+    "description": "按产品和设施汇总的特定隐含排放，以及已发布护照覆盖的吨数——可直接提供给欧盟进口商。",
+    "export": "导出经营者报送数据（CSV）",
+    "period": {
+      "title": "CBAM 自 2026 年 1 月 1 日起进入正式实施期",
+      "body": "欧盟进口商须按年申报所进口钢材的隐含排放并清缴 CBAM 证书。他们依赖您提供设施级实际值，使用默认值将承担更高成本。每本已发布护照都固定记录了直接排放、间接排放及前体排放数据。"
+    },
+    "stats": {
+      "tonnes": "覆盖吨数",
+      "tonnesHint": "来自 {count} 本已发布护照",
+      "embedded": "隐含排放总量",
+      "embeddedHint": "吨数 ×（直接 + 间接 + 前体）",
+      "precursors": "待回复的供应商请求",
+      "precursorsHint": "前体数据请求共 {total} 项"
+    },
+    "table": {
+      "title": "按产品与设施",
+      "description": "按已发布护照的吨数加权；尚无已发布护照的产品显示型号级数值。",
+      "empty": "尚无产品",
+      "emptyHint": "添加产品并发布护照后即可查看隐含排放。",
+      "goods": "货物",
+      "installation": "设施",
+      "direct": "直接排放（t CO₂e/t）",
+      "indirect": "间接排放（t CO₂e/t）",
+      "precursor": "前体（t CO₂e/t）",
+      "tonnes": "数量（吨）",
+      "total": "隐含排放（t CO₂e）",
+      "basis": "数据依据",
+      "passports": "{count} 本护照",
+      "modelOnly": "型号级估算"
+    },
+    "basis": {
+      "actual": "实际值",
+      "default": "默认值",
+      "mixed": "混合"
+    },
+    "templateNote": "CSV 按欧盟委员会经营者报送模板的汇总表编排。下一步将映射到官方 Excel 模板 v2.1 的各工作表。",
+    "precursors": {
+      "title": "供应商前体数据",
+      "description": "生铁、直接还原铁和铁合金供应商通过供应商任务报送各自的隐含排放。",
+      "empty": "暂无前体供应商",
+      "supplier": "供应商",
+      "request": "请求",
+      "notRequested": "尚未发起请求",
+      "notRequestedBadge": "未请求"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+/*
+ * Public passport chrome: brand variables + A4 print stylesheet.
+ * --brand comes from the tenant's brand theme (inline style on .pp-root);
+ * the fallback is Temper Blue. --brand-ink / --on-brand are derived, never set
+ * by the tenant (plan §5.1 "Tenant override").
+ */
+.pp-root {
+  --brand: var(--temper-blue);
+  --brand-ink: color-mix(in oklab, var(--brand) 86%, var(--fg));
+  --on-brand: var(--steel-0);
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+  }
+  .pp-root {
+    background: var(--steel-0) !important;
+    font-size: 11px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .pp-root .pp-section {
+    padding-top: 18px;
+    break-inside: avoid-page;
+  }
+  .pp-root a[href]::after {
+    content: none;
+  }
+  .pp-root details::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+}

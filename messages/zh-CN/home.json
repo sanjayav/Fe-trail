@@ -1,0 +1,145 @@
+{
+  "greeting": {
+    "morning": "早上好，{name}",
+    "afternoon": "下午好，{name}",
+    "evening": "晚上好，{name}"
+  },
+  "subtitle": "以下是您的护照、供应商及数据收集任务的最新进展。",
+  "trial": {
+    "title": "免费试用",
+    "daysLeft": "{count, plural, =0 {免费试用今日到期} other {免费试用 · 剩余 # 天}}",
+    "body": "试用期内的一切均为真实环境：签名护照、可扫码的二维码及供应商门户。",
+    "products": "产品",
+    "passports": "护照",
+    "suppliers": "供应商",
+    "unlock": "开通完整平台"
+  },
+  "kpi": {
+    "published": "已发布护照",
+    "pipeline": "审核中 {review} · 草稿 {draft}",
+    "products": "产品",
+    "productsHint": "产品目录中",
+    "suppliers": "活跃供应商",
+    "suppliersHint": "入驻中 {onboarding}",
+    "tasks": "未完成数据任务",
+    "tasksHint": "待填报 {open} · 待审核 {review}"
+  },
+  "checklist": {
+    "title": "下一步",
+    "progress": "已完成 {done} / {total}",
+    "done": "已完成",
+    "todo": "待完成",
+    "items": {
+      "company": {
+        "title": "完善企业信息",
+        "hint": "统一社会信用代码、地址及各类标识——系统将自动生成 BPNL。"
+      },
+      "brand": {
+        "title": "设置护照页面品牌",
+        "hint": "为公开页面设置标志、品牌色及联系方式。"
+      },
+      "product": {
+        "title": "添加第一个产品",
+        "hint": "牌号、执行标准、CN 编码、工艺路线及默认数据集。"
+      },
+      "process": {
+        "title": "配置工艺流程",
+        "hint": "从工艺路线模板开始，为每道工序指定负责人。"
+      },
+      "suppliers": {
+        "title": "邀请供应商",
+        "hint": "球团、废钢及铁合金供应商自行填报数据。"
+      },
+      "passport": {
+        "title": "发布第一本护照",
+        "hint": "选择钢卷，检查完整度，签名并发布。"
+      }
+    }
+  },
+  "states": {
+    "title": "护照状态分布",
+    "empty": "尚无护照。",
+    "scans": "近 30 天扫码 {count} 次"
+  },
+  "quick": {
+    "title": "快捷操作",
+    "newPassport": "新建护照",
+    "inviteSupplier": "邀请供应商",
+    "tasks": "数据任务",
+    "inviteTeam": "邀请同事",
+    "brand": "护照品牌设置"
+  },
+  "activity": {
+    "title": "最近动态",
+    "empty": "暂无动态。",
+    "system": "系统",
+    "open": "查看",
+    "actions": {
+      "passport_create": "创建了护照草稿",
+      "passport_submit": "提交了护照审核",
+      "passport_return": "将护照退回草稿",
+      "passport_approve": "审批通过了护照",
+      "passport_publish": "签名并发布了护照",
+      "passport_revise": "发布了护照新版本",
+      "passport_suspend": "暂停了护照",
+      "passport_reinstate": "恢复了护照",
+      "passport_revoke": "撤销了护照",
+      "cbam_export": "导出了 CBAM 经营者报送数据",
+      "product_created": "添加了产品",
+      "product_updated": "更新了产品",
+      "product_data_set_changed": "更改了产品数据集",
+      "process_map_created": "创建了工艺流程",
+      "task_created": "创建了数据任务",
+      "task_submitted": "提交了数据",
+      "task_delegated": "委派了数据任务",
+      "task_accepted": "接受了提交的数据",
+      "task_rejected": "驳回了提交的数据",
+      "supplier_invited": "邀请了供应商",
+      "supplier_status_changed": "更改了供应商状态",
+      "supplier_onboarding_owner_changed": "调整了供应商入驻负责人",
+      "production_heat_recorded": "录入了炉次",
+      "production_chemistry_recorded": "录入了熔炼化学成分",
+      "site_created": "添加了场地",
+      "site_updated": "更新了场地",
+      "site_bpns_minted": "生成了场地 BPNS",
+      "material_created": "添加了物料",
+      "material_updated": "更新了物料",
+      "certificate_created": "添加了证书",
+      "certificate_updated": "更新了证书",
+      "brand_update": "更新了护照品牌设置",
+      "org_profile_update": "更新了企业信息",
+      "org_bpnl_mint": "生成了企业 BPNL",
+      "team_invite": "邀请了同事",
+      "team_role_grant": "授予了角色",
+      "team_role_revoke": "撤销了角色",
+      "invitation_created": "发送了邀请",
+      "invitation_sent": "发送了邀请",
+      "invitation_accepted": "接受了邀请",
+      "role_granted": "授予了角色",
+      "role_revoked": "撤销了角色",
+      "party_profile_updated": "更新了供应商信息",
+      "plan_upgrade_requested": "申请开通完整平台",
+      "tenant_provisioned": "开通了组织",
+      "passport_created": "创建了护照草稿",
+      "passport_submitted": "提交了护照审核",
+      "passport_approved": "审批通过了护照",
+      "passport_verification_requested": "申请了第三方核查",
+      "tenant_created": "创建了组织",
+      "task_reviewed": "审核了提交的数据",
+      "brand_updated": "更新了护照品牌设置",
+      "certificate_added": "添加了证书",
+      "data_point_rejected": "驳回了一条数据",
+      "data_point_superseded": "更正了一条数据",
+      "invitation_reissued": "重新发送了邀请",
+      "member_joined": "加入了组织",
+      "org_identifiers_updated": "更新了企业标识",
+      "party_created": "添加了供应链合作方",
+      "party_invited": "邀请了供应商",
+      "team_invite_reissue": "重新发送了邀请",
+      "team_invite_revoke": "撤销了邀请",
+      "tenant_converted_full": "升级至完整平台",
+      "tenant_trial_extended": "延长了试用期",
+      "trace_heat_recorded": "录入了炉次"
+    }
+  }
+}
