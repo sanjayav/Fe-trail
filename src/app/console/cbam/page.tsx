@@ -19,6 +19,7 @@ import {
   TableCard,
 } from '@/components/ui'
 import { pick } from '@/lib/i18n-text'
+import { CopilotPromo } from '@/components/copilot/copilot-promo'
 import { requireTenant } from '@/server/auth/session'
 import { can } from '@/server/auth/rbac'
 import { cbamOverview } from '@/server/services/cbam'
@@ -55,6 +56,8 @@ export default async function CbamPage() {
           </a>
         }
       />
+
+      <CopilotPromo />
 
       <div className="mb-6 flex gap-3 rounded-card border border-info/30 bg-info-soft px-4 py-3 text-caption">
         <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-info" />

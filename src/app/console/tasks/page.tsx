@@ -17,7 +17,11 @@ export async function generateMetadata() {
   return { title: t('title') }
 }
 
-export default async function TasksPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+export default async function TasksPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string; new?: string; productId?: string }>
+}) {
   const ctx = await requireTenant()
   const t = await getTranslations('tasks')
   const locale = await getLocale()
@@ -45,6 +49,9 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
     all: { icon: ListChecks, title: t('empty.all.title'), description: t('empty.all.description') },
   }
   const e = empty[tab]
+  // Deep link (`?new=1&productId=`) from the CBAM Copilot: only honour products this user may assign.
+  const prefillProductId = sheetData?.products.some((p) => p.id === sp.productId) ? sp.productId : undefined
+  const openOnLoad = sp.new === '1' && sheetData !== null && sheetData.products.length > 0
 
   return (
     <div className="flex flex-col gap-6">
@@ -52,7 +59,16 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
         eyebrow={t('eyebrow')}
         title={t('title')}
         description={t('description')}
-        actions={sheetData ? <NewRequestButton data={sheetData} action={createTaskAction} /> : undefined}
+        actions={
+          sheetData ? (
+            <NewRequestButton
+              data={sheetData}
+              action={createTaskAction}
+              defaultOpen={openOnLoad}
+              initialProductId={prefillProductId}
+            />
+          ) : undefined
+        }
       />
       <Tabs
         label={t('title')}

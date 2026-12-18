@@ -1,1 +1,214 @@
-{}
+{
+  "eyebrow": "CBAM · 智能助手",
+  "title": "CBAM 智能助手",
+  "beta": "Beta",
+  "tagline": "对照欧盟碳边境调节机制（CBAM）正式期要求，数秒完成产品合规预审。",
+  "disclaimer": "公测版 · 模拟助手，仅供演示，不构成法律意见，结果仅为示意。",
+  "backToCbam": "CBAM",
+  "telemetry": {
+    "model": "模型",
+    "regime": "适用阶段",
+    "regimeValue": "正式期 · 2026",
+    "checks": "检查项",
+    "latency": "耗时",
+    "ref": "法规"
+  },
+  "usage": {
+    "label": "体验额度",
+    "left": "剩余 {remaining}/{limit} 次",
+    "none": "体验额度已用完",
+    "singleProduct": "试用版仅可预审 1 个产品。"
+  },
+  "picker": {
+    "title": "选择产品",
+    "description": "智能助手将读取产品护照、工艺流程图及供应商申报数据。",
+    "empty": "暂无产品",
+    "emptyHint": "请先在产品目录中新建产品。",
+    "addProduct": "新建产品",
+    "cn": "CN {cn}",
+    "noCn": "未填写 CN 编码",
+    "selected": "已选择",
+    "checked": "已预审",
+    "locked": "正式版可用",
+    "upgrade": "升级正式版",
+    "lastScore": "上次评分 {score}"
+  },
+  "run": "开始预审",
+  "runAgain": "重新预审",
+  "running": "预审中…",
+  "newCheck": "预审其他产品",
+  "scan": {
+    "document": "数字产品护照",
+    "reading": "读取护照数据",
+    "stage": "合规预审进行中",
+    "done": "预审完成",
+    "checksTitle": "合规检查项",
+    "progress": "{done}/{total}",
+    "reasoning": "AI 分析过程",
+    "simulated": "模拟",
+    "score": "CBAM 就绪度",
+    "exposure": "风险敞口估算",
+    "illustrative": "示意",
+    "status": {
+      "pending": "排队中",
+      "running": "检查中",
+      "pass": "通过",
+      "warning": "预警",
+      "fail": "未通过"
+    }
+  },
+  "results": {
+    "title": "预审结论",
+    "description": "按严重程度排序，每条结论均可直达对应的处理入口。",
+    "summary": "通过 {pass} 项 · 预警 {warning} 项 · 未通过 {fail} 项",
+    "readiness": "就绪度评分",
+    "scoreBand": {
+      "high": "可进入申报",
+      "mid": "申报前需补齐缺口",
+      "low": "暂不具备申报条件"
+    },
+    "reference": "法规依据",
+    "recommended": "建议操作",
+    "download": "下载报告",
+    "generatedAt": "生成于 {date}",
+    "runId": "编号"
+  },
+  "actions": {
+    "requestPrecursor": "下发前体材料填报",
+    "openProcess": "查看工艺流程图",
+    "exportTemplate": "导出通报模板",
+    "uploadEvidence": "补充佐证材料"
+  },
+  "exposure": {
+    "title": "风险敞口估算",
+    "label": "示意",
+    "net": "净证书成本",
+    "perYear": "按下列出口量估算",
+    "tonnes": "出口量",
+    "tonnesPassports": "取自已发布护照",
+    "tonnesAssumed": "假设出口量（尚无已发布护照）",
+    "embedded": "计入证书的隐含排放",
+    "embeddedHint": "直接 {direct} + 前体材料 {precursor} tCO₂e/t",
+    "gross": "按 €{price}/吨 CO₂e 计算的总额",
+    "deduction": "全国碳市场碳价抵扣（€{price}/吨）",
+    "assumptions": "测算假设：CBAM 证书价格 €{cert}/吨 CO₂e，全国碳市场扣除免费配额后的实际碳价 €{ets}/吨。总额未计免费配额逐步退出的调整，仅作示意。"
+  },
+  "history": {
+    "title": "预审记录",
+    "description": "每次预审均保存报告快照。",
+    "empty": "暂无预审记录",
+    "emptyHint": "在上方选择产品，开始首次预审。",
+    "product": "产品",
+    "score": "评分",
+    "date": "时间",
+    "open": "查看报告"
+  },
+  "promo": {
+    "title": "CBAM 智能助手",
+    "body": "对照 CBAM 正式期要求完成产品合规预审：10 项检查、就绪度评分与风险敞口估算，数秒出结果。",
+    "cta": "立即体验",
+    "productCta": "CBAM 预审"
+  },
+  "report": {
+    "eyebrow": "CBAM 合规预审报告",
+    "title": "{product}",
+    "print": "打印 / 另存为 PDF",
+    "back": "CBAM 智能助手",
+    "notFound": "未找到该报告",
+    "product": "产品",
+    "grade": "牌号",
+    "cn": "CN 编码",
+    "route": "工艺路线",
+    "installation": "装置",
+    "checks": "检查项",
+    "footer": "本报告由 CBAM 智能助手（公测版）模拟生成，不构成法律意见，结果仅为示意。"
+  },
+  "errors": {
+    "forbidden": "无权访问 CBAM 相关页面",
+    "notFound": "产品不存在",
+    "limit": "体验额度（{limit} 次）已用完，升级正式版即可不限次数使用。",
+    "productLocked": "试用版仅可预审 1 个产品，升级正式版后可预审全部产品。",
+    "generic": "预审启动失败，请重试"
+  },
+  "reasoning": {
+    "read": "读取“{product}”（{grade}）的护照数据，CN 编码 {cn}。",
+    "scope": "比对 CBAM 附件一：属于钢铁产品，在适用范围内。",
+    "route": "追溯装置 {installation} 的{route}工艺，核对直接排放及实际值、默认值占比。",
+    "precursor": "核查前体材料：{total} 家供应商中 {provided} 家已提供实际隐含排放。",
+    "verify": "核查第三方核查进展，以及全国碳市场已付碳价的佐证材料。",
+    "exposure": "按 {tonnes} 吨、示意碳价 €{price}/吨 CO₂e 估算风险敞口，就绪度评分 {score}/100。"
+  },
+  "boundary": {
+    "bf_bof": "烧结 → 高炉 → 转炉 → 热轧",
+    "dri_eaf": "直接还原铁 → 电炉 → 连铸 → 轧制",
+    "scrap_eaf": "废钢 → 电炉 → 精炼 → 轧制"
+  },
+  "basis": {
+    "actual": "实际值",
+    "default": "默认值",
+    "mixed": "实际值与默认值混用"
+  },
+  "checks": {
+    "scope": {
+      "title": "CN 编码适用范围（附件一）",
+      "evidence": "CN {cn} → 附件一 · 钢铁 · 第 {chapter} 章",
+      "finding": "产品“{product}”的 CN 编码为 {cn}，属于 CBAM 附件一所列钢铁产品。自 2026 年 1 月 1 日起，出口欧盟须按正式期要求履约。",
+      "reference": "欧盟第 2023/956 号条例 · 附件一"
+    },
+    "installation": {
+      "title": "工艺路线与装置识别",
+      "evidence": "装置编号 {installation} · 工艺路线 {route}",
+      "finding": "产品已追溯至装置 {installation}，工艺路线为{route}。护照中已包含装置编号，可直接写入运营者数据通报模板。",
+      "reference": "欧盟第 2023/1773 号实施条例 · 装置信息"
+    },
+    "direct": {
+      "title": "直接隐含排放：实际值与默认值",
+      "evidence": "直接排放强度 {direct} tCO₂e/t · 数据类型 {basis} · 约 {defaultShare}% 吨位采用默认值",
+      "finding": "直接排放已申报，但约 {defaultShare}% 的吨位仍采用默认值。正式期内默认值需按比例上浮，通常会推高证书成本。建议按{route}工艺流程图补充监测数据，以实际值替代默认值。",
+      "reference": "欧盟第 2023/956 号条例 · 隐含排放核算方法"
+    },
+    "indirect": {
+      "title": "间接排放：电力排放因子来源",
+      "evidence": "间接排放强度 {indirect} tCO₂e/t · 电网因子：全国电网平均排放因子",
+      "finding": "用电量及电力排放因子来源均已备案。钢铁产品仅按直接排放计算应缴证书，间接排放作为信息披露项申报。",
+      "reference": "欧盟第 2023/956 号条例 · 附件二"
+    },
+    "precursor": {
+      "title": "前体材料隐含排放：供应商数据覆盖",
+      "evidence": "已提供实际值 {provided}/{total} 家 · 缺失：{supplier}",
+      "finding": "{total} 家前体材料供应商中仅 {provided} 家提供了实际隐含排放。“{supplier}”尚未提供，该前体材料只能按默认值计算，将抬高整个产品的隐含排放，建议尽快下发填报任务。",
+      "reference": "欧盟第 2023/1773 号实施条例 · 前体材料"
+    },
+    "monitoring": {
+      "title": "监测方法与系统边界",
+      "evidence": "系统边界：{boundary} · 监测计划已备案",
+      "finding": "系统边界与{route}工艺流程图一致，各排放源均已归属至对应生产工序。",
+      "reference": "欧盟第 2023/1773 号实施条例 · 监测要求"
+    },
+    "verification": {
+      "title": "第三方核查状态",
+      "evidence": "核查机构 {verifier} · {year} 年度核查报告：未出具",
+      "finding": "正式期内，隐含排放须经认可核查机构核查，方可用于年度 CBAM 申报。{hasVerifier, select, yes {已委托“{verifier}”，但 {year} 年度核查报告尚未出具。} other {目前尚未委托核查机构。}}",
+      "reference": "欧盟第 2023/956 号条例 · 隐含排放核查"
+    },
+    "carbonPrice": {
+      "title": "原产国已付碳价抵扣",
+      "evidence": "全国碳市场 · 钢铁行业 2025 年纳入 · 已付碳价证明：缺失",
+      "finding": "钢铁行业已于 2025 年纳入全国碳排放权交易市场。仅扣除免费配额后实际支付的碳价可申请抵扣，且须提供佐证材料。目前缺少相关证明，风险敞口按最低抵扣估算。",
+      "reference": "欧盟第 2023/956 号条例 · 原产国已付碳价"
+    },
+    "period": {
+      "title": "申报期与季度数据完整性",
+      "evidence": "{year} 年 · 一季度 ✓ 二季度 ✓ 三季度 ✓ 四季度采集中",
+      "finding": "{year} 年已结束季度的产量与排放数据完整，四季度数据仍在采集中。",
+      "reference": "欧盟第 2023/956 号条例 · 年度 CBAM 申报"
+    },
+    "evidence": {
+      "title": "数据质量与佐证材料",
+      "evidence": "质量证明书（EN 10204 3.1）已关联 · 已签名护照 {passports} 份 · Ed25519",
+      "finding": "各炉次均已关联质量证明书（EN 10204 3.1），{passports} 份护照已完成签名，每项数据均可追溯至佐证材料。",
+      "reference": "欧盟第 2023/1773 号实施条例 · 佐证文件"
+    }
+  },
+  "unknown": "未填写"
+}

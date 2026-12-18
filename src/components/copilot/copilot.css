@@ -1,0 +1,227 @@
+/*
+ * CBAM Copilot (Beta) — effect layer for the "obsidian" panel.
+ *
+ * Token-only: every colour is a tokens.css variable (accent = Temper Blue, info)
+ * mixed with transparency. Infinite animations are stopped by the global
+ * prefers-reduced-motion rule in globals.css; the scan itself is skipped in JS.
+ */
+
+@property --cp-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* Soft engineering grid, fading towards the edges. */
+.cp-grid {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--fg) 6%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+  mask-image: radial-gradient(120% 90% at 50% 0%, black 30%, transparent 85%);
+}
+
+/* Aurora: two drifting glows in accent and info. */
+.cp-aurora {
+  pointer-events: none;
+  position: absolute;
+  inset: -30% -10% auto -10%;
+  height: 120%;
+  filter: blur(48px);
+  opacity: 0.75;
+  background:
+    radial-gradient(36% 46% at 22% 30%, color-mix(in oklab, var(--accent) 42%, transparent), transparent 70%),
+    radial-gradient(30% 40% at 78% 18%, color-mix(in oklab, var(--info) 34%, transparent), transparent 70%),
+    radial-gradient(40% 30% at 60% 70%, color-mix(in oklab, var(--accent) 18%, transparent), transparent 70%);
+  animation: cp-drift 18s var(--ease-fe) infinite alternate;
+}
+@keyframes cp-drift {
+  0% {
+    transform: translate3d(-3%, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(4%, 3%, 0) scale(1.08);
+  }
+}
+
+/* Border beam: a light that travels around the rounded border. */
+.cp-beam {
+  position: relative;
+  isolation: isolate;
+}
+.cp-beam::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--cp-angle),
+    transparent 0deg 250deg,
+    color-mix(in oklab, var(--accent) 90%, transparent) 300deg,
+    color-mix(in oklab, var(--info) 90%, transparent) 330deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(white 0 0) content-box,
+    linear-gradient(white 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: cp-spin 7s linear infinite;
+}
+.cp-beam[data-fast='true']::before {
+  animation-duration: 2.4s;
+}
+@keyframes cp-spin {
+  to {
+    --cp-angle: 360deg;
+  }
+}
+
+/* Glass surface inside the obsidian panel. */
+.cp-glass {
+  background: color-mix(in oklab, var(--surface) 72%, transparent);
+  border: 1px solid color-mix(in oklab, var(--fg) 9%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--fg) 6%, transparent),
+    0 20px 48px -24px color-mix(in oklab, black 70%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+/* Scanning beam sweeping a document. */
+.cp-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 38%;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in oklab, var(--accent) 16%, transparent) 70%,
+    color-mix(in oklab, var(--accent) 75%, transparent) 99%,
+    transparent
+  );
+  animation: cp-sweep 1.8s var(--ease-fe) infinite;
+}
+@keyframes cp-sweep {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(270%);
+  }
+}
+
+/* Typing caret. */
+.cp-caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+  animation: cp-blink 1s steps(2, start) infinite;
+}
+@keyframes cp-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Shimmering status text. */
+.cp-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--muted) 0%,
+    var(--muted) 40%,
+    var(--fg) 50%,
+    var(--muted) 60%,
+    var(--muted) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: cp-shimmer 2.2s linear infinite;
+}
+@keyframes cp-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Gradient wordmark. */
+.cp-title {
+  background: linear-gradient(
+    100deg,
+    var(--fg) 20%,
+    color-mix(in oklab, var(--accent) 80%, var(--fg)) 60%,
+    color-mix(in oklab, var(--info) 70%, var(--fg)) 95%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glows */
+.cp-glow-accent {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent),
+    0 0 24px -4px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+.cp-dot-live {
+  position: relative;
+}
+.cp-dot-live::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1px solid currentColor;
+  opacity: 0;
+  animation: cp-ping 1.6s var(--ease-fe) infinite;
+}
+@keyframes cp-ping {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* Print: the report route prints only the report sheet, in light. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #copilot-report,
+  #copilot-report * {
+    visibility: visible;
+  }
+  #copilot-report {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 0;
+  }
+  .cp-no-print {
+    display: none !important;
+  }
+  .cp-print-break {
+    break-inside: avoid;
+  }
+  @page {
+    margin: 14mm;
+  }
+}

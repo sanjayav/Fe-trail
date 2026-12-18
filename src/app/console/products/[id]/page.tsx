@@ -10,6 +10,7 @@ import {
   GitBranch,
   Globe2,
   Paperclip,
+  ScanLine,
   ShieldAlert,
   Users,
   Workflow,
@@ -72,12 +73,13 @@ export default async function ProductDetailPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const ctx = await requireTenant()
-  const [{ id }, sp, t, locale, format] = await Promise.all([
+  const [{ id }, sp, t, locale, format, tCopilot] = await Promise.all([
     params,
     searchParams,
     getTranslations('products'),
     getLocale(),
     getFormatter(),
+    getTranslations('copilot'),
   ])
   if (!UUID_RE.test(id)) notFound()
   const product = await getProduct(ctx.tenantId, id)
@@ -136,7 +138,7 @@ export default async function ProductDetailPage({
           </span>
         }
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {canManage ? (
               <EditProductSheet
                 product={{
@@ -153,6 +155,12 @@ export default async function ProductDetailPage({
                   referencePcf: product.referencePcf,
                 }}
               />
+            ) : null}
+            {can(ctx, 'compliance.view') ? (
+              <ButtonLink href={`/console/cbam/copilot?productId=${product.id}`} variant="secondary">
+                <ScanLine className="size-4" aria-hidden />
+                {tCopilot('promo.productCta')}
+              </ButtonLink>
             ) : null}
             <ButtonLink href={`${base}/process`} variant={canManage ? 'primary' : 'secondary'}>
               <Workflow className="size-4" aria-hidden />

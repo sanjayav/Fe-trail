@@ -40,16 +40,33 @@ type Result = ActionResult<{ ids: string[] }>
 type Action = (prev: Result, formData: FormData) => Promise<Result>
 const INITIAL: Result = { ok: true }
 
-export function NewRequestButton({ data, action }: { data: RequestSheetData; action: Action }) {
+export function NewRequestButton({
+  data,
+  action,
+  defaultOpen = false,
+  initialProductId,
+}: {
+  data: RequestSheetData
+  action: Action
+  /** Open the sheet on mount, e.g. when linked from the CBAM Copilot with `?new=1`. */
+  defaultOpen?: boolean
+  initialProductId?: string
+}) {
   const t = useTranslations('tasks')
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   return (
     <>
       <Button onClick={() => setOpen(true)} disabled={data.products.length === 0}>
         <Plus aria-hidden />
         {t('new.button')}
       </Button>
-      <NewRequestSheet data={data} action={action} open={open} onOpenChange={setOpen} />
+      <NewRequestSheet
+        data={data}
+        action={action}
+        open={open}
+        onOpenChange={setOpen}
+        initialProductId={initialProductId}
+      />
     </>
   )
 }
