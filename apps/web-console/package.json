@@ -14,14 +14,12 @@
   "dependencies": {
     "@dpp/schema": "workspace:*",
     "@dpp/ui": "workspace:*",
-    "framer-motion": "^12.38.0",
     "jose": "^5.9.6",
     "lucide-react": "^0.456.0",
     "motion": "^11.11.17",
     "next": "15.0.3",
     "react": "19.0.0-rc-66855b96-20241106",
-    "react-dom": "19.0.0-rc-66855b96-20241106",
-    "reactflow": "^11.11.4"
+    "react-dom": "19.0.0-rc-66855b96-20241106"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.0-beta.4",

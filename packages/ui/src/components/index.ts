@@ -1,5 +1,4 @@
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button'
-export { Stat, type StatProps } from './Stat'
 export { Badge, type BadgeProps, type BadgeTone } from './Badge'
 export {
   BrandMark,
@@ -7,7 +6,6 @@ export {
   type BrandMarkProps,
   type BrandWordmarkProps,
 } from './Brand'
-export { Skeleton, type SkeletonProps } from './Skeleton'
 export { EmptyState, type EmptyStateProps } from './EmptyState'
 export { Card, type CardProps } from './Card'
 export {

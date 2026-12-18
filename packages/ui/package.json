@@ -8,11 +8,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./tokens": "./src/tokens/index.ts",
     "./tokens.css": "./src/tokens/tokens.css",
-    "./tailwind-preset": "./src/tailwind-preset.ts",
     "./cn": "./src/cn.ts",
-    "./motion": "./src/motion/index.ts",
     "./components": "./src/components/index.ts"
   },
   "files": [
