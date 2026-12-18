@@ -21,10 +21,10 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import func, select, text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..db.models import DataSource, DppManifestAttr, DppRecord, ProcessStep, ProductProcessChain
+from ..db.models import DataSource, DppManifestAttr, ProcessStep, ProductProcessChain
 
 # Status thresholds (hours since the most recent DPP that included this attr).
 FRESH_HOURS = 24
@@ -89,14 +89,6 @@ def _classify(last_seen: datetime | None, now: datetime) -> str:
     if age <= timedelta(hours=STALE_HOURS):
         return "stale"
     return "breach"
-
-
-def _json_path_array(attribute_path: str) -> list[str]:
-    """Convert a manifest dotted path into the array Postgres `#>` expects.
-
-    `carbon.decomposition.aluminaProduction` → ['carbon', 'decomposition', 'aluminaProduction']
-    """
-    return [seg for seg in attribute_path.split(".") if seg]
 
 
 async def attribute_monitor_report(
@@ -167,45 +159,45 @@ async def attribute_monitor_report(
         )
     ).all()
 
+    # One aggregate over every manifest path at once. The previous version ran
+    # two queries per attribute, which on a remote database (Neon, ~250 ms per
+    # round trip) meant ~40 s per report. Semantics are unchanged: count and
+    # latest issued_at of published DPPs carrying a non-null value at the
+    # path, plus the UPI and value from the most recently issued one.
+    paths = sorted({r.attribute_path for r in manifest_rows})
+    agg_by_path: dict[str, Any] = {}
+    if paths:
+        agg_rows = (
+            await session.execute(
+                text(
+                    """
+                    SELECT p.path,
+                           count(d.upi) AS dpp_count,
+                           max(d.issued_at) AS last_seen_at,
+                           (array_agg(d.upi ORDER BY d.issued_at DESC))[1] AS last_upi,
+                           (array_agg(d.body #> array_remove(string_to_array(p.path, '.'), '')
+                                      ORDER BY d.issued_at DESC))[1] AS last_value
+                      FROM unnest(CAST(:paths AS text[])) AS p(path)
+                      JOIN dpp_records d
+                        ON d.tenant_id = :tenant_id
+                       AND d.state = 'published'
+                       AND d.body #> array_remove(string_to_array(p.path, '.'), '') IS NOT NULL
+                     GROUP BY p.path
+                    """
+                ).bindparams(paths=paths, tenant_id=tenant_id)
+            )
+        ).all()
+        agg_by_path = {row.path: row for row in agg_rows}
+
     items: list[AttributeMonitorRow] = []
     for r in manifest_rows:
-        path_array = _json_path_array(r.attribute_path)
-        # Aggregate over published DPPs in the tenant. We use a parameterised
-        # JSONB `#>` lookup; the WHERE filters out null values so the dpp_count
-        # only counts DPPs that actually carry this attribute.
-        agg = (
-            await session.execute(
-                select(
-                    func.count().label("dpp_count"),
-                    func.max(DppRecord.issued_at).label("last_seen_at"),
-                ).where(
-                    DppRecord.tenant_id == tenant_id,
-                    DppRecord.state == "published",
-                    text("body #> :path IS NOT NULL").bindparams(path=path_array),
-                )
-            )
-        ).one()
-        last_value: Any = None
-        last_upi: str | None = None
-        if agg.dpp_count and agg.dpp_count > 0:
-            latest = (
-                await session.execute(
-                    select(DppRecord.upi, text("body #> :path AS value"))
-                    .where(
-                        DppRecord.tenant_id == tenant_id,
-                        DppRecord.state == "published",
-                        text("body #> :path IS NOT NULL"),
-                    )
-                    .order_by(DppRecord.issued_at.desc())
-                    .limit(1)
-                    .params(path=path_array)
-                )
-            ).first()
-            if latest is not None:
-                last_upi = latest[0]
-                last_value = latest[1]
+        agg = agg_by_path.get(r.attribute_path)
+        dpp_count = int(agg.dpp_count) if agg is not None else 0
+        last_seen_at = agg.last_seen_at if agg is not None else None
+        last_upi: str | None = agg.last_upi if agg is not None else None
+        last_value: Any = agg.last_value if agg is not None else None
 
-        status = _classify(agg.last_seen_at, now)
+        status = _classify(last_seen_at, now)
         items.append(
             AttributeMonitorRow(
                 attribute_id=r.id,
@@ -219,8 +211,8 @@ async def attribute_monitor_report(
                 step_slug=r.step_slug,
                 step_name=r.step_name,
                 step_tier=r.step_tier,
-                dpp_count=int(agg.dpp_count or 0),
-                last_seen_at=agg.last_seen_at,
+                dpp_count=dpp_count,
+                last_seen_at=last_seen_at,
                 last_value=last_value,
                 last_upi=last_upi,
                 status=status,
