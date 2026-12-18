@@ -5,10 +5,17 @@
  *    secure in production, 7 days.
  *  - Everything is memoised per request with React `cache()`.
  *  - When a user belongs to several tenants, `ft_tenant` picks the active one.
+ *  - Cookie `ft_view_as` ("view as" a sample persona, see perspective.ts): HS256
+ *    JWT `{ realUserId, personaUserId, tenantId }`, 2 h. While valid, getSession()
+ *    returns the persona with `actingAs` set. Every rule is re-checked on every
+ *    request; any failure silently falls back to the real user.
+ *  - Expired sandboxes: requireTenant() sends every console page and action to
+ *    /console/workspace?expired=1 (only that page and /console/upgrade stay open).
  */
 import 'server-only'
+import { SignJWT, jwtVerify } from 'jose'
 import { and, eq, gt, inArray, isNull, or } from 'drizzle-orm'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
 import { db } from '@/server/db/client'
@@ -23,10 +30,17 @@ import {
   users,
   type RoleKey,
   type ScopeType,
+  type TenantKind,
 } from '@/server/db/schema'
 import { SESSION_COOKIE, TENANT_COOKIE, sessionCookieOptions, signSessionToken, verifySessionToken } from './jwt'
 
 export { SESSION_COOKIE, TENANT_COOKIE }
+
+/** Cookie holding the signed "view as" (perspective) token. */
+export const VIEW_AS_COOKIE = 'ft_view_as'
+export const VIEW_AS_TTL_SECONDS = 2 * 60 * 60
+/** Request header set by middleware with the page path (expired-sandbox gating). */
+export const PATHNAME_HEADER = 'x-ft-pathname'
 
 export interface SessionUser {
   userId: string
@@ -34,6 +48,12 @@ export interface SessionUser {
   name: string
   locale: 'en' | 'zh-CN'
   platformRole: 'owner' | 'partner' | null
+  /**
+   * Set while a sandbox / pilot owner is viewing the app as a sample persona:
+   * `userId` etc. are the persona's, this is who is really signed in.
+   * Absent (or null) for a normal session.
+   */
+  actingAs?: { realUserId: string; realName: string } | null
 }
 
 export interface RoleGrant {
@@ -56,6 +76,12 @@ export interface TenantCtx extends SessionUser {
     bpnl: string | null
     uscc: string | null
     limits: { products: number; passports: number; suppliers: number } | null
+    /** sandbox = self-serve demo workspace · pilot = provisioned by Aeiforo / SmartESG · customer = paying */
+    kind: TenantKind
+    /** sandbox expiry (null for pilots and customers) */
+    expiresAt: Date | null
+    /** when sample data was loaded; null = no sample data */
+    sampleDataLoadedAt: Date | null
   }
   membership: { kind: 'internal' | 'supplier' | 'third_party' | 'customer'; partyId: string | null }
   roles: RoleGrant[]
@@ -64,17 +90,139 @@ export interface TenantCtx extends SessionUser {
 // ─── Cookie writers (server actions / route handlers only) ──────────────────
 export async function setSessionCookie(userId: string): Promise<void> {
   const token = await signSessionToken(userId)
-  ;(await cookies()).set(SESSION_COOKIE, token, sessionCookieOptions())
+  const jar = await cookies()
+  jar.set(SESSION_COOKIE, token, sessionCookieOptions())
+  // A fresh sign-in never inherits someone's "view as".
+  jar.delete(VIEW_AS_COOKIE)
 }
 
 export async function clearSessionCookie(): Promise<void> {
   const jar = await cookies()
   jar.delete(SESSION_COOKIE)
   jar.delete(TENANT_COOKIE)
+  jar.delete(VIEW_AS_COOKIE)
+}
+
+// ─── Perspective ("view as") token ───────────────────────────────────────────
+export interface ViewAsClaims {
+  realUserId: string
+  personaUserId: string
+  tenantId: string
+}
+const VIEW_AS_ISSUER = 'fe-trail:view-as'
+
+function viewAsKey(): Uint8Array {
+  const s = process.env.SESSION_SECRET
+  if (!s || s.length < 32) throw new Error('SESSION_SECRET must be set (≥ 32 chars)')
+  return new TextEncoder().encode(s)
+}
+
+export async function signViewAsToken(c: ViewAsClaims): Promise<string> {
+  return new SignJWT({ persona: c.personaUserId, tenant: c.tenantId })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject(c.realUserId)
+    .setIssuer(VIEW_AS_ISSUER)
+    .setIssuedAt()
+    .setExpirationTime(`${VIEW_AS_TTL_SECONDS}s`)
+    .sign(viewAsKey())
+}
+
+export async function verifyViewAsToken(token: string | undefined | null): Promise<ViewAsClaims | null> {
+  if (!token) return null
+  try {
+    const { payload } = await jwtVerify(token, viewAsKey(), { algorithms: ['HS256'], issuer: VIEW_AS_ISSUER })
+    const realUserId = payload.sub
+    const personaUserId = payload.persona
+    const tenantId = payload.tenant
+    if (typeof realUserId !== 'string' || typeof personaUserId !== 'string' || typeof tenantId !== 'string') return null
+    return { realUserId, personaUserId, tenantId }
+  } catch {
+    return null
+  }
+}
+
+export function viewAsCookieOptions() {
+  return { ...sessionCookieOptions(), maxAge: VIEW_AS_TTL_SECONDS }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** True when the sandbox's demo period is over (pilots / customers never expire here). */
+export function isWorkspaceExpired(
+  t: { kind: TenantKind | string; expiresAt: Date | null },
+  now: number = Date.now(),
+): boolean {
+  return t.kind === 'sandbox' && !!t.expiresAt && new Date(t.expiresAt).getTime() <= now
+}
+
+/**
+ * Every "view as" rule, checked against the database:
+ *  - the real user holds org_owner or org_admin at org scope (unexpired, non-sample grant)
+ *    through an active internal membership of the tenant;
+ *  - the tenant is a sandbox or pilot, not suspended, not expired;
+ *  - the persona is an `isSample` user (≠ real user) with an active membership in that tenant.
+ * Returns the persona and real user's names, or null.
+ */
+export async function checkPerspective(
+  realUserId: string,
+  personaUserId: string,
+  tenantId: string,
+): Promise<{ persona: { id: string; email: string; name: string; locale: string }; realName: string } | null> {
+  if (!UUID.test(realUserId) || !UUID.test(personaUserId) || !UUID.test(tenantId) || realUserId === personaUserId)
+    return null
+  const now = new Date()
+  const [tenantRows, adminRows, personaRows] = await Promise.all([
+    db
+      .select({ kind: tenants.kind, status: tenants.status, expiresAt: tenants.expiresAt })
+      .from(tenants)
+      .where(eq(tenants.id, tenantId))
+      .limit(1),
+    db
+      .select({ name: users.name })
+      .from(users)
+      .innerJoin(
+        memberships,
+        and(
+          eq(memberships.userId, users.id),
+          eq(memberships.tenantId, tenantId),
+          eq(memberships.kind, 'internal'),
+          eq(memberships.status, 'active'),
+        ),
+      )
+      .innerJoin(
+        roleAssignments,
+        and(
+          eq(roleAssignments.userId, users.id),
+          eq(roleAssignments.tenantId, tenantId),
+          inArray(roleAssignments.role, ['org_owner', 'org_admin']),
+          eq(roleAssignments.scopeType, 'org'),
+          eq(roleAssignments.isSample, false),
+          or(isNull(roleAssignments.validUntil), gt(roleAssignments.validUntil, now)),
+        ),
+      )
+      .where(and(eq(users.id, realUserId), eq(users.isSample, false)))
+      .limit(1),
+    db
+      .select({ id: users.id, email: users.email, name: users.name, locale: users.locale })
+      .from(users)
+      .innerJoin(
+        memberships,
+        and(eq(memberships.userId, users.id), eq(memberships.tenantId, tenantId), eq(memberships.status, 'active')),
+      )
+      .where(and(eq(users.id, personaUserId), eq(users.isSample, true)))
+      .limit(1),
+  ])
+  const t = tenantRows[0]
+  if (!t || (t.kind !== 'sandbox' && t.kind !== 'pilot') || t.status === 'suspended') return null
+  if (isWorkspaceExpired(t, now.getTime())) return null
+  const admin = adminRows[0]
+  const persona = personaRows[0]
+  if (!admin || !persona) return null
+  return { persona, realName: admin.name }
 }
 
 // ─── Loaders (memoised per request) ──────────────────────────────────────────
-const loadSession = cache(async (): Promise<SessionUser | null> => {
+const loadRealSession = cache(async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value
   const userId = await verifySessionToken(token)
   if (!userId) return null
@@ -96,8 +244,43 @@ const loadSession = cache(async (): Promise<SessionUser | null> => {
     name: u.name,
     locale: u.locale === 'en' ? 'en' : 'zh-CN',
     platformRole: u.platformRole === 'owner' || u.platformRole === 'partner' ? u.platformRole : null,
+    actingAs: null,
   }
 })
+
+/** The active perspective for this request (re-validated), or null. */
+const loadPerspective = cache(async (): Promise<{ tenantId: string; persona: SessionUser } | null> => {
+  const token = (await cookies()).get(VIEW_AS_COOKIE)?.value
+  if (!token) return null
+  const claims = await verifyViewAsToken(token)
+  if (!claims) return null
+  const real = await loadRealSession()
+  if (!real || real.userId !== claims.realUserId) return null
+  const ok = await checkPerspective(claims.realUserId, claims.personaUserId, claims.tenantId)
+  if (!ok) return null
+  return {
+    tenantId: claims.tenantId,
+    persona: {
+      userId: ok.persona.id,
+      email: ok.persona.email,
+      name: ok.persona.name,
+      locale: ok.persona.locale === 'en' ? 'en' : 'zh-CN',
+      platformRole: null,
+      actingAs: { realUserId: real.userId, realName: real.name },
+    },
+  }
+})
+
+const loadSession = cache(async (): Promise<SessionUser | null> => {
+  const p = await loadPerspective()
+  if (p) return p.persona
+  return loadRealSession()
+})
+
+/** The person actually signed in, ignoring any "view as" perspective. */
+export async function getRealSession(): Promise<SessionUser | null> {
+  return loadRealSession()
+}
 
 const loadMemberships = cache(async (userId: string) => {
   return db
@@ -117,6 +300,9 @@ const loadMemberships = cache(async (userId: string) => {
         uscc: tenants.uscc,
         limits: tenants.limits,
         status: tenants.status,
+        kind: tenants.kind,
+        expiresAt: tenants.expiresAt,
+        sampleDataLoadedAt: tenants.sampleDataLoadedAt,
       },
       partyStatus: parties.status,
     })
@@ -190,7 +376,12 @@ async function buildCtx(user: SessionUser, kind: KindFilter): Promise<TenantCtx 
   const all = (await loadMemberships(user.userId)).filter(
     (m) => m.tenant.status !== 'suspended' && m.partyStatus !== 'suspended',
   )
-  const candidates = all.filter((m) => matchesKind(m, kind))
+  let candidates = all.filter((m) => matchesKind(m, kind))
+  // While viewing as a persona, only the perspective's tenant counts.
+  if (user.actingAs) {
+    const p = await loadPerspective()
+    candidates = candidates.filter((m) => m.tenantId === p?.tenantId)
+  }
   if (!candidates.length) return null
   let chosen: MembershipRow | undefined
   if (candidates.length > 1) {
@@ -213,6 +404,9 @@ async function buildCtx(user: SessionUser, kind: KindFilter): Promise<TenantCtx 
       bpnl: t.bpnl,
       uscc: t.uscc,
       limits: t.limits ?? null,
+      kind: t.kind === 'sandbox' || t.kind === 'customer' ? t.kind : 'pilot',
+      expiresAt: t.expiresAt ?? null,
+      sampleDataLoadedAt: t.sampleDataLoadedAt ?? null,
     },
     membership: { kind: chosen.kind, partyId: chosen.partyId },
     roles,
@@ -239,11 +433,23 @@ export async function homePathFor(user: SessionUser): Promise<'/admin' | '/conso
   return null
 }
 
-/** Internal (producer) members only. External users → /portal; platform staff without a membership → /admin. */
+/** Pages (and the actions posted to them) that stay open when a sandbox has expired. */
+const EXPIRED_ALLOWED = /^\/console\/(workspace|upgrade)(\/|$)/
+
+/**
+ * Internal (producer) members only. External users → /portal; platform staff without a membership → /admin.
+ * An expired sandbox is sent to /console/workspace?expired=1 (upgrade or delete) from everywhere else.
+ */
 export async function requireTenant(): Promise<TenantCtx> {
   const user = await requireSession()
   const ctx = await buildCtx(user, 'internal')
-  if (ctx) return ctx
+  if (ctx) {
+    if (isWorkspaceExpired(ctx.tenant)) {
+      const path = (await headers()).get(PATHNAME_HEADER) ?? ''
+      if (!EXPIRED_ALLOWED.test(path)) redirect('/console/workspace?expired=1')
+    }
+    return ctx
+  }
   if (user.platformRole) redirect('/admin')
   const external = await buildCtx(user, 'external')
   if (external) redirect('/portal')
@@ -254,7 +460,10 @@ export async function requireTenant(): Promise<TenantCtx> {
 export async function requirePortal(): Promise<TenantCtx> {
   const user = await requireSession()
   const ctx = await buildCtx(user, 'external')
-  if (ctx) return ctx
+  if (ctx) {
+    if (isWorkspaceExpired(ctx.tenant)) redirect('/login?error=no_access')
+    return ctx
+  }
   const internal = await buildCtx(user, 'internal')
   if (internal) redirect('/console')
   if (user.platformRole) redirect('/admin')

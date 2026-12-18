@@ -63,7 +63,10 @@ export default async function TenantsPage() {
                         <span className="font-mono text-[12px] text-subtle">{r.slug}</span>
                       </p>
                     </TD>
-                    <TD className="text-muted">{t(`plan.${r.plan === 'full' ? 'full' : 'trial'}`)}</TD>
+                    <TD className="text-muted">
+                      <span className="block">{t(`plan.${r.plan === 'full' ? 'full' : 'trial'}`)}</span>
+                      <span className="text-label text-subtle">{t(`workspaceKind.${r.kind}`)}</span>
+                    </TD>
                     <TD>
                       <PartnerBadge partner={r.partner} />
                     </TD>

@@ -1,1 +1,150 @@
-{}
+{
+  "eyebrow": "设置",
+  "title": "工作空间",
+  "description": "管理工作空间、示例数据及有效期。",
+  "listSeparator": "、",
+  "kind": {
+    "sandbox": "体验空间",
+    "pilot": "试点",
+    "customer": "正式版"
+  },
+  "ownerType": {
+    "organization": "企业",
+    "individual": "个人"
+  },
+  "industry": {
+    "producer": "钢铁生产商",
+    "supplier": "原材料供应商",
+    "importer": "进口商或采购方",
+    "verifier": "核查或检测机构",
+    "other": "其他"
+  },
+  "overview": {
+    "title": "概览",
+    "type": "类型",
+    "ownerType": "使用方",
+    "industry": "价值链角色",
+    "owner": "所有者",
+    "created": "创建时间",
+    "id": "空间 ID",
+    "daysLeft": "{days, plural, =0 {今天到期} other {剩余 # 天}}",
+    "expiredOn": "该空间已到期",
+    "expiresAt": "{date} 到期"
+  },
+  "expired": {
+    "title": "体验空间已到期",
+    "body": "数据暂时保留，但无法修改。升级正式版即可继续使用，也可以删除该空间。",
+    "upgrade": "升级正式版"
+  },
+  "upgrade": {
+    "cta": "升级正式版",
+    "title": "准备好使用真实数据了吗？",
+    "body": "正式版为您的企业提供独立隔离的专属环境。",
+    "points": {
+      "data": "保留在此设置的全部内容",
+      "team": "更高的产品、供应商和护照额度",
+      "support": "专人协助上线与支持"
+    }
+  },
+  "sample": {
+    "title": "示例数据",
+    "description": "虚构钢厂及其供应商、数据和护照，全程标注为示例。",
+    "statusLoaded": "已加载",
+    "statusEmpty": "未加载",
+    "loadedAt": "{date} 加载",
+    "counts": {
+      "products": "产品",
+      "parties": "合作方",
+      "passports": "护照",
+      "dataPoints": "数据点"
+    },
+    "emptyHint": "加载示例钢厂，用贴近真实的数据体验全部功能，约需数秒。",
+    "fictional": "示例中的企业、人员和编号均为虚构。清空示例数据不影响您自建的内容。",
+    "failedNotice": "空间已创建，但示例数据加载失败，请在下方重试。",
+    "load": "加载示例数据",
+    "loading": "正在加载…",
+    "loaded": "已加载示例数据",
+    "clear": "清空示例数据",
+    "clearTitle": "确认清空示例数据？",
+    "clearDescription": "将删除虚构钢厂及其供应商、体验角色和护照。",
+    "clearBody": "您自建的内容会保留。已发布的示例护照将无法再打开。之后可重新加载示例数据。",
+    "clearConfirm": "清空示例数据",
+    "cleared": "已清空示例数据"
+  },
+  "personas": {
+    "title": "切换视角",
+    "description": "以同事、供应商、检测机构或客户的身份查看平台。切换期间的操作将记录在该角色名下。",
+    "viewAs": "以此身份查看",
+    "switchFailed": "切换失败，请重试",
+    "empty": "加载示例数据后，可在此切换体验角色。",
+    "notAllowed": "仅空间所有者和管理员可切换视角。",
+    "side": {
+      "internal": "内部",
+      "supplier": "供应商",
+      "third_party": "第三方",
+      "customer": "客户"
+    }
+  },
+  "danger": {
+    "title": "危险操作",
+    "description": "以下操作无法撤销。",
+    "reset": "重置工作空间",
+    "resetHint": "删除全部数据、成员和示例数据，保留所有者和操作日志。",
+    "resetTitle": "确认重置工作空间？",
+    "resetBody": "所有产品、供应商、数据、护照及受邀成员将被永久删除，空间所有者和操作日志会保留。",
+    "resetConfirm": "重置工作空间",
+    "resetDone": "已重置工作空间",
+    "delete": "删除工作空间",
+    "deleteHint": "永久删除该空间及其中全部内容。",
+    "deleteTitle": "确认删除工作空间？",
+    "deleteBody": "该空间及其全部数据将被永久删除。如果这是您唯一的空间，账号也会一并删除。",
+    "deleteConfirm": "删除工作空间",
+    "typeToConfirm": "输入 {slug} 以确认"
+  },
+  "inside": {
+    "title": "示例数据包含",
+    "producer": "虚构钢厂，含 3 个生产基地",
+    "suppliers": "两级共 7 家供应商，以及检测机构和核查机构",
+    "products": "热轧卷、镀锌卷和螺纹钢",
+    "passports": "4 份处于不同阶段的护照",
+    "tasks": "覆盖各状态的填报任务，含 1 条已驳回"
+  },
+  "errors": {
+    "generic": "操作失败，请重试",
+    "forbidden": "您没有执行此操作的权限",
+    "not_demo": "仅体验空间和试点空间支持此操作",
+    "not_sandbox": "仅体验空间支持此操作",
+    "expired": "该空间已到期",
+    "already_loaded": "示例数据已加载",
+    "not_loaded": "没有可清空的示例数据",
+    "confirm_mismatch": "输入的空间 ID 不匹配",
+    "email_taken": "该邮箱已注册"
+  },
+  "provision": {
+    "button": "开通工作空间",
+    "title": "开通工作空间",
+    "description": "将为 {email} 生成所有者邀请。",
+    "kindLabel": "空间类型",
+    "kind": {
+      "pilot": {
+        "title": "试点",
+        "body": "引导式评估，按试用额度使用 90 天。"
+      },
+      "sandbox": {
+        "title": "体验空间",
+        "body": "与自助注册一致，30 天后到期。"
+      }
+    },
+    "loadSample": "加载示例数据",
+    "loadSampleHint": "加载虚构钢厂，所有者登录后即可体验，之后可清空。",
+    "confirm": "开通",
+    "provisioning": "正在开通…",
+    "provisioningWithSample": "正在开通并加载示例数据…",
+    "done": "已开通工作空间",
+    "doneWithSample": "已开通工作空间并加载示例数据",
+    "doneSampleFailed": "已开通工作空间，但示例数据加载失败",
+    "inviteLabel": "所有者邀请链接",
+    "inviteHint": "请将链接发送给所有者，链接仅显示一次。",
+    "copy": "复制链接"
+  }
+}

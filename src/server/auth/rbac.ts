@@ -35,12 +35,14 @@ export type RbacCtx = Pick<TenantCtx, 'roles' | 'platformRole'> & Partial<Pick<T
 
 export const READ_PERMISSIONS: readonly Permission[] = ['audit.read', 'compliance.view']
 
-function roleHas(grant: RoleGrant, permission: Permission): boolean {
+/** Does the grant's role bundle `permission`? (Exported for the access explainer — same predicate `can()` uses.) */
+export function roleHas(grant: RoleGrant, permission: Permission): boolean {
   const def = ROLE_BY_KEY[grant.role]
   return Boolean(def && def.permissions.includes(permission))
 }
 
-function grantCovers(grant: RoleGrant, scope: Scope | undefined): boolean {
+/** Does the grant's scope cover `scope`? (Exported for the access explainer — same predicate `can()` uses.) */
+export function grantCovers(grant: RoleGrant, scope: Scope | undefined): boolean {
   if (grant.scopeType === 'org') return true
   if (!scope) return true // "anywhere"
   if (scope.type === 'org') return false
@@ -93,4 +95,12 @@ export function scopedProductIds(ctx: RbacCtx, permission: Permission): 'all' | 
     if (g.productId) ids.add(g.productId)
   }
   return [...ids]
+}
+
+/** Grants still in force at `now` (no expiry, or expiry in the future) — the filter session.ts applies before `can()`. */
+export function activeGrants<G extends { validUntil?: Date | null }>(
+  grants: readonly G[],
+  now: Date = new Date(),
+): G[] {
+  return grants.filter((g) => !g.validUntil || g.validUntil.getTime() > now.getTime())
 }

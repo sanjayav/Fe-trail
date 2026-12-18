@@ -30,6 +30,8 @@ import { appendAudit } from '@/server/services/audit'
 import { recordPlatformEvent } from '@/server/services/platform-events'
 import { TRIAL_DAYS, TRIAL_LIMITS, isFreeMail } from '@/server/services/leads'
 import { APP_TIME_ZONE } from '@/lib/datetime'
+import { loadSampleData } from '@/server/demo/sample-data'
+import { SANDBOX_DAYS, SANDBOX_LIMITS } from '@/server/services/sandbox'
 
 export const PARTNER_KEY = 'smartesg'
 export const LEAD_STATUSES: readonly LeadStatus[] = [
@@ -420,6 +422,23 @@ const hasCjk = (s: string) => /[㐀-鿿]/.test(s)
 const asLocale = (v: string | null | undefined): Locale => (v === 'en' ? 'en' : 'zh-CN')
 
 export async function provisionTrialTenant(user: SessionUser, leadId: string) {
+  const res = await provisionWorkspace(user, leadId, { kind: 'pilot', loadSample: false })
+  return { tenantId: res.tenantId, slug: res.slug, inviteUrl: res.inviteUrl }
+}
+
+export interface ProvisionWorkspaceOptions {
+  /** pilot = provisioned evaluation (TRIAL_DAYS) · sandbox = self-serve style demo that expires after SANDBOX_DAYS */
+  kind: 'pilot' | 'sandbox'
+  /** load the fictional sample dataset straight after provisioning */
+  loadSample: boolean
+}
+
+/**
+ * Provision a pilot or sandbox workspace for a lead: tenant + org-owner invitation,
+ * optionally followed by the fictional sample dataset (personas get unusable passwords).
+ * A failed sample load does not roll back the tenant; `sampleError` reports it.
+ */
+export async function provisionWorkspace(user: SessionUser, leadId: string, opts: ProvisionWorkspaceOptions) {
   const s = scopeOf(user)
   const lead = await loadScopedLead(s, leadId)
   if (!lead) throw new Error('not_found')
@@ -427,7 +446,9 @@ export async function provisionTrialTenant(user: SessionUser, leadId: string) {
 
   const locale = asLocale(lead.locale)
   const slug = await uniqueSlug(lead.company)
-  const trialEndsAt = new Date(Date.now() + TRIAL_DAYS * DAY)
+  const isSandbox = opts.kind === 'sandbox'
+  const trialEndsAt = new Date(Date.now() + (isSandbox ? SANDBOX_DAYS : TRIAL_DAYS) * DAY)
+  const expiresAt = isSandbox ? trialEndsAt : null
   // Partner staff can only provision into their own partner channel.
   const partner = s.partner ?? lead.partner ?? null
 
@@ -450,9 +471,11 @@ export async function provisionTrialTenant(user: SessionUser, leadId: string) {
         plan: 'trial',
         status: 'active',
         trialEndsAt,
-        limits: { ...TRIAL_LIMITS },
+        limits: isSandbox ? { ...SANDBOX_LIMITS } : { ...TRIAL_LIMITS },
         partner,
         defaultLocale: locale,
+        kind: opts.kind,
+        expiresAt,
       })
       .returning({ id: tenants.id, slug: tenants.slug })
     if (!tenant) throw new Error('tenant insert failed')
@@ -488,6 +511,7 @@ export async function provisionTrialTenant(user: SessionUser, leadId: string) {
         data: {
           leadId: lead.id,
           plan: 'trial',
+          kind: opts.kind,
           trialEndsAt: trialEndsAt.toISOString(),
           partner,
           ownerEmail: lead.email,
@@ -502,8 +526,8 @@ export async function provisionTrialTenant(user: SessionUser, leadId: string) {
     tenantId: tenant.id,
     actorUserId: user.userId,
     type: 'tenant.provisioned',
-    summary: `${lead.company}: trial tenant provisioned (${tenant.slug})`,
-    data: { leadId: lead.id, partner, slug: tenant.slug, ownerEmail: lead.email },
+    summary: `${lead.company}: ${opts.kind} workspace provisioned (${tenant.slug})`,
+    data: { leadId: lead.id, partner, slug: tenant.slug, ownerEmail: lead.email, kind: opts.kind },
   })
   await recordPlatformEvent({
     tenantId: tenant.id,
@@ -512,7 +536,19 @@ export async function provisionTrialTenant(user: SessionUser, leadId: string) {
     summary: `${lead.company}: ${lead.status} → trial_provisioned`,
     data: { leadId: lead.id, partner, from: lead.status, to: 'trial_provisioned' },
   })
-  return { tenantId: tenant.id, slug: tenant.slug, inviteUrl: invite.url }
+
+  let sample: { ms: number; passports: number } | null = null
+  let sampleError = false
+  if (opts.loadSample) {
+    try {
+      const r = await loadSampleData({ tenantId: tenant.id, ownerUserId: null, actorUserId: user.userId, locale })
+      sample = { ms: r.ms, passports: r.passports.length }
+    } catch (err) {
+      console.error('[admin] sample data load failed', err)
+      sampleError = true
+    }
+  }
+  return { tenantId: tenant.id, slug: tenant.slug, inviteUrl: invite.url, kind: opts.kind, sample, sampleError }
 }
 
 /** Issue a fresh org-owner invitation for an already provisioned lead. */
@@ -579,6 +615,7 @@ export async function listTenants(user: SessionUser) {
       name: tenants.name,
       nameZh: tenants.nameZh,
       plan: tenants.plan,
+      kind: tenants.kind,
       status: tenants.status,
       partner: tenants.partner,
       country: tenants.country,

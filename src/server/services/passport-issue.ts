@@ -47,13 +47,13 @@ import {
   type PassportSupplyParty,
   type PassportTrailStep,
 } from '@/domain/passport-body'
-import { resolveAttributes } from '@/server/services/datapoints'
+import { resolveAttributesMany, type ResolvedValue } from '@/server/services/datapoints'
 import { appendAudit } from '@/server/services/audit'
 import { canonicalize, issuerDid, sha256Hex, signBody } from '@/server/trust/sign'
 
 type TraceUnitRow = typeof traceUnits.$inferSelect
 type SiteRow = typeof sites.$inferSelect
-type ResolvedMap = Awaited<ReturnType<typeof resolveAttributes>>
+type ResolvedMap = Record<string, ResolvedValue>
 
 // ─── Trace chain ─────────────────────────────────────────────────────────────
 
@@ -143,24 +143,26 @@ export interface ResolvedPassportData {
  */
 export async function resolvePassportData(subject: PassportSubject): Promise<ResolvedPassportData> {
   const { tenantId, productId, dataSetVersion, traceUnitId } = subject
-  const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tenantId)).limit(1)
+  // Independent lookups run together; the steps need the map.
+  const [[tenant], [product], chain, [map]] = await Promise.all([
+    db.select().from(tenants).where(eq(tenants.id, tenantId)).limit(1),
+    db
+      .select()
+      .from(products)
+      .where(and(eq(products.tenantId, tenantId), eq(products.id, productId)))
+      .limit(1),
+    loadTraceChain(tenantId, traceUnitId),
+    // Latest active process map for the product (steps + their sites).
+    db
+      .select()
+      .from(processMaps)
+      .where(and(eq(processMaps.tenantId, tenantId), eq(processMaps.productId, productId)))
+      .orderBy(desc(processMaps.version))
+      .limit(1),
+  ])
   if (!tenant) throw new Error('tenant_not_found')
-  const [product] = await db
-    .select()
-    .from(products)
-    .where(and(eq(products.tenantId, tenantId), eq(products.id, productId)))
-    .limit(1)
   if (!product) throw new Error('product_not_found')
 
-  const chain = await loadTraceChain(tenantId, traceUnitId)
-
-  // Latest active process map for the product (steps + their sites).
-  const [map] = await db
-    .select()
-    .from(processMaps)
-    .where(and(eq(processMaps.tenantId, tenantId), eq(processMaps.productId, productId)))
-    .orderBy(desc(processMaps.version))
-    .limit(1)
   const steps = map
     ? await db
         .select()
@@ -175,38 +177,48 @@ export async function resolvePassportData(subject: PassportSubject): Promise<Res
 
   // Parties that own steps, plus their sub-suppliers (tier n+1).
   const ownerPartyIds = [...new Set(steps.map((s) => s.ownerPartyId).filter((x): x is string => !!x))]
-  let partyIds: string[] = ownerPartyIds
+  const [partyRows, siteRows] = await Promise.all([
+    ownerPartyIds.length > 0
+      ? db
+          .select({ id: parties.id })
+          .from(parties)
+          .where(and(eq(parties.tenantId, tenantId), inArray(parties.parentPartyId, ownerPartyIds)))
+      : db
+          .select({ id: parties.id })
+          .from(parties)
+          .where(and(eq(parties.tenantId, tenantId), inArray(parties.kind, ['supplier', 'third_party']))),
+    siteIds.size
+      ? db
+          .select()
+          .from(sites)
+          .where(and(eq(sites.tenantId, tenantId), inArray(sites.id, [...siteIds])))
+      : Promise.resolve([]),
+  ])
+  let partyIds: string[]
   let chainPartyIds: string[] = []
   if (ownerPartyIds.length > 0) {
-    const children = await db
-      .select({ id: parties.id })
-      .from(parties)
-      .where(and(eq(parties.tenantId, tenantId), inArray(parties.parentPartyId, ownerPartyIds)))
-    partyIds = [...new Set([...ownerPartyIds, ...children.map((c) => c.id)])]
+    partyIds = [...new Set([...ownerPartyIds, ...partyRows.map((c) => c.id)])]
     chainPartyIds = partyIds
   } else {
-    const all = await db
-      .select({ id: parties.id })
-      .from(parties)
-      .where(and(eq(parties.tenantId, tenantId), inArray(parties.kind, ['supplier', 'third_party'])))
-    partyIds = all.map((p) => p.id)
+    partyIds = partyRows.map((p) => p.id)
   }
-
-  const siteRows = siteIds.size
-    ? await db
-        .select()
-        .from(sites)
-        .where(and(eq(sites.tenantId, tenantId), inArray(sites.id, [...siteIds])))
-    : []
   const siteById = new Map(siteRows.map((s) => [s.id, s]))
 
-  const resolved = await resolveAttributes(tenantId, {
-    passportId: subject.passportId ?? undefined,
-    traceUnitId: traceUnitId ?? undefined,
-    productId,
-    siteIds: [...siteIds],
-    partyIds,
-  })
+  // Reuse the chain already loaded (it is complete when shorter than its depth cap).
+  const chains = traceUnitId && chain.length < 8 ? new Map([[traceUnitId, chain]]) : undefined
+  const [resolved = {}] = await resolveAttributesMany(
+    tenantId,
+    [
+      {
+        passportId: subject.passportId ?? undefined,
+        traceUnitId: traceUnitId ?? undefined,
+        productId,
+        siteIds: [...siteIds],
+        partyIds,
+      },
+    ],
+    { chains },
+  )
 
   const unit = chain[0] ?? null
   const heat = chain.find((u) => u.kind === 'heat') ?? null
@@ -570,6 +582,10 @@ export interface IssuePassportVersionInput {
    * concurrent suspend / revoke can't be overwritten by this publish (TOCTOU).
    */
   expectedStates?: PassportState[]
+  /** Sample-data loader only: flag the version + event rows `isSample` so "clear sample data" removes them. */
+  isSample?: boolean
+  /** Sample-data loader only: back-date the issue (body `issuedAt`, version / event `createdAt`, `publishedAt`). */
+  issuedAt?: Date
 }
 
 /**
@@ -581,6 +597,7 @@ export async function issuePassportVersion(
   input: IssuePassportVersionInput,
 ): Promise<{ version: number; bodySha256: string }> {
   const { tenantId, passportId, actorUserId, changeReason, expectedStates } = input
+  const isSample = input.isSample ?? false
 
   return db.transaction(async (tx) => {
     const [locked] = await tx
@@ -609,7 +626,7 @@ export async function issuePassportVersion(
             .limit(1)
         : []
 
-    const now = new Date()
+    const now = input.issuedAt ?? new Date()
     const body = await buildPassportBody({
       tenantId,
       passportId,
@@ -633,6 +650,8 @@ export async function issuePassportVersion(
       keyId: signed.keyId,
       changeReason,
       createdBy: actorUserId,
+      isSample,
+      ...(input.issuedAt ? { createdAt: now } : {}),
     })
 
     await tx
@@ -652,6 +671,8 @@ export async function issuePassportVersion(
       toState: 'published',
       actorUserId,
       note: changeReason ?? `v${version}`,
+      isSample,
+      ...(input.issuedAt ? { createdAt: now } : {}),
     })
 
     await appendAudit({

@@ -1,1 +1,218 @@
-{}
+{
+  "banner": {
+    "label": "Demo workspace",
+    "title": "Demo workspace",
+    "daysLeft": "{days, plural, =0 {Expires today} one {# day left} other {# days left}}",
+    "expired": "Expired",
+    "sampleLoaded": "Contains fictional sample data",
+    "noSample": "No sample data",
+    "clear": "Clear sample data",
+    "load": "Load sample data",
+    "upgradeOrDelete": "Upgrade or delete",
+    "settings": "Workspace settings"
+  },
+  "signup": {
+    "meta": {
+      "title": "Create a free demo workspace",
+      "description": "Explore steel Digital Product Passports with your own 30-day demo workspace. Load a fictional steel mill in one click, or start blank."
+    },
+    "badge": "Free demo workspace",
+    "via": "Via {partner}",
+    "eyebrow": "Fe Trail · Steel Digital Product Passports",
+    "headline": "Your own steel passport workspace, ready in a minute",
+    "lede": "Trace a coil from ore to customer, collect supplier data and publish signed passports. Everything stays in a workspace that only you and the people you invite can see.",
+    "points": {
+      "own": {
+        "title": "A private workspace",
+        "body": "Your data sits in its own isolated workspace. Invite colleagues or keep it to yourself."
+      },
+      "mill": {
+        "title": "A complete sample mill",
+        "body": "Load a fictional mill with suppliers, process routes, data reviews and published passports."
+      },
+      "viewAs": {
+        "title": "See every side",
+        "body": "Switch to a supplier, lab or EU importer persona and see exactly what they see."
+      },
+      "clear": {
+        "title": "Clear it when you're ready",
+        "body": "Remove the sample data in one click and keep everything you created yourself."
+      }
+    },
+    "chips": {
+      "days": "{days} days free",
+      "free": "No card required",
+      "install": "Nothing to install"
+    },
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "deletedNotice": "Your demo workspace and its data have been deleted.",
+    "signedInAs": "You're signed in as {email}.",
+    "goToConsole": "Go to your console",
+    "credit": {
+      "poweredBy": "Powered by",
+      "partnership": "In partnership with",
+      "fictional": "Sample data shows a fictional mill. Any resemblance to real companies is coincidental."
+    },
+    "steps": {
+      "label": "Sign-up progress",
+      "1": "Account",
+      "2": "Workspace",
+      "3": "Sample data"
+    },
+    "account": {
+      "title": "Create your account",
+      "description": "Your demo workspace is free for {days} days. You can upgrade or delete it at any time."
+    },
+    "fields": {
+      "name": "Full name",
+      "email": "Work email",
+      "password": "Password",
+      "language": "Language",
+      "company": "Organisation name",
+      "companyZh": "Chinese name",
+      "country": "Country or region",
+      "teamSize": "Team size",
+      "industryRole": "Your role in the steel value chain",
+      "contactConsent": "Fe Trail and its partners may contact me about this demo"
+    },
+    "placeholders": {
+      "name": "e.g. Alex Chen",
+      "email": "you@company.com",
+      "company": "e.g. Example Steel Co., Ltd.",
+      "companyZh": "e.g. 示例钢铁有限公司",
+      "select": "Select…"
+    },
+    "hints": {
+      "password": "At least 10 characters",
+      "language": "You can switch language at any time"
+    },
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "emailTakenHint": "This email already has an account.",
+    "optional": "Optional",
+    "countryGroups": {
+      "china": "China",
+      "eu": "European Union",
+      "other": "Other"
+    },
+    "teamSize": {
+      "1_10": "1–10",
+      "11_50": "11–50",
+      "51_200": "51–200",
+      "201_1000": "201–1,000",
+      "gt_1000": "More than 1,000"
+    },
+    "industry": {
+      "producer": "Steel producer",
+      "supplier": "Raw material supplier",
+      "importer": "Importer or buyer",
+      "verifier": "Verifier or lab",
+      "other": "Other"
+    },
+    "explore": {
+      "title": "Who is this workspace for?",
+      "description": "This sets up the workspace name and suggestions. You can change it later.",
+      "organization": {
+        "title": "My organisation",
+        "body": "Explore with your company's name, country and role."
+      },
+      "individual": {
+        "title": "Just me",
+        "body": "A personal workspace to look around. No company details needed.",
+        "previewLabel": "Workspace name",
+        "previewEmpty": "Enter your name in step 1 to preview"
+      }
+    },
+    "sample": {
+      "title": "How would you like to start?",
+      "description": "Sample data is fictional and clearly marked. Clear it at any time.",
+      "recommended": "Recommended",
+      "pick": "Choose an option above to create your workspace",
+      "fictionalNote": "The sample mill, its suppliers and people are fictional. It takes a few seconds to set up.",
+      "yes": {
+        "title": "Load a sample steel mill",
+        "body": "Three products, a supplier network, data under review and two published passports.",
+        "pending": "Creating your workspace and sample data…"
+      },
+      "no": {
+        "title": "Start with a blank workspace",
+        "body": "Add your own products and suppliers from scratch.",
+        "pending": "Creating your workspace…"
+      }
+    },
+    "back": "Back",
+    "next": "Continue",
+    "noCard": "No card required",
+    "honeypot": "Leave this field empty",
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "tooFast": "That was very quick. Please check the form and submit again.",
+      "checkFields": "Please check the highlighted fields.",
+      "emailTaken": "An account with this email already exists.",
+      "rateLimited": "Too many sign-ups from this network. Please try again later.",
+      "required": "Required",
+      "nameRequired": "Enter your name",
+      "invalidEmail": "Enter a valid email address",
+      "passwordTooShort": "Use at least 10 characters",
+      "tooLong": "Too long",
+      "ownerTypeRequired": "Choose who this workspace is for",
+      "companyRequired": "Enter your organisation's name",
+      "countryRequired": "Choose a country or region",
+      "industryRequired": "Choose your role"
+    }
+  },
+  "welcome": {
+    "metaTitle": "Welcome",
+    "eyebrow": "Your workspace is ready",
+    "title": "Welcome, {name}",
+    "lede": "{workspace} is empty for now. Load the sample mill to see Fe Trail end to end, or start with your own data.",
+    "load": "Load sample data",
+    "loading": "Loading sample data…",
+    "sample": {
+      "title": "Explore with sample data",
+      "description": "The fastest way to see how passports come together.",
+      "points": {
+        "mill": "A fictional mill with three works and three steel products",
+        "suppliers": "Pellet, alloy, scrap and coal suppliers, a test lab and an EU importer",
+        "passports": "Two published passports, one in review and one draft",
+        "personas": "Six personas you can view the platform as"
+      },
+      "note": "Takes a few seconds. Clear it any time from Workspace settings."
+    },
+    "blank": {
+      "title": "Start blank",
+      "description": "Set up your own products, suppliers and team.",
+      "points": {
+        "products": "Create product families and process routes",
+        "suppliers": "Invite suppliers to provide their data",
+        "team": "Invite colleagues and assign roles"
+      },
+      "cta": "Go to the console",
+      "note": "You can still load sample data later."
+    },
+    "try": {
+      "title": "Things to try",
+      "map": {
+        "title": "Trace a coil",
+        "body": "Follow a coil back through slab, heat and raw materials."
+      },
+      "review": {
+        "title": "Review supplier data",
+        "body": "Accept or reject submitted values with evidence attached."
+      },
+      "passport": {
+        "title": "Publish a passport",
+        "body": "Issue a signed passport from approved data."
+      },
+      "scan": {
+        "title": "Open the public page",
+        "body": "See what a buyer sees when they scan the QR code."
+      },
+      "viewAs": {
+        "title": "View as a supplier",
+        "body": "Switch persona to see the supplier portal."
+      }
+    }
+  }
+}

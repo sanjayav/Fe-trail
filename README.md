@@ -14,7 +14,7 @@ Requirements: Node 20.18+ and pnpm 9.
 pnpm install
 cp .env.example .env.local     # fill in the values
 pnpm db:push                   # apply the schema
-pnpm db:seed                   # demo tenant: Huagang Steel 华钢 (fictional)
+pnpm db:seed                   # demo workspace: Aeiforo Steel 艾弗罗钢铁 (fictional)
 pnpm dev                       # http://localhost:3100
 ```
 

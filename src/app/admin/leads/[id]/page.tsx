@@ -7,13 +7,8 @@ import { pick } from '@/lib/i18n-text'
 import { requirePlatform } from '@/server/auth/session'
 import { getLead } from '@/server/services/admin'
 import { ActivityFeed, DefinitionList, PartnerBadge, PartnerBanner, TrialBadge } from '../../_components/admin-ui'
-import {
-  LeadNoteForm,
-  LeadOwnerSelect,
-  LeadStatusSelect,
-  ProvisionTrialButton,
-  ReissueInviteButton,
-} from '../../_components/client'
+import { LeadNoteForm, LeadOwnerSelect, LeadStatusSelect, ReissueInviteButton } from '../../_components/client'
+import { ProvisionWorkspaceButton } from './provision-workspace'
 
 const PRODUCT_KEYS = new Set(['hr_coil', 'cr_coil', 'coated', 'plate', 'rebar_long', 'wire_rod', 'sections', 'other'])
 
@@ -239,7 +234,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             >
               <div className="flex flex-col gap-3">
                 <p className="text-caption text-muted tabular-nums">{t('lead.provision.limits')}</p>
-                <ProvisionTrialButton leadId={lead.id} email={lead.email} />
+                <ProvisionWorkspaceButton leadId={lead.id} email={lead.email} />
               </div>
             </Card>
           )}

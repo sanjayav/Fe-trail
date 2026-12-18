@@ -204,43 +204,38 @@ Layouts pass the context to them.
 - `src/domain/datasets.ts`: `ATTRIBUTES`, `ATTRIBUTE_BY_KEY`, `DATA_SETS` (1.0 / 1.5 / 2.0), `GROUP_LABELS`, `performanceClass(pcf)`.
 - `src/domain/process-templates.ts`: `ROUTE_TEMPLATES`, `OPTIONAL_STEPS`, `ROUTE_LABELS`.
 
-## Demo tenant (seeded by `pnpm db:seed`)
+## Demo data
 
-**Tenant**
+All demo data is **fictional**. Never use a real steel producer, supplier, lab, certifier or customer name, and never real certificate or EPD numbers.
 
-- **Huagang Steel 华钢钢铁有限公司** (fictional), slug `huagang`, plan `trial`, partner `smartesg`.
-- Locale `zh-CN`. A valid USCC, and a BPNL minted with the fixed rule.
+### Pilot workspace (seeded by `pnpm db:seed`, additive and idempotent)
+
+- **Aeiforo Steel Co., Ltd. · 艾弗罗钢铁有限公司**, slug `aeiforo-steel`, kind `pilot`, partner `smartesg`, locale `zh-CN`.
+- Loaded with the shared sample world from `src/server/demo/sample-data.ts`.
 
 **Users**: tenant demo users share `FeTrail-Demo-2026!`; platform staff (`admin@aeiforo.demo`, `partner@smartesg.demo`) use the secret `PLATFORM_PASSWORD`. The login page lists demo users only when `FE_TRAIL_SHOW_DEMO=1`.
 
-| Email                   | Role                                                |
-| ----------------------- | --------------------------------------------------- |
-| `owner@huagang.demo`    | org_owner                                           |
-| `product@huagang.demo`  | product_admin for HR coil                           |
-| `steward@huagang.demo`  | data_steward for suppliers                          |
-| `reviewer@huagang.demo` | reviewer + publisher                                |
-| `supplier@pellet.demo`  | supplier_admin of the pellet supplier               |
-| `mine@ore.demo`         | supplier_admin of the sub-supplier mine, tier 2     |
-| `alloy@ferro.demo`      | supplier_admin of the precursor ferroalloy supplier |
-| `lab@sgs.demo`          | lab                                                 |
-| `importer@eu.demo`      | customer_viewer                                     |
-| `admin@aeiforo.demo`    | platformRole owner                                  |
-| `partner@smartesg.demo` | platformRole partner                                |
+| Email                         | Role                                       |
+| ----------------------------- | ------------------------------------------ |
+| `owner@aeiforo-steel.demo`    | org_owner                                  |
+| `product@aeiforo-steel.demo`  | product_admin                              |
+| `reviewer@aeiforo-steel.demo` | reviewer                                   |
+| `supplier@aeiforo-steel.demo` | supplier_admin, tier-1 pellet supplier     |
+| `mine@aeiforo-steel.demo`     | supplier_admin, tier-2 mine (sub-supplier) |
+| `lab@aeiforo-steel.demo`      | lab                                        |
+| `importer@aeiforo-steel.demo` | customer_viewer, EU importer               |
+| `admin@aeiforo.demo`          | platformRole owner                         |
+| `partner@smartesg.demo`       | platformRole partner                       |
 
-**Products**:
+**Sample world**: producer sites "Aeiforo Works · 艾弗罗基地", a tiered supplier network, a lab, a verifier and an EU customer (all invented); 3 products, process maps, heats → slabs → coils with provenance-tracked data points, tasks in every state, 2 published signed passports (`FT-AEI-H263K1187-05523`, `-05524`), 1 in review, 1 draft, scans and a brand theme.
 
-- HR coil S355JR / Q355B (BF-BOF, CN 7208, data set 1.5)
-- HDG coil DX51D+Z (BF-BOF, CN 7210, data set 2.0)
-- Rebar HRB400E / B500B (scrap-EAF, CN 7214, data set 1.0)
+### Workspaces, sample data and "view as"
 
-**Master data, process and production**
-
-- Sites, materials, certificates and process maps.
-- Open and submitted tasks.
-- Data points with provenance.
-- 3 heats with slabs and coils.
-
-**Passports**: 2 published (signed), 1 in review, 1 draft. Brand theme set. 4 leads.
+- `tenants.kind`: `sandbox` (self-serve via `/signup`, 30 days), `pilot` (provisioned by platform staff), `customer`.
+- Every row written by `loadSampleData` has `is_sample = true`; `clearSampleData` deletes exactly those rows. `resetWorkspace` (sandbox only) keeps the owners, the tenant row and the audit chain.
+- Sample personas have undeliverable `@sample.fetrail.invalid` emails and unusable passwords.
+- "View as" (`src/server/auth/perspective.ts`): only an org_owner/org_admin of a sandbox or pilot workspace may act as an `is_sample` persona of the same workspace. The `ft_view_as` cookie is signed, lasts 2 h and is re-validated on every request; switch and exit are audited.
+- `pnpm db:remove-tenant <slug>` prints what it would delete; it deletes only with `--confirm`.
 
 ## Data model conventions
 

@@ -1,1 +1,218 @@
-{}
+{
+  "banner": {
+    "label": "体验空间",
+    "title": "体验空间",
+    "daysLeft": "{days, plural, =0 {今天到期} other {剩余 # 天}}",
+    "expired": "已到期",
+    "sampleLoaded": "含虚构示例数据",
+    "noSample": "无示例数据",
+    "clear": "清空示例数据",
+    "load": "加载示例数据",
+    "upgradeOrDelete": "升级或删除",
+    "settings": "空间设置"
+  },
+  "signup": {
+    "meta": {
+      "title": "免费创建体验空间",
+      "description": "开通专属的 30 天体验空间，体验钢铁数字产品护照。一键加载虚构钢厂示例数据，或从空白开始。"
+    },
+    "badge": "免费体验空间",
+    "via": "由 {partner} 推荐",
+    "eyebrow": "Fe Trail · 钢铁数字产品护照",
+    "headline": "一分钟开通专属钢铁护照体验空间",
+    "lede": "从矿石到客户追溯每一卷钢材，收集供应商数据，发布已签名的数字产品护照。所有数据都保存在专属空间中，仅您和受邀成员可见。",
+    "points": {
+      "own": {
+        "title": "专属空间",
+        "body": "数据存放在独立隔离的空间中。可邀请同事协作，也可独自使用。"
+      },
+      "mill": {
+        "title": "完整的示例钢厂",
+        "body": "一键加载虚构钢厂，含供应商、工艺路线、数据审核和已发布护照。"
+      },
+      "viewAs": {
+        "title": "多视角体验",
+        "body": "切换为供应商、检测机构或欧盟进口商视角，查看他们看到的内容。"
+      },
+      "clear": {
+        "title": "随时清空",
+        "body": "一键清空示例数据，自建内容完整保留。"
+      }
+    },
+    "chips": {
+      "days": "免费试用 {days} 天",
+      "free": "无需绑定银行卡",
+      "install": "无需安装"
+    },
+    "haveAccount": "已有账号？",
+    "signIn": "登录",
+    "deletedNotice": "体验空间及其数据已删除",
+    "signedInAs": "当前登录账号：{email}",
+    "goToConsole": "进入控制台",
+    "credit": {
+      "poweredBy": "技术支持",
+      "partnership": "合作伙伴",
+      "fictional": "示例数据中的钢厂均为虚构，如有雷同纯属巧合"
+    },
+    "steps": {
+      "1": "账号",
+      "2": "空间",
+      "3": "示例数据",
+      "label": "注册进度"
+    },
+    "account": {
+      "title": "创建账号",
+      "description": "体验空间可免费使用 {days} 天，期间可随时升级正式版或删除。"
+    },
+    "fields": {
+      "name": "姓名",
+      "email": "工作邮箱",
+      "password": "密码",
+      "language": "界面语言",
+      "company": "企业名称",
+      "companyZh": "中文名称",
+      "country": "国家或地区",
+      "teamSize": "团队规模",
+      "industryRole": "您在钢铁价值链中的角色",
+      "contactConsent": "同意 Fe Trail 及其合作伙伴就本次体验与我联系"
+    },
+    "placeholders": {
+      "name": "例如：陈明",
+      "email": "name@company.com",
+      "company": "例如：Example Steel Co., Ltd.",
+      "companyZh": "例如：示例钢铁有限公司",
+      "select": "请选择"
+    },
+    "hints": {
+      "password": "至少 10 个字符",
+      "language": "可随时切换"
+    },
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
+    "emailTakenHint": "该邮箱已注册。",
+    "optional": "选填",
+    "countryGroups": {
+      "china": "中国",
+      "eu": "欧盟",
+      "other": "其他"
+    },
+    "teamSize": {
+      "1_10": "1–10 人",
+      "11_50": "11–50 人",
+      "51_200": "51–200 人",
+      "201_1000": "201–1,000 人",
+      "gt_1000": "1,000 人以上"
+    },
+    "industry": {
+      "producer": "钢铁生产商",
+      "supplier": "原材料供应商",
+      "importer": "进口商或采购方",
+      "verifier": "核查或检测机构",
+      "other": "其他"
+    },
+    "explore": {
+      "title": "这个空间为谁创建？",
+      "description": "用于设置空间名称和推荐内容，之后可修改。",
+      "organization": {
+        "title": "我的企业",
+        "body": "以企业名称、所在地区和角色开始体验。"
+      },
+      "individual": {
+        "title": "仅个人使用",
+        "body": "个人体验空间，无需填写企业信息。",
+        "previewLabel": "空间名称",
+        "previewEmpty": "在第 1 步填写姓名后可预览"
+      }
+    },
+    "sample": {
+      "title": "选择开始方式",
+      "description": "示例数据均为虚构并有明确标识，可随时清空。",
+      "recommended": "推荐",
+      "pick": "选择上方任一方式即可创建空间",
+      "fictionalNote": "示例钢厂及其供应商、人员均为虚构，加载约需数秒。",
+      "yes": {
+        "title": "加载示例钢厂",
+        "body": "包含 3 款产品、供应商网络、待审核数据和 2 份已发布护照。",
+        "pending": "正在创建空间并加载示例数据…"
+      },
+      "no": {
+        "title": "从空白空间开始",
+        "body": "从零开始添加自己的产品和供应商。",
+        "pending": "正在创建空间…"
+      }
+    },
+    "back": "上一步",
+    "next": "下一步",
+    "noCard": "无需绑定银行卡",
+    "honeypot": "请勿填写此项",
+    "errors": {
+      "generic": "操作失败，请重试",
+      "tooFast": "提交过快，请检查后重新提交",
+      "checkFields": "请按提示修改标红的字段",
+      "emailTaken": "该邮箱已注册",
+      "rateLimited": "当前网络注册次数过多，请稍后再试",
+      "required": "必填",
+      "nameRequired": "请输入姓名",
+      "invalidEmail": "请输入有效的邮箱地址",
+      "passwordTooShort": "密码至少 10 个字符",
+      "tooLong": "内容过长",
+      "ownerTypeRequired": "请选择空间用途",
+      "companyRequired": "请输入企业名称",
+      "countryRequired": "请选择国家或地区",
+      "industryRequired": "请选择角色"
+    }
+  },
+  "welcome": {
+    "metaTitle": "欢迎",
+    "eyebrow": "空间已就绪",
+    "title": "欢迎，{name}",
+    "lede": "{workspace} 目前还没有数据。加载示例钢厂可完整体验 Fe Trail，也可以直接录入自己的数据。",
+    "load": "加载示例数据",
+    "loading": "正在加载示例数据…",
+    "sample": {
+      "title": "使用示例数据体验",
+      "description": "快速了解一份护照从数据到发布的全过程。",
+      "points": {
+        "mill": "虚构钢厂，含 3 个生产基地和 3 款钢材产品",
+        "suppliers": "球团、铁合金、废钢和焦煤供应商，以及检测机构和欧盟进口商",
+        "passports": "2 份已发布护照、1 份审核中、1 份草稿",
+        "personas": "6 个可切换的体验角色"
+      },
+      "note": "约需数秒。可随时在空间设置中清空。"
+    },
+    "blank": {
+      "title": "从空白开始",
+      "description": "自行设置产品、供应商和团队。",
+      "points": {
+        "products": "创建产品系列和工艺路线",
+        "suppliers": "邀请供应商填报数据",
+        "team": "邀请同事并分配角色"
+      },
+      "cta": "进入控制台",
+      "note": "之后仍可加载示例数据。"
+    },
+    "try": {
+      "title": "推荐体验",
+      "map": {
+        "title": "追溯一卷钢",
+        "body": "从钢卷回溯到板坯、炉次和原材料。"
+      },
+      "review": {
+        "title": "审核供应商数据",
+        "body": "结合佐证材料通过或驳回填报数据。"
+      },
+      "passport": {
+        "title": "发布护照",
+        "body": "用审核通过的数据签发已签名的护照。"
+      },
+      "scan": {
+        "title": "查看公开页面",
+        "body": "查看采购方扫码后看到的内容。"
+      },
+      "viewAs": {
+        "title": "以供应商视角查看",
+        "body": "切换角色，体验供应商门户。"
+      }
+    }
+  }
+}

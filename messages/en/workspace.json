@@ -1,1 +1,150 @@
-{}
+{
+  "eyebrow": "Settings",
+  "title": "Workspace",
+  "description": "Manage your workspace, its sample data and how long it stays available.",
+  "listSeparator": ", ",
+  "kind": {
+    "sandbox": "Demo workspace",
+    "pilot": "Pilot",
+    "customer": "Full platform"
+  },
+  "ownerType": {
+    "organization": "Organisation",
+    "individual": "Individual"
+  },
+  "industry": {
+    "producer": "Steel producer",
+    "supplier": "Raw material supplier",
+    "importer": "Importer or buyer",
+    "verifier": "Verifier or lab",
+    "other": "Other"
+  },
+  "overview": {
+    "title": "Overview",
+    "type": "Type",
+    "ownerType": "Set up for",
+    "industry": "Role in the value chain",
+    "owner": "Owner",
+    "created": "Created",
+    "id": "Workspace ID",
+    "daysLeft": "{days, plural, =0 {Expires today} one {# day left} other {# days left}}",
+    "expiredOn": "This workspace has expired",
+    "expiresAt": "Expires {date}"
+  },
+  "expired": {
+    "title": "This demo workspace has expired",
+    "body": "Your data is kept for now but can't be changed. Upgrade to the full platform to carry on, or delete the workspace.",
+    "upgrade": "Upgrade"
+  },
+  "upgrade": {
+    "cta": "Upgrade to full platform",
+    "title": "Ready for real data?",
+    "body": "The full platform runs in a dedicated, isolated environment for your organisation.",
+    "points": {
+      "data": "Keep everything you've set up here",
+      "team": "Higher limits for products, suppliers and passports",
+      "support": "Onboarding and support from our team"
+    }
+  },
+  "sample": {
+    "title": "Sample data",
+    "description": "A fictional mill with suppliers, data and passports, marked as sample throughout.",
+    "statusLoaded": "Loaded",
+    "statusEmpty": "Not loaded",
+    "loadedAt": "Loaded {date}",
+    "counts": {
+      "products": "Products",
+      "parties": "Partners",
+      "passports": "Passports",
+      "dataPoints": "Data points"
+    },
+    "emptyHint": "Load the sample mill to explore every feature with realistic data. It takes a few seconds.",
+    "fictional": "All sample companies, people and identifiers are fictional. Clearing sample data keeps everything you created yourself.",
+    "failedNotice": "Your workspace was created, but the sample data could not be loaded. Try again below.",
+    "load": "Load sample data",
+    "loading": "Loading…",
+    "loaded": "Sample data loaded",
+    "clear": "Clear sample data",
+    "clearTitle": "Clear sample data?",
+    "clearDescription": "The fictional mill, its suppliers, personas and passports will be removed.",
+    "clearBody": "Anything you created yourself stays. Published sample passports will no longer open. You can load the sample data again later.",
+    "clearConfirm": "Clear sample data",
+    "cleared": "Sample data cleared"
+  },
+  "personas": {
+    "title": "View as",
+    "description": "See the platform through the eyes of a colleague, supplier, lab or customer. Changes you make are recorded under that persona.",
+    "viewAs": "View as",
+    "switchFailed": "Couldn't switch persona. Please try again.",
+    "empty": "Personas appear here once sample data is loaded.",
+    "notAllowed": "Only workspace owners and admins can switch persona.",
+    "side": {
+      "internal": "Internal",
+      "supplier": "Supplier",
+      "third_party": "Third party",
+      "customer": "Customer"
+    }
+  },
+  "danger": {
+    "title": "Danger zone",
+    "description": "These actions can't be undone.",
+    "reset": "Reset workspace",
+    "resetHint": "Remove all data, members and sample data. Owners and the audit trail are kept.",
+    "resetTitle": "Reset workspace?",
+    "resetBody": "All products, suppliers, data, passports and invited members will be permanently removed. Workspace owners and the audit trail are kept.",
+    "resetConfirm": "Reset workspace",
+    "resetDone": "Workspace reset",
+    "delete": "Delete workspace",
+    "deleteHint": "Permanently delete this workspace and everything in it.",
+    "deleteTitle": "Delete workspace?",
+    "deleteBody": "The workspace and all of its data will be permanently deleted. If this is your only workspace, your account is deleted too.",
+    "deleteConfirm": "Delete workspace",
+    "typeToConfirm": "Type {slug} to confirm"
+  },
+  "inside": {
+    "title": "What's in the sample",
+    "producer": "A fictional mill with three works",
+    "suppliers": "Seven suppliers across two tiers, a lab and a verifier",
+    "products": "Hot-rolled coil, galvanised coil and rebar",
+    "passports": "Four passports at different stages",
+    "tasks": "Data requests in every state, including one rejected"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "forbidden": "You don't have permission to do that.",
+    "not_demo": "This is only available in demo and pilot workspaces.",
+    "not_sandbox": "This is only available in demo workspaces.",
+    "expired": "This workspace has expired.",
+    "already_loaded": "Sample data is already loaded.",
+    "not_loaded": "There is no sample data to clear.",
+    "confirm_mismatch": "The workspace ID you typed doesn't match.",
+    "email_taken": "An account with this email already exists."
+  },
+  "provision": {
+    "button": "Provision workspace",
+    "title": "Provision a workspace",
+    "description": "An owner invitation will be created for {email}.",
+    "kindLabel": "Workspace type",
+    "kind": {
+      "pilot": {
+        "title": "Pilot",
+        "body": "Guided evaluation with trial limits for 90 days."
+      },
+      "sandbox": {
+        "title": "Demo workspace",
+        "body": "Self-serve style workspace that expires after 30 days."
+      }
+    },
+    "loadSample": "Load sample data",
+    "loadSampleHint": "Adds the fictional mill so the owner can explore straight away. It can be cleared later.",
+    "confirm": "Provision",
+    "provisioning": "Provisioning…",
+    "provisioningWithSample": "Provisioning and loading sample data…",
+    "done": "Workspace provisioned",
+    "doneWithSample": "Workspace provisioned with sample data",
+    "doneSampleFailed": "Workspace provisioned, but sample data could not be loaded",
+    "inviteLabel": "Owner invitation link",
+    "inviteHint": "Send this link to the owner. It is shown only once.",
+    "copy": "Copy link"
+  }
+}

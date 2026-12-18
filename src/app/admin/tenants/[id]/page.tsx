@@ -20,6 +20,7 @@ import {
   type Tone,
 } from '@/components/ui'
 import { pick } from '@/lib/i18n-text'
+import { auditActionLabel } from '@/domain/audit-actions'
 import { requirePlatform } from '@/server/auth/session'
 import { getTenant } from '@/server/services/admin'
 import { ActivityFeed, DefinitionList, PartnerBadge, PartnerBanner, TrialBadge } from '../../_components/admin-ui'
@@ -38,11 +39,12 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
   if (!data) notFound()
   const { tenant, members, audit, events, leads, products, supplierStats, scope } = data
 
-  const [t, format, locale, tRoles] = await Promise.all([
+  const [t, format, locale, tRoles, tAudit] = await Promise.all([
     getTranslations('admin'),
     getFormatter(),
     getLocale(),
     getTranslations('common'),
+    getTranslations('audit'),
   ])
   const now = Date.now()
   const regions = new Intl.DisplayNames([locale], { type: 'region' })
@@ -197,7 +199,9 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
               <ol className="divide-y divide-border">
                 {audit.map((a) => (
                   <li key={a.id} className="flex items-center gap-3 px-5 py-2.5">
-                    <span className="font-mono text-[12px] text-fg">{a.action}</span>
+                    <span className="text-fg" title={a.action}>
+                      {auditActionLabel(tAudit, a.action, { capitalise: true })}
+                    </span>
                     <span className="truncate text-caption text-muted">
                       {a.entityType}
                       {a.actorName ? ` · ${a.actorName}` : ''}

@@ -279,5 +279,10 @@
     "notTrial": "This tenant is not on a trial plan.",
     "invalid": "Please check your input.",
     "generic": "Something went wrong. Please try again."
+  },
+  "workspaceKind": {
+    "sandbox": "Self-serve sandbox",
+    "pilot": "Pilot",
+    "customer": "Customer"
   }
 }
