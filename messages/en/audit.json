@@ -1,0 +1,119 @@
+{
+  "eyebrow": "Governance",
+  "title": "Audit trail",
+  "description": "Every change in your organisation, recorded in a tamper-evident SHA-256 hash chain. Each entry seals the one before it, so any edit or deletion breaks the chain.",
+  "forbidden": {
+    "title": "You don't have access to the audit trail",
+    "description": "Ask an organisation owner to grant you the Auditor or Compliance manager role."
+  },
+  "stats": {
+    "events": "Events recorded",
+    "eventsHint": "{count} in the last 24 hours",
+    "actors": "People and systems",
+    "actorsHint": "Distinct actors in the chain",
+    "lastEvent": "Last entry",
+    "lastEventNone": "No entries yet"
+  },
+  "chain": {
+    "title": "Chain integrity",
+    "verifyAgain": "Verify chain",
+    "intact": "Chain intact",
+    "intactDetail": "All {count} entries recomputed and verified. The latest hash seals the whole history.",
+    "broken": "Chain broken",
+    "brokenDetail": "Entry #{id} ({time}) does not match the hash chain. Records from this point on may have been altered.",
+    "reason": {
+      "prev_hash_mismatch": "It does not link to the previous entry.",
+      "hash_mismatch": "Its contents no longer match its hash."
+    },
+    "lastHash": "Latest hash",
+    "algorithm": "SHA-256 over JCS (RFC 8785), one chain per organisation",
+    "checkedAt": "Checked {time}"
+  },
+  "filters": {
+    "action": "Action",
+    "entity": "Entity",
+    "all": "All",
+    "apply": "Apply",
+    "reset": "Clear filters",
+    "showing": "Showing the latest {count} entries",
+    "showingFiltered": "{count} matching entries"
+  },
+  "columns": {
+    "time": "Time",
+    "actor": "Actor",
+    "action": "Action",
+    "entity": "Entity",
+    "details": "Details",
+    "hash": "Hash"
+  },
+  "system": "System",
+  "empty": {
+    "title": "No audit entries",
+    "description": "Changes to products, suppliers, data and passports will appear here as they happen.",
+    "filteredTitle": "Nothing matches these filters",
+    "filteredDescription": "Try another action or entity, or clear the filters."
+  },
+  "entity": {
+    "tenant": "Organisation",
+    "user": "User",
+    "party": "Supplier / party",
+    "site": "Site",
+    "material": "Material",
+    "certificate": "Certificate",
+    "product": "Product",
+    "process_map": "Process map",
+    "process_step": "Process step",
+    "task": "Task",
+    "data_point": "Data point",
+    "trace_unit": "Heat / slab / coil",
+    "passport": "Passport",
+    "brand_theme": "Brand theme",
+    "invitation": "Invitation",
+    "role_assignment": "Role assignment",
+    "file": "File"
+  },
+  "actions": {
+    "tenant": { "created": "Organisation created" },
+    "org": { "identifiers_updated": "Identifiers updated", "updated": "Organisation profile updated" },
+    "party": {
+      "created": "Supplier added",
+      "invited": "Supplier invited",
+      "updated": "Supplier updated",
+      "status_changed": "Supplier status changed",
+      "delegated": "Onboarding delegated"
+    },
+    "member": { "joined": "Member joined", "removed": "Member removed" },
+    "role": { "granted": "Role granted", "revoked": "Role revoked" },
+    "site": { "created": "Site added", "updated": "Site updated" },
+    "material": { "created": "Material added", "updated": "Material updated" },
+    "certificate": { "added": "Certificate added", "updated": "Certificate updated" },
+    "product": { "created": "Product created", "updated": "Product updated" },
+    "process_map": { "created": "Process map created", "updated": "Process map updated" },
+    "trace": { "heat_recorded": "Heat recorded" },
+    "task": {
+      "created": "Task created",
+      "submitted": "Task submitted",
+      "accepted": "Task accepted",
+      "rejected": "Task rejected",
+      "delegated": "Task delegated"
+    },
+    "data_point": {
+      "superseded": "Value corrected",
+      "rejected": "Value rejected",
+      "accepted": "Value accepted",
+      "recorded": "Value recorded"
+    },
+    "passport": {
+      "created": "Passport created",
+      "submitted": "Sent for review",
+      "approved": "Passport approved",
+      "publish": "Passport signed & published",
+      "revise": "Passport revised",
+      "suspend": "Passport suspended",
+      "revoke": "Passport revoked",
+      "verification_requested": "Verification requested"
+    },
+    "brand": { "updated": "Brand updated" },
+    "invitation": { "sent": "Invitation sent", "accepted": "Invitation accepted" }
+  }
+}
