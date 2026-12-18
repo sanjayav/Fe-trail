@@ -30,37 +30,40 @@ export function AssignmentForm({
           else router.refresh()
         })
       }}
-      className="rounded-2xl border border-[#E5DCC4] bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+      className="rounded-[var(--radius-xl)] border border-[var(--surface-border)] bg-[var(--surface-card)] p-6 shadow-[var(--elev-2)] sm:p-7"
     >
-      <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#8A6F3D]">
-        Submitting as
-      </p>
-      <p className="mt-1 text-[14px] font-medium text-[#1B1B1B]">{assigneeName}</p>
+      <p className="text-[11px] font-medium text-[var(--fg-subtle)]">Submitting as</p>
+      <p className="mt-1 text-[14px] font-semibold text-[var(--fg-default)]">{assigneeName}</p>
 
       <label className="mt-5 block">
-        <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#8A6F3D]">
-          Your value
-        </span>
+        <span className="text-[13px] font-medium text-[var(--fg-muted)]">Your value</span>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={3}
           placeholder="Type the value · numbers, true/false, plain text, or JSON for objects."
-          className="mt-2 block w-full resize-none rounded-xl border border-[#E5DCC4] bg-[#FAF6E9] p-3 text-[15px] text-[#1B1B1B] focus:border-[#8A6F3D] focus:outline-none"
+          className="mt-2 block w-full resize-none rounded-[var(--radius-md)] border border-[var(--surface-border)] bg-[var(--surface-page)] px-3.5 py-3 text-[15px] text-[var(--fg-default)] transition-colors placeholder:text-[var(--fg-faint)] focus:border-[var(--color-accent)] focus:shadow-[0_0_0_3px_var(--color-accent-soft)] focus:outline-none"
         />
       </label>
 
-      <p className="mt-3 text-[11px] leading-5 text-[#8A8A8A]">
+      <p className="mt-3 text-[12px] leading-5 text-[var(--fg-subtle)]">
         Numeric and boolean strings are coerced automatically. Wrap objects in{' '}
-        <code className="font-mono">{'{}'}</code> for JSON.
+        <code className="font-mono text-[var(--fg-muted)]">{'{}'}</code> for JSON.
       </p>
 
-      {err && <p className="mt-4 rounded-lg bg-[#FEE2E2] p-3 text-[12px] text-[#991B1B]">{err}</p>}
+      {err && (
+        <p
+          role="alert"
+          className="mt-4 rounded-[var(--radius-md)] bg-[var(--status-danger-bg)] p-3 text-[13px] text-[var(--status-danger-fg)]"
+        >
+          {err}
+        </p>
+      )}
 
       <button
         type="submit"
         disabled={pending || !text.trim()}
-        className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[#1B1B1B] px-6 text-[13px] font-medium text-white transition hover:bg-[#3A3A3A] disabled:cursor-not-allowed disabled:opacity-30"
+        className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--color-accent)] px-6 text-[14px] font-semibold text-[var(--fg-on-accent)] transition-colors hover:bg-[var(--color-accent-hover)] focus-visible:shadow-[var(--shadow-focus)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[var(--color-accent)]"
       >
         {pending ? 'Submitting…' : 'Submit value'}
       </button>

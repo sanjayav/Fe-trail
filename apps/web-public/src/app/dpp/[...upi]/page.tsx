@@ -5,10 +5,7 @@ import { AUDIENCES } from '@/lib/audience'
 import type { DemoAudience } from '@dpp/ui'
 import { DppDocument } from '@dpp/ui'
 import { ScrollProgress } from '@/components/viewer/ScrollProgress'
-import { TopBar } from '@/components/viewer/TopBar'
-import { ExportToolbar } from '@/components/viewer/ExportToolbar'
-import { AudienceSwitcher } from '@/components/viewer/AudienceSwitcher'
-import { Documentation } from '@/components/viewer/Documentation'
+import { ViewerHeader } from '@/components/viewer/ViewerHeader'
 import { FooterSection } from '@/components/viewer/FooterSection'
 
 export const dynamic = 'force-dynamic'
@@ -33,12 +30,12 @@ export default async function DppPage({ params, searchParams }: PageProps) {
   return (
     <>
       <ScrollProgress />
-      <TopBar dpp={dpp} />
+      <ViewerHeader dpp={dpp} upiPath={upiPath} />
       <main className="bg-[var(--surface-page)]">
-        <ExportToolbar dpp={dpp} upiPath={upiPath} />
-        <AudienceSwitcher dpp={dpp} upiPath={upiPath} />
+        {/* ViewerDpp is passed whole: DppDocument reads audience, upi and the
+            signature reference from it for the visibility note and the
+            Verify integrity block. Documents render as a chapter inside. */}
         <DppDocument dpp={dpp} />
-        <Documentation dpp={dpp} />
       </main>
       <FooterSection dpp={dpp} />
     </>

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
+import { fontVariables } from './fonts'
+
 export const metadata: Metadata = {
   title: {
     default: 'C6 Trail · Vedanta · Hindustan Zinc',
@@ -19,7 +21,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#F4F1E8',
+  themeColor: '#0a0a0f',
+  colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -27,17 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="c6trail-editorial">
-      <head>
-        {/* Inter for UI/body, Fraunces for editorial display, JetBrains Mono
-            for every BPN / DID / hash / lab-cert ID. Self-host in production. */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=Inter:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap"
-        />
-      </head>
+    <html lang="en" data-theme="c6trail-obsidian" className={fontVariables}>
       <body>{children}</body>
     </html>
   )
