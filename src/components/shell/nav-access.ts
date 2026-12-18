@@ -19,7 +19,7 @@ const CONSOLE_ACCESS: Record<string, Permission[] | null> = {
   processMaps: ['process.edit'],
   registry: ['data.review', 'compliance.view', 'audit.read', 'product.manage'],
   cbam: ['compliance.view'],
-  copilot: ['compliance.view', 'product.manage'],
+  copilot: ['compliance.view'],
   organisation: ['org.manage', 'team.manage'],
   team: ['team.manage'],
   access: ['team.manage', 'org.manage'],

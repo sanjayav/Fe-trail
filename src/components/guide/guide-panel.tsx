@@ -41,7 +41,8 @@ import {
 } from './store'
 import type { GuideContext } from './use-guide-context'
 
-export const CONTACT_EMAIL = 'hello@fetrail.example'
+/** Support address for the guide footer; the links are hidden until it is configured. */
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || null
 
 export const TOUR_ICON: Record<TourId, LucideIcon> = {
   welcome: Compass,
@@ -91,22 +92,24 @@ export function GuidePanel({ ctx }: { ctx: GuideContext | null }) {
       }
       description={t('panel.description')}
       footer={
-        <div className="flex w-full items-center justify-between gap-3 text-label text-subtle">
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="inline-flex items-center gap-1.5 rounded-control transition-colors hover:text-fg"
-          >
-            <Mail className="size-3.5" aria-hidden />
-            {t('panel.contact')}
-          </a>
-          <a
-            href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t('panel.feedbackSubject'))}`}
-            className="inline-flex items-center gap-1.5 rounded-control transition-colors hover:text-fg"
-          >
-            <MessageSquare className="size-3.5" aria-hidden />
-            {t('panel.feedback')}
-          </a>
-        </div>
+        CONTACT_EMAIL ? (
+          <div className="flex w-full items-center justify-between gap-3 text-label text-subtle">
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="inline-flex items-center gap-1.5 rounded-control transition-colors hover:text-fg"
+            >
+              <Mail className="size-3.5" aria-hidden />
+              {t('panel.contact')}
+            </a>
+            <a
+              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t('panel.feedbackSubject'))}`}
+              className="inline-flex items-center gap-1.5 rounded-control transition-colors hover:text-fg"
+            >
+              <MessageSquare className="size-3.5" aria-hidden />
+              {t('panel.feedback')}
+            </a>
+          </div>
+        ) : undefined
       }
     >
       <div

@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 import { ExternalLink } from 'lucide-react'
-import { ButtonLink, PageHeader } from '@/components/ui'
+import { PageHeader, buttonClasses } from '@/components/ui'
 import { requireTenant } from '@/server/auth/session'
 import { can } from '@/server/auth/rbac'
 import { BRAND_DEFAULTS, firstPublishedPassport, getBrandTheme } from '@/server/services/brand'
@@ -31,10 +31,16 @@ export default async function BrandPage() {
         description={t('description')}
         actions={
           live ? (
-            <ButtonLink href={`/p/${live.upi}`} variant="secondary" target="_blank" rel="noopener">
+            // Plain <a>: /p/ lives on the passport host, so a prefetching <Link> would fail cross-origin.
+            <a
+              href={`/p/${encodeURIComponent(live.upi)}`}
+              target="_blank"
+              rel="noopener"
+              className={buttonClasses({ variant: 'secondary' })}
+            >
               {t('viewLive')}
               <ExternalLink className="size-4" aria-hidden />
-            </ButtonLink>
+            </a>
           ) : undefined
         }
       />

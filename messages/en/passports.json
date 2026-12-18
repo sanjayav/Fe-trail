@@ -222,7 +222,7 @@
       "embedded": "Total embedded emissions",
       "embeddedHint": "Tonnage × (direct + indirect + precursor)",
       "precursors": "Supplier requests outstanding",
-      "precursorsHint": "{total} precursor requests in total"
+      "precursorsHint": "{total, plural, one {# precursor request in total} other {# precursor requests in total}}"
     },
     "table": {
       "title": "Per product and installation",

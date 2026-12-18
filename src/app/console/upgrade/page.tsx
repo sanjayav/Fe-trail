@@ -24,6 +24,10 @@ const ROWS = [
   'support',
 ] as const
 
+const LIMIT_ROWS = ['products', 'passports', 'suppliers'] as const
+type LimitRow = (typeof LIMIT_ROWS)[number]
+const isLimitRow = (r: (typeof ROWS)[number]): r is LimitRow => (LIMIT_ROWS as readonly string[]).includes(r)
+
 function meterTone(used: number, limit: number): Tone {
   if (used >= limit) return 'danger'
   if (used / limit >= 0.8) return 'warning'
@@ -151,7 +155,9 @@ export default async function UpgradePage() {
             </THead>
             <TBody>
               {ROWS.map((r) => {
-                const trialText = t(`compare.rows.${r}.trial`)
+                const trialText = isLimitRow(r)
+                  ? t(`compare.rows.${r}.trial`, { limit: limits[r] })
+                  : t(`compare.rows.${r}.trial`)
                 return (
                   <TR key={r}>
                     <TD className="font-medium">{t(`compare.rows.${r}.label`)}</TD>

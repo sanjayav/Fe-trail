@@ -113,6 +113,14 @@ export default async function PublicPassportPage({ params, searchParams }: { par
   } catch {
     valid = false
   }
+  // A revoked or suspended passport keeps a valid signature but must not read as "verified".
+  const sealLabel = !valid
+    ? t('seal.invalid')
+    : passport.state === 'revoked'
+      ? t('seal.revoked')
+      : passport.state === 'suspended'
+        ? t('seal.suspended')
+        : t('seal.valid')
 
   const tiers = tiersFor(view)
   const visible = (key: string) => {
@@ -273,14 +281,16 @@ export default async function PublicPassportPage({ params, searchParams }: { par
                 <span
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-label font-medium ring-1 ring-inset',
-                    valid
-                      ? 'bg-success-soft text-success ring-success/20'
-                      : 'bg-danger-soft text-danger ring-danger/20',
+                    valid && passport.state === 'suspended'
+                      ? 'bg-warning-soft text-warning ring-warning/20'
+                      : valid && passport.state !== 'revoked'
+                        ? 'bg-success-soft text-success ring-success/20'
+                        : 'bg-danger-soft text-danger ring-danger/20',
                   )}
                   title={valid ? t('seal.validHint') : t('seal.invalidHint')}
                 >
                   {valid ? <ShieldCheck aria-hidden size={13} /> : <ShieldAlert aria-hidden size={13} />}
-                  {valid ? t('seal.valid') : t('seal.invalid')}
+                  {sealLabel}
                 </span>
               </div>
 
@@ -311,12 +321,7 @@ export default async function PublicPassportPage({ params, searchParams }: { par
               </p>
             </div>
             <div className="hidden sm:block">
-              <Seal
-                valid={valid}
-                version={body.version}
-                ring={t('seal.ring')}
-                label={valid ? t('seal.valid') : t('seal.invalid')}
-              />
+              <Seal valid={valid} version={body.version} ring={t('seal.ring')} label={sealLabel} />
             </div>
           </div>
 

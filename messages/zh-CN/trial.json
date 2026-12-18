@@ -216,17 +216,17 @@
       "rows": {
         "products": {
           "label": "产品数量",
-          "trial": "最多 3 个",
+          "trial": "最多 {limit} 个",
           "full": "不限"
         },
         "passports": {
           "label": "已发布护照",
-          "trial": "最多 100 份",
+          "trial": "最多 {limit} 份",
           "full": "不限"
         },
         "suppliers": {
           "label": "供应商企业",
-          "trial": "最多 25 家，不超过 3 级",
+          "trial": "最多 {limit} 家，不超过 3 级",
           "full": "不限"
         },
         "datasets": {

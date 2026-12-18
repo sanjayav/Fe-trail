@@ -7,6 +7,8 @@
   "seal": {
     "valid": "护照已验证",
     "invalid": "签名验证未通过",
+    "revoked": "签名有效 · 护照已作废",
+    "suspended": "签名有效 · 护照已停用",
     "validHint": "已用签发方公钥验证签名",
     "invalidHint": "签名与正文不一致",
     "ring": "数字签名 · ED25519 · 可验证"

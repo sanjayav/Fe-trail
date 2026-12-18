@@ -1,6 +1,6 @@
 /** Unknown or unpublished UPI — bilingual, so whoever scanned the code can read it. */
-import Link from 'next/link'
 import { SearchX } from 'lucide-react'
+import { platformBaseUrl } from '@/lib/site'
 import { passportT } from '../i18n'
 
 export default function PassportNotFound() {
@@ -21,9 +21,12 @@ export default function PassportNotFound() {
           <p className="text-body text-muted">{t('notFound.body')}</p>
         </section>
       ))}
-      <Link href="/" className="text-caption font-medium text-accent underline decoration-1 underline-offset-4">
+      <a
+        href={`${platformBaseUrl()}/`}
+        className="text-caption font-medium text-accent underline decoration-1 underline-offset-4"
+      >
         Fe Trail →
-      </Link>
+      </a>
     </main>
   )
 }

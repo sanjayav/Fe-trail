@@ -47,7 +47,9 @@ export function RoleScopeFields({ roles, options, grantable, fixedPartyId, idPre
   }
   const typeAllowed = (role: RoleKey, type: ScopeType) => targetsFor(role, type).some((x) => allowed(role, type, x.id))
 
-  const firstAllowedRole = roles.find(roleAllowed)
+  // Least privilege by default: preselect a contributor role, never the owner.
+  const SAFE_DEFAULTS: RoleKey[] = ['contributor', 'supplier_contributor']
+  const firstAllowedRole = roles.find((r) => SAFE_DEFAULTS.includes(r.key) && roleAllowed(r)) ?? roles.find(roleAllowed)
   const [roleKey, setRoleKey] = useState<RoleKey | null>(firstAllowedRole?.key ?? null)
   const role = roles.find((r) => r.key === roleKey) ?? null
 

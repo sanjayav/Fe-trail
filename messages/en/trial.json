@@ -216,17 +216,17 @@
       "rows": {
         "products": {
           "label": "Products",
-          "trial": "Up to 3",
+          "trial": "Up to {limit}",
           "full": "Unlimited"
         },
         "passports": {
           "label": "Published passports",
-          "trial": "Up to 100",
+          "trial": "Up to {limit}",
           "full": "Unlimited"
         },
         "suppliers": {
           "label": "Supplier organisations",
-          "trial": "Up to 25, 3 tiers deep",
+          "trial": "Up to {limit}, 3 tiers deep",
           "full": "Unlimited"
         },
         "datasets": {
