@@ -7,6 +7,9 @@ import { fail, ok, type ActionResult } from '@/lib/action'
 import { ROLE_BY_KEY } from '@/domain/roles'
 import type { RoleKey } from '@/server/db/schema'
 import { requirePortal } from '@/server/auth/session'
+import { rateLimit } from '@/lib/rate-limit'
+import { LIMITS } from '@/lib/security/limits'
+import { tooManyRequestsMessage } from '@/lib/security/responses'
 import { appendAudit } from '@/server/services/audit'
 import { createAccessRequest, getAccessRequest, settleAccessRequest } from '@/server/services/access'
 import { SIDE_FOR_KIND, getMember, getScopeOptions, resolveScope } from '@/server/services/team'
@@ -32,6 +35,7 @@ const requestSchema = z.object({
 export async function requestPortalAccessAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const ctx = await requirePortal()
   const t = await getTranslations('access')
+  if (!(await rateLimit(LIMITS.accessRequest, ctx.userId)).ok) return fail(await tooManyRequestsMessage())
 
   const parsed = requestSchema.safeParse({ role: formData.get('role') ?? '', reason: formData.get('reason') ?? '' })
   if (!parsed.success) {

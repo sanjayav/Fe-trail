@@ -82,7 +82,8 @@ export async function resetWorkspaceAction(_prev: ActionResult, fd: FormData): P
 }
 
 export async function deleteWorkspaceAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
-  const ctx = await requireTenant()
+  // Deleting stays possible once the sandbox has expired (the service checks the rest).
+  const ctx = await requireTenant({ allowExpired: true })
   const parsed = confirmSchema.safeParse({ confirm: fd.get('confirm') })
   if (!parsed.success) return fail((await getTranslations('workspace.errors'))('confirm_mismatch'))
   let userDeleted = false

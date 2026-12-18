@@ -1,9 +1,12 @@
 'use server'
 
-import { cookies, headers } from 'next/headers'
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { LOCALE_COOKIE } from '@/i18n/config'
+import { rateLimit } from '@/lib/rate-limit'
+import { LIMITS } from '@/lib/security/limits'
+import { requestIp } from '@/lib/security/request'
 import { TENANT_COOKIE, setSessionCookie, sharedCookieScope } from '@/server/auth/session'
 import { loadSampleData } from '@/server/demo/sample-data'
 import { cleanSlug, takeIpToken } from '@/server/services/leads'
@@ -98,9 +101,9 @@ export async function signUpAction(_prev: SignupResult, fd: FormData): Promise<S
   const input = parsed.data
 
   // Rate-limit before the email lookup so the form can't be used to enumerate accounts.
-  const h = await headers()
-  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown'
-  if (!takeIpToken(`signup:${ip}`)) return fail(t('rateLimited'))
+  // Shared across instances (rate-limit.ts); the in-memory token bucket stays as a first line.
+  const ip = await requestIp()
+  if (!takeIpToken(`signup:${ip}`) || !(await rateLimit(LIMITS.signUpIp, ip)).ok) return fail(t('rateLimited'))
 
   if (await emailTaken(input.email)) {
     return fail(t('emailTaken'), { fieldErrors: { email: t('emailTaken') }, step: 1, emailTaken: true })

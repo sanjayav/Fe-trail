@@ -6,6 +6,9 @@
 import { getLocale } from 'next-intl/server'
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
+import { rateLimit } from '@/lib/rate-limit'
+import { LIMITS } from '@/lib/security/limits'
+import { tooManyRequests } from '@/lib/security/responses'
 import { getSession, getTenantCtx } from '@/server/auth/session'
 import { kindFor, searchWorkspace } from '@/server/services/guide'
 
@@ -21,6 +24,8 @@ export async function GET(req: NextRequest) {
   if (!session) return NextResponse.json({ error: 'unauthenticated' }, { status: 401 })
   const ctx = await getTenantCtx(kindFor(req.nextUrl.searchParams.get('surface')))
   if (!ctx) return NextResponse.json({ error: 'forbidden' }, { status: 403 })
+  const limited = await rateLimit(LIMITS.search, session.userId)
+  if (!limited.ok) return tooManyRequests(limited)
 
   const parsed = Query.safeParse({
     q: req.nextUrl.searchParams.get('q') ?? undefined,

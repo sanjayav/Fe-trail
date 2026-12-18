@@ -5,10 +5,16 @@
  */
 import { getPublicPassport } from '@/server/services/passports'
 import { canonicalize, issuerDid, publicKeyJwk, sha256Hex, verifyBody } from '@/server/trust/sign'
+import { rateLimit } from '@/lib/rate-limit'
+import { clientIpFrom } from '@/lib/security/client-ip'
+import { LIMITS } from '@/lib/security/limits'
+import { tooManyRequests } from '@/lib/security/responses'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const limited = await rateLimit(LIMITS.passportApi, clientIpFrom(request.headers))
+  if (!limited.ok) return tooManyRequests(limited)
   const { id } = await params
   const data = await getPublicPassport(id)
   if (!data) return Response.json({ valid: false, error: 'not_found' }, { status: 404 })

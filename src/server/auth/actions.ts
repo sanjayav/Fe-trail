@@ -4,18 +4,31 @@ import bcrypt from 'bcryptjs'
 import { and, eq, isNull } from 'drizzle-orm'
 import { getTranslations } from 'next-intl/server'
 import { revalidatePath } from 'next/cache'
-import { cookies, headers } from 'next/headers'
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { LOCALE_COOKIE, isLocale } from '@/i18n/config'
 import { fail, ok, type ActionResult } from '@/lib/action'
+import { peekRateLimit, rateLimit, resetRateLimit } from '@/lib/rate-limit'
+import { LIMITS } from '@/lib/security/limits'
+import { requestIp } from '@/lib/security/request'
+import { tooManyRequestsMessage } from '@/lib/security/responses'
+import { safeNext } from '@/lib/security/safe-next'
 import { db } from '@/server/db/client'
 import { invitations, memberships, parties, roleAssignments, users } from '@/server/db/schema'
 import { appendAudit } from '@/server/services/audit'
 import { recordPlatformEvent } from '@/server/services/platform-events'
 import { hashInviteToken } from './invitations'
 import { TENANT_COOKIE } from './jwt'
-import { clearSessionCookie, getSession, homePathFor, setSessionCookie, sharedCookieScope } from './session'
+import { BCRYPT_COST, MIN_PASSWORD_LENGTH, revokeUserSessions } from './revoke'
+import {
+  clearSessionCookie,
+  getRealSession,
+  getSession,
+  homePathFor,
+  setSessionCookie,
+  sharedCookieScope,
+} from './session'
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -31,53 +44,11 @@ async function authMessage(key: string, en: string, zh: string): Promise<string>
   }
 }
 
-async function clientIp(): Promise<string> {
-  const h = await headers()
-  return (h.get('x-forwarded-for')?.split(',')[0] ?? h.get('x-real-ip') ?? 'unknown').trim()
-}
-
-/** Only same-origin absolute paths: `/console/...` or a passport `/p/...`, never `//evil` or `/\evil`. */
-function safeNext(next: string | null | undefined): string | null {
-  if (!next || typeof next !== 'string') return null
-  if (!next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return null
-  if (/[\r\n]/.test(next)) return null
-  if (!/^\/(console|portal|admin|p)(\/|\?|$)/.test(next)) return null
-  return next
-}
-
-/**
- * In-memory sign-in limiter (per IP + email, and per IP). Fine for one
- * instance during the pilot; TODO: move to a Postgres table (`auth_attempts`)
- * with the Supabase migration so it holds across serverless instances.
- */
-const WINDOW_MS = 15 * 60 * 1000
-const MAX_PER_PAIR = 8
-const MAX_PER_IP = 40
-const attempts = new Map<string, { count: number; resetAt: number }>()
-
-function limiterBlocked(key: string, max: number): boolean {
-  const e = attempts.get(key)
-  if (!e) return false
-  if (Date.now() > e.resetAt) {
-    attempts.delete(key)
-    return false
-  }
-  return e.count >= max
-}
-function limiterHit(key: string): void {
-  const now = Date.now()
-  const e = attempts.get(key)
-  if (!e || now > e.resetAt) attempts.set(key, { count: 1, resetAt: now + WINDOW_MS })
-  else e.count++
-  if (attempts.size > 10_000) {
-    for (const [k, v] of attempts) if (now > v.resetAt) attempts.delete(k)
-  }
-}
-
-// A real bcrypt hash so unknown emails cost the same time as wrong passwords.
+// A real bcrypt hash at the same cost as stored ones, so unknown emails (and accounts without a
+// password) take as long as a wrong password: response time doesn't reveal whether an account exists.
 let dummyHash: Promise<string> | null = null
 function getDummyHash(): Promise<string> {
-  dummyHash ??= bcrypt.hash('fe-trail-timing-equaliser', 10)
+  dummyHash ??= bcrypt.hash('fe-trail-timing-equaliser', BCRYPT_COST)
   return dummyHash
 }
 
@@ -101,10 +72,16 @@ export async function signInAction(_prev: ActionResult, formData: FormData): Pro
     authMessage('errors.invalidCredentials', 'Email or password is incorrect.', '邮箱或密码不正确。')
   if (!parsed.success) return fail(await invalid())
   const { email, password, next } = parsed.data
+  const persistent = formData.get('remember') === '1'
 
-  const ip = await clientIp()
+  // Failed attempts are counted per IP + email and per IP (shared across instances, see rate-limit.ts).
+  const ip = await requestIp()
   const pairKey = `${ip}|${email}`
-  if (limiterBlocked(pairKey, MAX_PER_PAIR) || limiterBlocked(ip, MAX_PER_IP)) {
+  const [pair, perIp] = await Promise.all([
+    peekRateLimit(LIMITS.signInPair, pairKey),
+    peekRateLimit(LIMITS.signInIp, ip),
+  ])
+  if (!pair.ok || !perIp.ok) {
     return fail(
       await authMessage(
         'errors.rateLimited',
@@ -128,14 +105,13 @@ export async function signInAction(_prev: ActionResult, formData: FormData): Pro
     .limit(1)
   const good = await bcrypt.compare(password, user?.passwordHash ?? (await getDummyHash()))
   if (!user || !user.passwordHash || !good) {
-    limiterHit(pairKey)
-    limiterHit(ip)
+    await Promise.all([rateLimit(LIMITS.signInPair, pairKey), rateLimit(LIMITS.signInIp, ip)])
     return fail(await invalid())
   }
-  attempts.delete(pairKey)
+  await resetRateLimit(LIMITS.signInPair, pairKey)
 
   await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id))
-  await setSessionCookie(user.id)
+  await setSessionCookie(user.id, { persistent })
 
   const [m] = await db
     .select({ tenantId: memberships.tenantId })
@@ -161,7 +137,31 @@ export async function signInAction(_prev: ActionResult, formData: FormData): Pro
   redirect(safeNext(next) ?? home)
 }
 
+/**
+ * Sign out on this device. Prefer the form POST to /api/auth/signout (the user menu uses it):
+ * a route handler can also clear a legacy host-only cookie next to the shared-domain one.
+ */
 export async function signOutAction(): Promise<void> {
+  await clearSessionCookie()
+  redirect('/login')
+}
+
+/**
+ * Sign out of every device: bumps the user's session version (all existing tokens stop working),
+ * then clears this browser's cookies. Acts on the real signed-in user, never a "view as" persona.
+ */
+export async function signOutEverywhereAction(): Promise<void> {
+  const real = await getRealSession()
+  if (real) {
+    await revokeUserSessions(real.userId)
+    await recordPlatformEvent({
+      tenantId: null,
+      actorUserId: real.userId,
+      type: 'logout_everywhere',
+      summary: `${real.name} signed out of all devices`,
+      data: { email: real.email },
+    })
+  }
   await clearSessionCookie()
   redirect('/login')
 }
@@ -171,7 +171,7 @@ export async function signOutAction(): Promise<void> {
 const acceptSchema = z.object({
   token: z.string().min(20).max(200),
   name: z.string().trim().min(1).max(120),
-  password: z.string().min(10).max(200),
+  password: z.string().min(MIN_PASSWORD_LENGTH).max(200),
 })
 
 export async function acceptInviteAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
@@ -199,6 +199,9 @@ export async function acceptInviteAction(_prev: ActionResult, formData: FormData
     )
   }
   const { token, name, password } = parsed.data
+
+  // Per IP: invitation tokens are 256-bit, but the existing-account branch checks a password.
+  if (!(await rateLimit(LIMITS.inviteAcceptIp, await requestIp())).ok) return fail(await tooManyRequestsMessage())
 
   const [inv] = await db
     .select()
@@ -234,7 +237,7 @@ export async function acceptInviteAction(_prev: ActionResult, formData: FormData
       ),
     )
   }
-  const passwordHash = existing?.passwordHash ? null : await bcrypt.hash(password, 12)
+  const passwordHash = existing?.passwordHash ? null : await bcrypt.hash(password, BCRYPT_COST)
 
   // External invitations never grant org-wide scope: pin them to their party.
   let scopeType = inv.scopeType

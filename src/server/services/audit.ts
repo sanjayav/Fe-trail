@@ -97,14 +97,54 @@ async function appendWithin(tx: DbOrTx, input: AuditInput): Promise<{ id: number
   return { id: inserted!.id, hash }
 }
 
+// ─── "View as" attribution ───────────────────────────────────────────────────
+/** Who is really acting while a sample persona is being viewed as. */
+export interface ActingAs {
+  realUserId: string
+  personaUserId: string
+}
+type AuditContextProvider = () => Promise<ActingAs | null>
+let auditContextProvider: AuditContextProvider | null = null
+
+/**
+ * Registered by session.ts (this module stays free of next/*). Returns the active perspective for
+ * the current request, or null outside one.
+ */
+export function setAuditContextProvider(fn: AuditContextProvider | null): void {
+  auditContextProvider = fn
+}
+
+/**
+ * `data` with `actingAs` added when the row is written during a "view as" perspective. Part of
+ * the hashed data, so the chain format is unchanged and the attribution is tamper-evident.
+ */
+export function withActingAs(
+  data: Record<string, unknown> | null | undefined,
+  actingAs: ActingAs | null,
+): Record<string, unknown> | null {
+  if (!actingAs) return data ?? null
+  return { ...(data ?? {}), actingAs: { realUserId: actingAs.realUserId, personaUserId: actingAs.personaUserId } }
+}
+
+async function currentActingAs(): Promise<ActingAs | null> {
+  if (!auditContextProvider) return null
+  try {
+    return await auditContextProvider()
+  } catch {
+    return null
+  }
+}
+
 /**
  * Append one audit event. Pass `tx` when already inside a transaction so the
  * audit row commits (or rolls back) with the change it describes.
  */
 export async function appendAudit(input: AuditInput, tx?: DbOrTx): Promise<{ id: number; hash: string }> {
+  const actingAs = await currentActingAs()
+  const row = actingAs ? { ...input, data: withActingAs(input.data, actingAs) } : input
   const within = tx ?? input.tx
-  if (within) return appendWithin(within, input)
-  return db.transaction((t) => appendWithin(t, input))
+  if (within) return appendWithin(within, row)
+  return db.transaction((t) => appendWithin(t, row))
 }
 
 export type AuditChainStatus =

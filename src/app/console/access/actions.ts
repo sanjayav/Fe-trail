@@ -9,6 +9,9 @@ import { pick } from '@/lib/i18n-text'
 import { PERMISSIONS, ROLE_BY_KEY } from '@/domain/roles'
 import type { RoleKey, ScopeType } from '@/server/db/schema'
 import { requireTenant, type TenantCtx } from '@/server/auth/session'
+import { rateLimit } from '@/lib/rate-limit'
+import { LIMITS } from '@/lib/security/limits'
+import { tooManyRequestsMessage } from '@/lib/security/responses'
 import { can } from '@/server/auth/rbac'
 import { appendAudit } from '@/server/services/audit'
 import {
@@ -212,6 +215,7 @@ const requestSchema = z.object({
 export async function requestAccessAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   const ctx = await requireTenant()
   const t = await getTranslations('access')
+  if (!(await rateLimit(LIMITS.accessRequest, ctx.userId)).ok) return fail(await tooManyRequestsMessage())
 
   const parsed = requestSchema.safeParse({
     role: formData.get('role') ?? '',

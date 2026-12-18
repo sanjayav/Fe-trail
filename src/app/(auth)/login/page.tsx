@@ -10,6 +10,7 @@ import { LocaleSwitch } from '@/components/shell/locale-switch'
 import { ThemeToggle } from '@/components/shell/theme-toggle'
 import { SteelTexture } from '@/components/brand/steel-texture'
 import { Glow, GridBackground } from '@/components/motion/backgrounds'
+import { safeNext } from '@/lib/security/safe-next'
 import { LoginForm } from './login-form'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,8 +24,9 @@ export default async function LoginPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const sp = await searchParams
-  const next = typeof sp.next === 'string' ? sp.next : undefined
+  const next = safeNext(typeof sp.next === 'string' ? sp.next : null) ?? undefined
   const noAccess = sp.error === 'no_access'
+  const expired = sp.reason === 'expired'
   const t = await getTranslations('auth.login')
   const te = await getTranslations('auth.errors')
   const tc = await getTranslations('common.app')
@@ -70,7 +72,11 @@ export default async function LoginPage({
             <p className="mb-3 eyebrow">{t('eyebrow')}</p>
             <h1 className="page-title text-fg">{t('heading')}</h1>
             <p className="mt-2 mb-8 text-muted">{t('subheading')}</p>
-            <LoginForm showDemo={showDemo} next={next} notice={noAccess ? te('noAccess') : undefined} />
+            <LoginForm
+              showDemo={showDemo}
+              next={next}
+              notice={noAccess ? te('noAccess') : expired ? te('sessionExpired') : undefined}
+            />
           </div>
         </main>
 

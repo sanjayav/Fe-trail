@@ -36,12 +36,65 @@ function hostRedirects() {
   ]
 }
 
+/** Hosts of the two production origins (from env), e.g. ['fetrail.aeiforo.co.uk', 'passport.aeiforo.co.uk']. */
+function productionHosts(): string[] {
+  const hosts = new Set<string>()
+  for (const u of [process.env.PUBLIC_BASE_URL, process.env.PASSPORT_BASE_URL]) {
+    if (!u) continue
+    try {
+      hosts.add(new URL(u).host)
+    } catch {
+      /* ignore a malformed value */
+    }
+  }
+  return [...hosts]
+}
+
+const isDev = process.env.NODE_ENV !== 'production'
+
+/**
+ * Content-Security-Policy. Nothing loads from another origin (the product must work from
+ * mainland China), so everything is 'self'. Scripts need 'unsafe-inline' for Next's inline
+ * bootstrap / RSC payload scripts and the pre-paint theme script: nonces would force every page
+ * (including the static landing page) to render dynamically, and the public passport is served
+ * without middleware. 'unsafe-eval' is only added in development (React Refresh).
+ * Sign-in / sign-out may end on the platform host when started on the passport host, hence
+ * the platform origin in form-action.
+ */
+function contentSecurityPolicy(): string {
+  const platform = process.env.PUBLIC_BASE_URL?.replace(/\/+$/, '')
+  const formAction = ["'self'", ...(platform && /^https:\/\//.test(platform) ? [platform] : [])]
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    `connect-src 'self'${isDev ? ' ws: wss:' : ''}`,
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
+    "media-src 'self'",
+    "frame-src 'none'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    `form-action ${formAction.join(' ')}`,
+    "object-src 'none'",
+  ].join('; ')
+}
+
 const nextConfig: NextConfig = {
   // Portable build: runs on Vercel today, in a container (Alibaba / Tencent Cloud) later.
   output: 'standalone',
   poweredByHeader: false,
-  // Evidence files and brand logos go through server actions (files.ts caps uploads at 8 MB).
-  experimental: { serverActions: { bodySizeLimit: '10mb' } },
+  experimental: {
+    serverActions: {
+      // Evidence files and brand logos go through server actions (files.ts caps uploads at 8 MB).
+      bodySizeLimit: '10mb',
+      // Next already rejects a server action whose Origin differs from the (x-forwarded-)host.
+      // Listing the two production hosts keeps that check exact behind any proxy that rewrites Host.
+      allowedOrigins: productionHosts(),
+    },
+  },
   reactStrictMode: true,
   typedRoutes: false,
   serverExternalPackages: ['postgres'],
@@ -55,9 +108,16 @@ const nextConfig: NextConfig = {
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+          ...(isDev ? [] : [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }]),
         ],
+      },
+      {
+        // Uploaded files set their own, stricter sandbox CSP (see services/files.ts).
+        source: '/((?!api/files/|api/brand-asset/).*)',
+        headers: [{ key: 'Content-Security-Policy', value: contentSecurityPolicy() }],
       },
     ]
   },

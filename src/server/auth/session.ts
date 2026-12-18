@@ -9,8 +9,14 @@
  *    JWT `{ realUserId, personaUserId, tenantId }`, 2 h. While valid, getSession()
  *    returns the persona with `actingAs` set. Every rule is re-checked on every
  *    request; any failure silently falls back to the real user.
- *  - Expired sandboxes: requireTenant() sends every console page and action to
- *    /console/workspace?expired=1 (only that page and /console/upgrade stay open).
+ *  - Expired sandboxes: requireTenant() sends every console page to
+ *    /console/workspace?expired=1 (only that page and /console/upgrade stay open). Writes
+ *    (server actions, non-GET requests) are refused for an expired sandbox or an expired trial
+ *    unless the caller opts in with `{ allowExpired: true }` (workspace / upgrade actions).
+ *    The path allow-list only applies to page renders: a server action can be posted to any path.
+ *  - A session that can't be loaded (user deleted, token revoked by `session_version`) sends the
+ *    user to /login?next=<path>&reason=expired, clearing the stale cookie on the way
+ *    (via /api/auth/clear, since server components can't write cookies).
  */
 import 'server-only'
 import { SignJWT, jwtVerify } from 'jose'
@@ -18,8 +24,11 @@ import { and, eq, gt, inArray, isNull, or } from 'drizzle-orm'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
+import { cookieValues } from '@/lib/security/cookies'
+import { loginUrl } from '@/lib/security/safe-next'
 import { cookieDomainForHost } from '@/lib/site'
 import { db } from '@/server/db/client'
+import { setAuditContextProvider } from '@/server/services/audit'
 import {
   memberships,
   parties,
@@ -33,7 +42,14 @@ import {
   type ScopeType,
   type TenantKind,
 } from '@/server/db/schema'
-import { SESSION_COOKIE, TENANT_COOKIE, sessionCookieOptions, signSessionToken, verifySessionToken } from './jwt'
+import {
+  SESSION_COOKIE,
+  TENANT_COOKIE,
+  newestValidToken,
+  sessionCookieOptions,
+  signSessionToken,
+  verifySessionClaims,
+} from './jwt'
 
 export { SESSION_COOKIE, TENANT_COOKIE }
 
@@ -42,6 +58,10 @@ export const VIEW_AS_COOKIE = 'ft_view_as'
 export const VIEW_AS_TTL_SECONDS = 2 * 60 * 60
 /** Request header set by middleware with the page path (expired-sandbox gating). */
 export const PATHNAME_HEADER = 'x-ft-pathname'
+/** Request header set by middleware with path + query (return path after sign-in). */
+export const URL_HEADER = 'x-ft-url'
+/** Request header set by middleware with the HTTP method (write gating). */
+export const METHOD_HEADER = 'x-ft-method'
 
 export interface SessionUser {
   userId: string
@@ -99,10 +119,11 @@ export async function sharedCookieScope(): Promise<{ domain?: string }> {
   return domain ? { domain } : {}
 }
 
-export async function setSessionCookie(userId: string): Promise<void> {
-  const token = await signSessionToken(userId)
+export async function setSessionCookie(userId: string, opts: { persistent?: boolean } = {}): Promise<void> {
+  const [u] = await db.select({ sv: users.sessionVersion }).from(users).where(eq(users.id, userId)).limit(1)
+  const token = await signSessionToken(userId, u?.sv ?? 0)
   const jar = await cookies()
-  jar.set(SESSION_COOKIE, token, { ...sessionCookieOptions(), ...(await sharedCookieScope()) })
+  jar.set(SESSION_COOKIE, token, { ...sessionCookieOptions(opts), ...(await sharedCookieScope()) })
   // A fresh sign-in never inherits someone's "view as".
   jar.delete(VIEW_AS_COOKIE)
 }
@@ -234,22 +255,65 @@ export async function checkPerspective(
 }
 
 // ─── Loaders (memoised per request) ──────────────────────────────────────────
+/**
+ * Every session token this request carries. Normally one; two when the browser holds both a
+ * host-only and a shared-domain `ft_session` (the `cookies()` API only exposes one of them).
+ * A cookie deleted earlier in this request (sign-out) counts as gone.
+ */
+async function sessionTokens(): Promise<string[]> {
+  const primary = (await cookies()).get(SESSION_COOKIE)?.value
+  if (!primary) return []
+  const raw = cookieValues((await headers()).get('cookie'), SESSION_COOKIE)
+  return [...new Set([primary, ...raw])]
+}
+
+/** True when this request carries a session cookie at all (valid or not). */
+async function hasSessionCookie(): Promise<boolean> {
+  return (await sessionTokens()).length > 0
+}
+
 const loadRealSession = cache(async (): Promise<SessionUser | null> => {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value
-  const userId = await verifySessionToken(token)
-  if (!userId) return null
-  const [u] = await db
-    .select({
-      id: users.id,
-      email: users.email,
-      name: users.name,
-      locale: users.locale,
-      platformRole: users.platformRole,
-    })
-    .from(users)
-    .where(eq(users.id, userId))
-    .limit(1)
-  if (!u) return null
+  const tokens = await sessionTokens()
+  if (!tokens.length) return null
+  // Newest valid token first; fall back to the others (e.g. a stale host-only cookie issued later).
+  const ordered: string[] = []
+  const best = await newestValidToken(tokens)
+  if (best) ordered.push(best.token)
+  for (const t of tokens) if (t !== best?.token) ordered.push(t)
+  for (const token of ordered) {
+    const claims = await verifySessionClaims(token)
+    if (!claims || !UUID.test(claims.userId)) continue
+    const [u] = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        name: users.name,
+        locale: users.locale,
+        platformRole: users.platformRole,
+        sessionVersion: users.sessionVersion,
+      })
+      .from(users)
+      .where(eq(users.id, claims.userId))
+      .limit(1)
+    // Deleted user, or every session revoked since this token was issued.
+    if (!u || !sessionVersionMatches(claims.sv, u.sessionVersion)) continue
+    return toSessionUser(u)
+  }
+  return null
+})
+
+/** A token is valid only for the user's current session version (tokens without `sv` are version 0). */
+export function sessionVersionMatches(tokenSv: number | undefined, userSv: number | null | undefined): boolean {
+  return (tokenSv ?? 0) === (userSv ?? 0)
+}
+
+function toSessionUser(u: {
+  id: string
+  email: string
+  name: string
+  locale: string
+  platformRole: string | null
+}): SessionUser {
   return {
     userId: u.id,
     email: u.email,
@@ -258,7 +322,7 @@ const loadRealSession = cache(async (): Promise<SessionUser | null> => {
     platformRole: u.platformRole === 'owner' || u.platformRole === 'partner' ? u.platformRole : null,
     actingAs: null,
   }
-})
+}
 
 /** The active perspective for this request (re-validated), or null. */
 const loadPerspective = cache(async (): Promise<{ tenantId: string; persona: SessionUser } | null> => {
@@ -430,9 +494,32 @@ export async function getSession(): Promise<SessionUser | null> {
   return loadSession()
 }
 
+/**
+ * No usable session: back to sign-in, keeping the page as `next`. A stale cookie (valid
+ * signature, but the user is gone or the session was revoked) is cleared on the way and the
+ * login page says the session ended. Server components can't write cookies, so page renders go
+ * through /api/auth/clear; server actions and route handlers clear the cookie directly.
+ */
+async function sessionEnded(): Promise<never> {
+  const h = await headers()
+  const here = h.get(URL_HEADER) ?? h.get(PATHNAME_HEADER)
+  if (!(await hasSessionCookie())) redirect(loginUrl(here))
+  if (h.has('next-action')) {
+    try {
+      await clearSessionCookie()
+    } catch {
+      /* not writable here: the clear route below handles it */
+    }
+    redirect(loginUrl(here, 'expired'))
+  }
+  const target = new URLSearchParams()
+  if (here) target.set('next', here)
+  redirect(`/api/auth/clear?${target.toString()}`)
+}
+
 export async function requireSession(): Promise<SessionUser> {
   const s = await loadSession()
-  if (!s) redirect('/login')
+  if (!s) return sessionEnded()
   return s
 }
 
@@ -445,18 +532,88 @@ export async function homePathFor(user: SessionUser): Promise<'/admin' | '/conso
   return null
 }
 
-/** Pages (and the actions posted to them) that stay open when a sandbox has expired. */
+/** Pages that stay open when a sandbox has expired (page renders only; see isWriteRequest). */
 const EXPIRED_ALLOWED = /^\/console\/(workspace|upgrade)(\/|$)/
+
+/** True when a trial plan's end date has passed (read-only until upgraded or extended). */
+export function isTrialExpired(t: { plan: string; trialEndsAt: Date | null }, now: number = Date.now()): boolean {
+  return t.plan === 'trial' && !!t.trialEndsAt && new Date(t.trialEndsAt).getTime() <= now
+}
+
+/** Why a tenant is read-only right now, or null when it is writable. */
+export function readOnlyReason(
+  t: { kind: TenantKind | string; expiresAt: Date | null; plan: string; trialEndsAt: Date | null },
+  now: number = Date.now(),
+): 'sandbox_expired' | 'trial_expired' | null {
+  if (isWorkspaceExpired(t, now)) return 'sandbox_expired'
+  if (isTrialExpired(t, now)) return 'trial_expired'
+  return null
+}
+
+/**
+ * True for anything that may change data: a server action (JS: `Next-Action` header; no-JS form
+ * posts: a non-GET method stamped by middleware) or a non-GET route-handler request. Requests
+ * that middleware didn't stamp count as writes (fail closed).
+ */
+export async function isWriteRequest(): Promise<boolean> {
+  const h = await headers()
+  if (h.has('next-action')) return true
+  const method = h.get(METHOD_HEADER)
+  if (!method) return true
+  return method !== 'GET' && method !== 'HEAD'
+}
+
+/** Thrown by assertWritable() for writes to an expired sandbox or trial. */
+export class ReadOnlyWorkspaceError extends Error {
+  constructor(public reason: 'sandbox_expired' | 'trial_expired') {
+    super(reason)
+  }
+}
+
+/** Throws ReadOnlyWorkspaceError when the context's tenant is read-only (expired sandbox / trial). */
+export function assertWritable(ctx: Pick<TenantCtx, 'tenant'>, now: number = Date.now()): void {
+  const reason = readOnlyReason(ctx.tenant, now)
+  if (reason) throw new ReadOnlyWorkspaceError(reason)
+}
+
+export interface RequireOptions {
+  /**
+   * Let writes through for an expired sandbox or trial. Only for the workspace (delete / reset)
+   * and upgrade actions, whose services check expiry themselves.
+   */
+  allowExpired?: boolean
+}
 
 /**
  * Internal (producer) members only. External users → /portal; platform staff without a membership → /admin.
- * An expired sandbox is sent to /console/workspace?expired=1 (upgrade or delete) from everywhere else.
+ * An expired sandbox is sent to /console/workspace?expired=1 (upgrade or delete) from every other
+ * page; writes to an expired sandbox or trial are refused (→ workspace / upgrade page).
  */
-export async function requireTenant(): Promise<TenantCtx> {
+/**
+ * Server-action ids that opted in with `allowExpired`. After an action runs, Next re-renders the
+ * page in the same request (same `Next-Action` header), and the layout's plain requireTenant()
+ * must not undo the opt-in. Only an action that itself passes `allowExpired` adds its own id.
+ */
+const expiredOkActions = new Set<string>()
+
+async function expiredWriteAllowed(opts: RequireOptions): Promise<boolean> {
+  const actionId = (await headers()).get('next-action')
+  if (opts.allowExpired) {
+    if (actionId && expiredOkActions.size < 100) expiredOkActions.add(actionId)
+    return true
+  }
+  return actionId !== null && expiredOkActions.has(actionId)
+}
+
+export async function requireTenant(opts: RequireOptions = {}): Promise<TenantCtx> {
   const user = await requireSession()
   const ctx = await buildCtx(user, 'internal')
   if (ctx) {
-    if (isWorkspaceExpired(ctx.tenant)) {
+    const reason = readOnlyReason(ctx.tenant)
+    if (reason && !(await expiredWriteAllowed(opts)) && (await isWriteRequest())) {
+      redirect(reason === 'sandbox_expired' ? '/console/workspace?expired=1' : '/console/upgrade?expired=trial')
+    }
+    if (reason === 'sandbox_expired') {
       const path = (await headers()).get(PATHNAME_HEADER) ?? ''
       if (!EXPIRED_ALLOWED.test(path)) redirect('/console/workspace?expired=1')
     }
@@ -474,6 +631,8 @@ export async function requirePortal(): Promise<TenantCtx> {
   const ctx = await buildCtx(user, 'external')
   if (ctx) {
     if (isWorkspaceExpired(ctx.tenant)) redirect('/login?error=no_access')
+    // An expired trial is read-only for its suppliers too.
+    if (isTrialExpired(ctx.tenant) && (await isWriteRequest())) redirect('/portal?readonly=1')
     return ctx
   }
   const internal = await buildCtx(user, 'internal')
@@ -485,7 +644,7 @@ export async function requirePortal(): Promise<TenantCtx> {
 /** Aeiforo (owner) or SmartESG (partner) staff. */
 export async function requirePlatform(): Promise<SessionUser> {
   const user = await requireSession()
-  if (!user.platformRole) redirect((await homePathFor(user)) ?? '/login')
+  if (!user.platformRole) redirect((await homePathFor(user)) ?? '/login?error=no_access')
   return user
 }
 
@@ -498,3 +657,15 @@ export async function getTenantCtx(kind: KindFilter = 'internal'): Promise<Tenan
   if (!user) return null
   return buildCtx(user, kind)
 }
+
+// ─── Audit attribution while "viewing as" ────────────────────────────────────
+// appendAudit() (pure, no next/*) asks this provider who is really acting, so every audit row
+// written during a perspective records the signed-in user next to the persona.
+setAuditContextProvider(async () => {
+  try {
+    const s = await loadSession()
+    return s?.actingAs ? { realUserId: s.actingAs.realUserId, personaUserId: s.userId } : null
+  } catch {
+    return null // outside a request (scripts, seed)
+  }
+})

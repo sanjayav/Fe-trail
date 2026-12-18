@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
-    "db:push": "drizzle-kit push --force",
+    "db:push": "drizzle-kit push --verbose --strict",
     "db:seed": "tsx --conditions=react-server --env-file=.env.local src/server/db/seed.ts",
     "db:remove-tenant": "tsx --conditions=react-server --env-file=.env.local src/server/db/remove-tenant.ts",
     "db:reset": "tsx --conditions=react-server --env-file=.env.local src/server/db/reset.ts && pnpm db:push && pnpm db:seed",

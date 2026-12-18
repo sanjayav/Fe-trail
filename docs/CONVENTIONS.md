@@ -237,6 +237,11 @@ All demo data is **fictional**. Never use a real steel producer, supplier, lab, 
 - "View as" (`src/server/auth/perspective.ts`): only an org_owner/org_admin of a sandbox or pilot workspace may act as an `is_sample` persona of the same workspace. The `ft_view_as` cookie is signed, lasts 2 h and is re-validated on every request; switch and exit are audited.
 - `pnpm db:remove-tenant <slug>` prints what it would delete; it deletes only with `--confirm`.
 
+## Database safety
+
+- Every table in `src/server/db/schema.ts` ends with `.enableRLS()`. Without it, `drizzle-kit push` would switch row-level security **off** on Supabase and reopen the Data API. New tables must add it too.
+- `pnpm db:push` runs `--verbose --strict`: it lists the SQL and asks before applying. Never add `--force` against the production database.
+
 ## Data model conventions
 
 ### `data_points` addressing

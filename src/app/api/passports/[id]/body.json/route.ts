@@ -11,10 +11,16 @@
 import { getSession, getTenantCtx } from '@/server/auth/session'
 import { getPublicPassport } from '@/server/services/passports'
 import { asPassportBody, type PassportProof } from '@/domain/passport-body'
+import { rateLimit } from '@/lib/rate-limit'
+import { clientIpFrom } from '@/lib/security/client-ip'
+import { LIMITS } from '@/lib/security/limits'
+import { tooManyRequests } from '@/lib/security/responses'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const limited = await rateLimit(LIMITS.passportApi, clientIpFrom(request.headers))
+  if (!limited.ok) return tooManyRequests(limited)
   const { id } = await params
   const data = await getPublicPassport(id)
   if (!data) return Response.json({ error: 'not_found' }, { status: 404 })
@@ -57,6 +63,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         note: 'Projection of a signed passport. Fields above your access tier are withheld.',
       },
     },
-    { headers: { 'Cache-Control': 'public, max-age=60', 'Content-Disposition': `inline; filename="${filename}"` } },
+    {
+      headers: {
+        // The customer projection depends on the session cookie: never let a shared cache keep it.
+        'Cache-Control': inTenant ? 'private, no-store' : 'public, max-age=60',
+        Vary: 'Cookie',
+        'Content-Disposition': `inline; filename="${filename}"`,
+      },
+    },
   )
 }

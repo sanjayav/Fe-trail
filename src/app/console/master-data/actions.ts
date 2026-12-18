@@ -8,6 +8,7 @@ import { can } from '@/server/auth/rbac'
 import { createInvitation } from '@/server/auth/invitations'
 import { appendAudit } from '@/server/services/audit'
 import { saveUpload, UploadError } from '@/server/services/files'
+import { tooManyRequestsMessage } from '@/lib/security/responses'
 import {
   CERT_SUBJECT_TYPES,
   CERTIFICATE_KINDS,
@@ -194,6 +195,7 @@ export async function saveCertificateAction(_prev: ActionResult, fd: FormData): 
     try {
       fileId = (await saveUpload({ tenantId: ctx.tenantId, uploadedBy: ctx.userId, file })).id
     } catch (e) {
+      if (e instanceof UploadError && e.code === 'rate_limited') return fail(await tooManyRequestsMessage())
       if (e instanceof UploadError)
         return fail(e.code === 'too_large' ? t('errors.fileTooLarge') : t('errors.fileEmpty'), {
           file: t('errors.fileTooLarge'),

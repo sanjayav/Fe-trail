@@ -14,7 +14,8 @@ const schema = z.object({ message: z.string().trim().max(2000).optional() })
  * tenant, so the request needs no extra permission. Audited in the service.
  */
 export async function requestFullPlatformAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
-  const ctx = await requireTenant()
+  // Asking to upgrade must work once the sandbox or trial has expired.
+  const ctx = await requireTenant({ allowExpired: true })
   const t = await getTranslations('trial.upgrade.cta')
   const raw = fd.get('message')
   const parsed = schema.safeParse({ message: typeof raw === 'string' ? raw : undefined })

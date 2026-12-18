@@ -2,9 +2,18 @@
  * File storage (Postgres bytea for the pilot; moves behind an S3-compatible
  * interface later). Files are content-addressed by sha256 for evidence integrity.
  *
+ * Upload hygiene: the stored MIME type comes from the file's magic bytes, not the client's
+ * claim (src/lib/security/sniff.ts); SVGs are stripped of active content
+ * (src/lib/security/svg.ts); uploads are rate-limited per user. Serving: only images render
+ * inline, everything else downloads, always with `nosniff` and a sandbox CSP.
+ *
  * Pure server code — no `next/*` imports.
  */
 import { and, eq, inArray, or } from 'drizzle-orm'
+import { rateLimit } from '@/lib/rate-limit'
+import { LIMITS } from '@/lib/security/limits'
+import { trustedMime } from '@/lib/security/sniff'
+import { sanitizeSvg } from '@/lib/security/svg'
 import { db } from '@/server/db/client'
 import { brandThemes, certificates, dataPoints, files, memberships, users } from '@/server/db/schema'
 import { sha256Hex } from '@/server/trust/sign'
@@ -15,9 +24,18 @@ export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export class UploadError extends Error {
-  constructor(public code: 'empty' | 'too_large') {
+  constructor(public code: 'empty' | 'too_large' | 'rate_limited') {
     super(code)
   }
+}
+
+/** Bytes and MIME type as they will be stored: type from magic bytes, SVG sanitised. */
+export function prepareUpload(claimedMime: string, bytes: Buffer): { mime: string; bytes: Buffer } {
+  const mime = trustedMime(claimedMime, bytes)
+  if (mime !== 'image/svg+xml') return { mime, bytes }
+  const text = bytes.toString('utf8')
+  const clean = sanitizeSvg(text)
+  return { mime, bytes: clean === text ? bytes : Buffer.from(clean, 'utf8') }
 }
 
 export interface SavedFile {
@@ -33,17 +51,19 @@ export async function saveBytes(
 ): Promise<SavedFile> {
   if (input.bytes.length === 0) throw new UploadError('empty')
   if (input.bytes.length > MAX_UPLOAD_BYTES) throw new UploadError('too_large')
-  const sha256 = sha256Hex(input.bytes)
+  const prepared = prepareUpload(input.mime, input.bytes)
+  if (prepared.bytes.length === 0) throw new UploadError('empty')
+  const sha256 = sha256Hex(prepared.bytes)
   const name = sanitiseName(input.name)
   const [row] = await (tx ?? db)
     .insert(files)
     .values({
       tenantId: input.tenantId,
       name,
-      mime: input.mime || 'application/octet-stream',
-      size: input.bytes.length,
+      mime: prepared.mime,
+      size: prepared.bytes.length,
       sha256,
-      bytes: input.bytes,
+      bytes: prepared.bytes,
       uploadedBy: input.uploadedBy,
     })
     .returning({ id: files.id })
@@ -54,6 +74,7 @@ export async function saveUpload(input: { tenantId: string; uploadedBy: string; 
   const { file } = input
   if (file.size === 0) throw new UploadError('empty')
   if (file.size > MAX_UPLOAD_BYTES) throw new UploadError('too_large')
+  if (!(await rateLimit(LIMITS.upload, input.uploadedBy)).ok) throw new UploadError('rate_limited')
   const bytes = Buffer.from(await file.arrayBuffer())
   return saveBytes({ tenantId: input.tenantId, uploadedBy: input.uploadedBy, name: file.name, mime: file.type, bytes })
 }
@@ -71,6 +92,13 @@ export async function getFile(id: string) {
   return row ?? null
 }
 
+/** Only the bytes: load them after access has been checked against getFileMeta(). */
+export async function getFileBytes(id: string): Promise<Buffer | null> {
+  if (!UUID_RE.test(id)) return null
+  const [row] = await db.select({ bytes: files.bytes }).from(files).where(eq(files.id, id)).limit(1)
+  return row?.bytes ?? null
+}
+
 export async function getFileMeta(id: string) {
   if (!UUID_RE.test(id)) return null
   const [row] = await db
@@ -81,6 +109,7 @@ export async function getFileMeta(id: string) {
       mime: files.mime,
       size: files.size,
       sha256: files.sha256,
+      uploadedBy: files.uploadedBy,
       createdAt: files.createdAt,
     })
     .from(files)
@@ -176,16 +205,11 @@ export async function uploaderNames(userIds: string[]): Promise<Record<string, s
   return Object.fromEntries(rows.map((r) => [r.id, r.name]))
 }
 
-/** Inline-safe types; everything else downloads as an attachment. */
-const INLINE_MIME = new Set([
-  'application/pdf',
-  'image/png',
-  'image/jpeg',
-  'image/webp',
-  'image/gif',
-  'image/svg+xml',
-  'text/plain',
-])
+/** Images render inline (under the sandbox CSP below); everything else downloads as an attachment. */
+const INLINE_MIME = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml'])
+
+/** CSP for served uploads: nothing may load or run, and the document is sandboxed (SVG, HTML-ish files). */
+export const FILE_CSP = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
 
 export function fileResponseHeaders(f: {
   name: string
@@ -201,7 +225,9 @@ export function fileResponseHeaders(f: {
     'Content-Disposition': `${inline ? 'inline' : 'attachment'}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(f.name)}`,
     ETag: `"${f.sha256}"`,
     'X-Content-Type-Options': 'nosniff',
-    // SVGs and PDFs can carry script: never let them run in our origin.
-    'Content-Security-Policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
+    // SVGs (and anything mislabelled) can carry script: never let it run in our origin.
+    'Content-Security-Policy': FILE_CSP,
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
   }
 }

@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { requirePortal } from '@/server/auth/session'
 import { can } from '@/server/auth/rbac'
 import { saveUpload, UploadError } from '@/server/services/files'
+import { tooManyRequestsMessage } from '@/lib/security/responses'
 import { CERTIFICATE_KINDS, upsertCertificate } from '@/server/services/masterdata'
 import { getParty, updatePartyProfile } from '@/server/services/suppliers'
 import { isValidUscc } from '@/server/trust/uscc'
@@ -112,6 +113,7 @@ export async function uploadCompanyCertificateAction(_prev: ActionResult, fd: Fo
     try {
       fileId = (await saveUpload({ tenantId: ctx.tenantId, uploadedBy: ctx.userId, file })).id
     } catch (e) {
+      if (e instanceof UploadError && e.code === 'rate_limited') return fail(await tooManyRequestsMessage())
       if (e instanceof UploadError)
         return fail(e.code === 'too_large' ? t('errors.fileTooLarge') : t('errors.fileEmpty'))
       throw e

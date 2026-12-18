@@ -4,6 +4,9 @@ import { revalidatePath } from 'next/cache'
 import { getTranslations } from 'next-intl/server'
 import { z } from 'zod'
 import { requireTenant } from '@/server/auth/session'
+import { rateLimit } from '@/lib/rate-limit'
+import { LIMITS } from '@/lib/security/limits'
+import { tooManyRequestsMessage } from '@/lib/security/responses'
 import { can } from '@/server/auth/rbac'
 import { runCopilotCheck } from '@/server/services/copilot'
 import { fail, ok, type ActionResult } from '@/lib/action'
@@ -21,6 +24,7 @@ export async function runCopilotCheckAction(
   const parsed = input.safeParse({ productId })
   if (!parsed.success) return fail(t('errors.notFound'))
   if (!can(ctx, 'compliance.view', { type: 'product', id: parsed.data.productId })) return fail(t('errors.forbidden'))
+  if (!(await rateLimit(LIMITS.copilot, ctx.userId)).ok) return fail(await tooManyRequestsMessage())
 
   const res = await runCopilotCheck({ tenantId: ctx.tenantId, userId: ctx.userId, productId: parsed.data.productId })
   if (!res.ok) {

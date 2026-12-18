@@ -1,8 +1,10 @@
 'use server'
 
-import { headers } from 'next/headers'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { fail, ok, type ActionResult } from '@/lib/action'
+import { rateLimit } from '@/lib/rate-limit'
+import { LIMITS } from '@/lib/security/limits'
+import { requestIp } from '@/lib/security/request'
 import { createLead, leadInputSchema, type LeadKind } from '@/server/services/leads'
 
 const ERROR_CODES = new Set(['required', 'invalidEmail', 'invalidPhone', 'tooLong', 'consentRequired'])
@@ -53,13 +55,13 @@ export async function submitLeadAction(_prev: LeadActionResult, fd: FormData): P
     return fail(t('checkFields'), fieldErrors)
   }
 
-  const h = await headers()
-  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || null
+  const ip = await requestIp()
+  if (!(await rateLimit(LIMITS.leadIp, ip)).ok) return fail(t('rateLimited'))
   const locale = await getLocale()
 
   try {
     const res = await createLead(parsed.data, {
-      ip,
+      ip: ip === 'unknown' ? null : ip,
       partner: str(fd, 'partner') || null,
       source: str(fd, 'source') || 'trial_page',
       locale,

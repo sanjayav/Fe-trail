@@ -105,7 +105,7 @@ export const tenants = pgTable('tenants', {
   sampleDataLoadedAt: timestamp('sample_data_loaded_at', { withTimezone: true }),
   expiresAt: timestamp('expires_at', { withTimezone: true }),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 export const leads = pgTable('leads', {
   id: id(),
@@ -130,7 +130,7 @@ export const leads = pgTable('leads', {
   notes: text('notes'),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-})
+}).enableRLS()
 
 export const platformEvents = pgTable(
   'platform_events',
@@ -144,7 +144,7 @@ export const platformEvents = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('platform_events_created_idx').on(t.createdAt)],
-)
+).enableRLS()
 
 // ─── Identity & access ───────────────────────────────────────────────────────
 export const users = pgTable('users', {
@@ -158,8 +158,13 @@ export const users = pgTable('users', {
   /** 'owner' = Aeiforo staff, 'partner' = SmartESG staff, null = customer user */
   platformRole: text('platform_role').$type<'owner' | 'partner' | null>(),
   lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
+  /**
+   * Bumped to revoke every session of the user (password change, removal, "sign out everywhere").
+   * The session JWT carries it as `sv`; a token whose `sv` differs is rejected (missing `sv` = 0).
+   */
+  sessionVersion: integer('session_version').notNull().default(0),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 export const memberships = pgTable(
   'memberships',
@@ -174,7 +179,7 @@ export const memberships = pgTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex('memberships_tenant_user_uq').on(t.tenantId, t.userId)],
-)
+).enableRLS()
 
 export const roleAssignments = pgTable(
   'role_assignments',
@@ -192,7 +197,7 @@ export const roleAssignments = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('role_assignments_user_idx').on(t.tenantId, t.userId)],
-)
+).enableRLS()
 
 export const invitations = pgTable('invitations', {
   id: id(),
@@ -210,7 +215,7 @@ export const invitations = pgTable('invitations', {
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   acceptedAt: timestamp('accepted_at', { withTimezone: true }),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 // ─── Catalogue ───────────────────────────────────────────────────────────────
 export const productFamilies = pgTable('product_families', {
@@ -221,7 +226,7 @@ export const productFamilies = pgTable('product_families', {
   nameZh: text('name_zh'),
   form: text('form').$type<ProductForm>().notNull(),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 export const products = pgTable('products', {
   id: id(),
@@ -245,7 +250,7 @@ export const products = pgTable('products', {
   referencePcf: doublePrecision('reference_pcf'),
   status: text('status').notNull().default('active'),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 // ─── Master data ─────────────────────────────────────────────────────────────
 export const parties = pgTable('parties', {
@@ -270,7 +275,7 @@ export const parties = pgTable('parties', {
   contactEmail: text('contact_email'),
   onboardingOwnerUserId: uuid('onboarding_owner_user_id'),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 export const sites = pgTable('sites', {
   id: id(),
@@ -286,7 +291,7 @@ export const sites = pgTable('sites', {
   country: text('country').notNull().default('CN'),
   cbamInstallationId: text('cbam_installation_id'),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 export const materials = pgTable('materials', {
   id: id(),
@@ -297,7 +302,7 @@ export const materials = pgTable('materials', {
   category: text('category').notNull(), // ore, pellet, coke, scrap, dri, ferroalloy, zinc, electrode, other
   supplierPartyId: uuid('supplier_party_id'),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 export const certificates = pgTable('certificates', {
   id: id(),
@@ -312,7 +317,7 @@ export const certificates = pgTable('certificates', {
   validUntil: timestamp('valid_until', { withTimezone: true }),
   fileId: uuid('file_id'),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 export const files = pgTable('files', {
   id: id(),
@@ -325,7 +330,7 @@ export const files = pgTable('files', {
   bytes: bytea('bytes').notNull(),
   uploadedBy: uuid('uploaded_by'),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 // ─── Process map ─────────────────────────────────────────────────────────────
 export const processMaps = pgTable('process_maps', {
@@ -337,7 +342,7 @@ export const processMaps = pgTable('process_maps', {
   routeTemplate: text('route_template').$type<Route>().notNull(),
   status: text('status').notNull().default('active'),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 export const processSteps = pgTable('process_steps', {
   id: id(),
@@ -358,7 +363,7 @@ export const processSteps = pgTable('process_steps', {
   ownerUserId: uuid('owner_user_id'),
   ownerPartyId: uuid('owner_party_id'),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 // ─── Data collection & provenance ────────────────────────────────────────────
 export const tasks = pgTable(
@@ -389,7 +394,7 @@ export const tasks = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [index('tasks_assignee_party_idx').on(t.tenantId, t.assigneePartyId)],
-)
+).enableRLS()
 
 export const dataPoints = pgTable(
   'data_points',
@@ -416,7 +421,7 @@ export const dataPoints = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('data_points_subject_idx').on(t.tenantId, t.subjectType, t.subjectId, t.attributeKey)],
-)
+).enableRLS()
 
 // ─── Trace (heat → slab → coil) ──────────────────────────────────────────────
 export const traceUnits = pgTable(
@@ -436,7 +441,7 @@ export const traceUnits = pgTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex('trace_units_code_uq').on(t.tenantId, t.kind, t.code)],
-)
+).enableRLS()
 
 // ─── Passports ───────────────────────────────────────────────────────────────
 export const passports = pgTable('passports', {
@@ -455,7 +460,7 @@ export const passports = pgTable('passports', {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
   publishedAt: timestamp('published_at', { withTimezone: true }),
-})
+}).enableRLS()
 
 export const passportVersions = pgTable(
   'passport_versions',
@@ -474,7 +479,7 @@ export const passportVersions = pgTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex('passport_versions_uq').on(t.passportId, t.version)],
-)
+).enableRLS()
 
 export const passportEvents = pgTable('passport_events', {
   id: id(),
@@ -486,7 +491,7 @@ export const passportEvents = pgTable('passport_events', {
   actorUserId: uuid('actor_user_id'),
   note: text('note'),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 export const passportScans = pgTable('passport_scans', {
   id: bigserial('id', { mode: 'number' }).primaryKey(),
@@ -496,7 +501,7 @@ export const passportScans = pgTable('passport_scans', {
   locale: text('locale'),
   audience: text('audience'),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 // ─── Branding ────────────────────────────────────────────────────────────────
 export const brandThemes = pgTable('brand_themes', {
@@ -512,7 +517,7 @@ export const brandThemes = pgTable('brand_themes', {
   taglineZh: text('tagline_zh'),
   updatedBy: uuid('updated_by'),
   updatedAt: updatedAt(),
-})
+}).enableRLS()
 
 // ─── Audit (hash chain per tenant; written only via services/audit.ts) ──────
 export const auditEvents = pgTable(
@@ -530,7 +535,7 @@ export const auditEvents = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('audit_events_tenant_idx').on(t.tenantId, t.id)],
-)
+).enableRLS()
 
 // ─── Access governance ───────────────────────────────────────────────────────
 export const accessRequests = pgTable(
@@ -550,7 +555,7 @@ export const accessRequests = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('access_requests_tenant_idx').on(t.tenantId, t.status)],
-)
+).enableRLS()
 
 export const accessReviews = pgTable('access_reviews', {
   id: id(),
@@ -561,7 +566,7 @@ export const accessReviews = pgTable('access_reviews', {
   dueAt: timestamp('due_at', { withTimezone: true }),
   closedAt: timestamp('closed_at', { withTimezone: true }),
   createdAt: createdAt(),
-})
+}).enableRLS()
 
 export const accessReviewItems = pgTable(
   'access_review_items',
@@ -580,7 +585,7 @@ export const accessReviewItems = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('access_review_items_review_idx').on(t.reviewId)],
-)
+).enableRLS()
 
 // ─── CBAM Copilot (beta, simulated) ──────────────────────────────────────────
 export const copilotRuns = pgTable(
@@ -595,4 +600,20 @@ export const copilotRuns = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('copilot_runs_tenant_idx').on(t.tenantId)],
-)
+).enableRLS()
+
+// ─── Rate limits (shared across serverless instances) ───────────────────────
+/**
+ * One row per limiter key (bucket + hashed client id): a fixed window and its hit count,
+ * updated atomically by `src/lib/rate-limit.ts`. Rows past `expiresAt` are deleted opportunistically.
+ */
+export const rateLimits = pgTable(
+  'rate_limits',
+  {
+    key: text('key').primaryKey(),
+    windowStart: timestamp('window_start', { withTimezone: true }).notNull(),
+    count: integer('count').notNull().default(0),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [index('rate_limits_expires_idx').on(t.expiresAt)],
+).enableRLS()

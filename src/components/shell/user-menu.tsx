@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Avatar } from '@/components/ui/avatar'
 import { cn } from '@/lib/cn'
-import { signOutAction } from '@/server/auth/actions'
 
 export function UserMenu({ name, email, className }: { name: string; email: string; className?: string }) {
   const t = useTranslations('shell.user')
@@ -65,7 +64,8 @@ export function UserMenu({ name, email, className }: { name: string; email: stri
               <p className="truncate text-label text-subtle">{email}</p>
             </div>
           </div>
-          <form action={signOutAction} className="p-1">
+          {/* A route handler (not a server action) so both cookie variants are cleared. */}
+          <form action="/api/auth/signout" method="post" className="p-1">
             <button
               ref={firstItemRef}
               type="submit"
