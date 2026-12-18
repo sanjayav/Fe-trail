@@ -4,24 +4,72 @@
   "private": true,
   "description": "Fe Trail — steel product passport platform. Powered by Aeiforo, in partnership with SmartESG.",
   "license": "UNLICENSED",
-  "engines": {
-    "node": ">=20.18.0",
-    "pnpm": ">=9.0.0"
-  },
   "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=20.18.0"
+  },
   "scripts": {
-    "dev": "pnpm --filter @fe-trail/app dev",
-    "build": "pnpm --filter @fe-trail/app build",
-    "start": "pnpm --filter @fe-trail/app start",
-    "typecheck": "pnpm --filter @fe-trail/app typecheck",
-    "lint": "pnpm --filter @fe-trail/app lint",
-    "test": "pnpm --filter @fe-trail/app test",
-    "db:push": "pnpm --filter @fe-trail/app db:push",
-    "db:seed": "pnpm --filter @fe-trail/app db:seed",
-    "format": "prettier --write \"apps/**/*.{ts,tsx,json,md,css}\" --ignore-path .gitignore"
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "db:push": "drizzle-kit push --force",
+    "db:seed": "tsx --conditions=react-server --env-file=.env.local src/server/db/seed.ts",
+    "db:reset": "tsx --conditions=react-server --env-file=.env.local src/server/db/reset.ts && pnpm db:push && pnpm db:seed",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "canonicalize": "^5.1.0",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "drizzle-orm": "^0.45.4",
+    "jose": "^6.3.1",
+    "lucide-react": "^0.456.0",
+    "motion": "12",
+    "next": "15.5.31",
+    "next-intl": "4",
+    "postgres": "^3.4.11",
+    "qrcode": "^1.5.4",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "server-only": "^0.0.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^2.5.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "prettier": "^3.3.3",
-    "prettier-plugin-tailwindcss": "^0.6.8"
+    "@eslint/eslintrc": "^3.3.7",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/bcryptjs": "^3.0.0",
+    "@types/node": "^22.7.4",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "9",
+    "eslint-config-next": "15.5.31",
+    "husky": "^9",
+    "lint-staged": "^16",
+    "prettier": "^3.6",
+    "prettier-plugin-tailwindcss": "^0.6",
+    "tailwindcss": "4",
+    "tsx": "^4.21.0",
+    "typescript": "^5.6.2",
+    "vitest": "^5.1.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,mjs}": [
+      "eslint --max-warnings 0 --no-warn-ignored --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,css,yml,yaml}": [
+      "prettier --write"
+    ]
   }
 }

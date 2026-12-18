@@ -1,35 +1,39 @@
 # Fe Trail
 
-Fe Trail is a platform for steel product passports. It covers the product catalogue, supplier onboarding, process maps, data collection, and signed passports in English and Chinese.
+Fe Trail is a platform for steel product passports. Steel producers use it to register their products, onboard suppliers and sub-suppliers, map the production process, collect and review data, and publish signed passports. Buyers in the EU and in China can read those passports in English or Chinese. It also exports CBAM operator reports.
 
-It is **powered by Aeiforo, in partnership with SmartESG.**
+**Powered by Aeiforo, in partnership with SmartESG.**
 
-The whole product is a single Next.js app, [`apps/fe-trail`](apps/fe-trail). Its backend runs as server actions and route handlers. The database is Postgres, accessed through Drizzle.
+The whole product is one Next.js app. The backend runs as server actions and route handlers in the same app, and data lives in Postgres through Drizzle.
 
 ## Quick start
 
-These steps need Node 20.18 or later and pnpm 9.
+Requirements: Node 20.18+ and pnpm 9.
 
 ```bash
 pnpm install
-cp apps/fe-trail/.env.example apps/fe-trail/.env.local   # fill in the values
-pnpm db:push && pnpm db:seed                             # schema + Huagang Steel demo tenant
-pnpm dev                                                 # http://localhost:3100
+cp .env.example .env.local     # fill in the values
+pnpm db:push                   # apply the schema
+pnpm db:seed                   # demo tenant: Huagang Steel 华钢 (fictional)
+pnpm dev                       # http://localhost:3100
 ```
 
-All demo accounts share the password `FeTrail-Demo-2026!`. The login page lists every account.
+## Scripts
 
-| Account | Sees |
-|---|---|
-| `owner@huagang.demo` | Producer console |
-| `supplier@pellet.demo` | Supplier portal |
-| `admin@aeiforo.demo` | Platform admin |
+| Command                                                      | Purpose                                                |
+| ------------------------------------------------------------ | ------------------------------------------------------ |
+| `pnpm dev` / `pnpm build` / `pnpm start`                     | Next.js on port 3100                                   |
+| `pnpm check`                                                 | Type check, lint, format check and tests (the CI gate) |
+| `pnpm typecheck` · `pnpm lint` · `pnpm format` · `pnpm test` | Run one check at a time                                |
+| `pnpm db:push` · `pnpm db:seed` · `pnpm db:reset`            | Schema, demo data, rebuild                             |
+
+A pre-commit hook (husky + lint-staged) lints and formats the files you've staged.
 
 ## Docs
 
-- [`apps/fe-trail/CONVENTIONS.md`](apps/fe-trail/CONVENTIONS.md) covers the folder map, contracts, and coding rules.
-- [`docs/STEEL_PASSPORT_PLAN.md`](docs/STEEL_PASSPORT_PLAN.md) is the product and architecture plan.
+- [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md): engineering rules, folder map, contracts and the data model.
+- [`docs/STEEL_PASSPORT_PLAN.md`](docs/STEEL_PASSPORT_PLAN.md): product and architecture plan.
 
 ## Deploy
 
-The app deploys to Vercel project `fe-trail` in region `sin1`, with root directory `apps/fe-trail`. The required environment variables are listed in `apps/fe-trail/.env.example`.
+The app deploys to Vercel project `fe-trail` in region `sin1`. Pushes to `fe-trail` deploy to production. Environment variables are listed in [`.env.example`](.env.example).
