@@ -8,7 +8,13 @@ import { pick } from '@/lib/i18n-text'
 import { requireTenant } from '@/server/auth/session'
 import { can } from '@/server/auth/rbac'
 import type { DataSetVersion } from '@/server/db/schema'
-import { completeness, resolveAttributes, type Completeness } from '@/server/services/datapoints'
+import {
+  completenessMany,
+  resolveAttributesMany,
+  traceChains,
+  type Completeness,
+  type CompletenessInput,
+} from '@/server/services/datapoints'
 import { listHeats, productionOptions, type HeatView, type TraceNode } from '@/server/services/production'
 import { CHEMISTRY_KEYS } from './chemistry'
 import { ChemistryButton } from './_components/chemistry-form'
@@ -39,22 +45,19 @@ export default async function ProductionPage({
   const canPassport = can(ctx, 'passport.create')
   const dsByProduct = new Map(opts.products.map((p) => [p.id, p.ds as DataSetVersion]))
 
-  // completeness per coil (leaf) and chemistry per heat
-  const coilStats = new Map<string, Completeness>()
-  const chemistry = new Map<string, Record<string, string>>()
+  // completeness per coil (leaf) and chemistry per heat, batched: a fixed
+  // number of queries however many heats and coils are on screen
+  const shown = heats.slice(0, 20).filter((h): h is HeatView & { productId: string } => !!h.productId)
+  const known: TraceNode['unit'][] = []
+  const collect = (n: TraceNode) => {
+    known.push(n.unit)
+    n.children.forEach(collect)
+  }
+  heats.forEach(collect)
+  const coilInputs: { unitId: string; input: CompletenessInput }[] = []
   let budget = MAX_COILS
-  for (const h of heats.slice(0, 20)) {
-    if (!h.productId) continue
-    const productId = h.productId
-    const ds = dsByProduct.get(productId) ?? '1.5'
-    const resolved = await resolveAttributes(ctx.tenantId, { productId, traceUnitId: h.unit.id })
-    const chem: Record<string, string> = {}
-    for (const k of CHEMISTRY_KEYS) {
-      const r = resolved[k]
-      if (r && r.subjectType === 'trace_unit' && (typeof r.value === 'number' || typeof r.value === 'string'))
-        chem[k] = String(r.value)
-    }
-    chemistry.set(h.unit.id, chem)
+  for (const h of shown) {
+    const ds = dsByProduct.get(h.productId) ?? '1.5'
     const leaves: TraceNode[] = []
     const walk = (n: TraceNode) => {
       if (n.children.length) n.children.forEach(walk)
@@ -63,14 +66,45 @@ export default async function ProductionPage({
     walk(h)
     const batch = leaves.slice(0, Math.max(0, budget))
     budget -= batch.length
-    const stats = await Promise.all(
-      batch.map((leaf) => completeness(ctx.tenantId, { productId, dataSetVersion: ds, traceUnitId: leaf.unit.id })),
-    )
-    batch.forEach((leaf, i) => {
-      const st = stats[i]
-      if (st) coilStats.set(leaf.unit.id, st)
-    })
+    for (const leaf of batch)
+      coilInputs.push({
+        unitId: leaf.unit.id,
+        input: { productId: h.productId, dataSetVersion: ds, traceUnitId: leaf.unit.id },
+      })
   }
+  const chains = await traceChains(
+    ctx.tenantId,
+    [...shown.map((h) => h.unit.id), ...coilInputs.map((c) => c.unitId)],
+    known,
+  )
+  const [heatResolved, stats] = await Promise.all([
+    resolveAttributesMany(
+      ctx.tenantId,
+      shown.map((h) => ({ productId: h.productId, traceUnitId: h.unit.id })),
+      { chains },
+    ),
+    completenessMany(
+      ctx.tenantId,
+      coilInputs.map((c) => c.input),
+      { known },
+    ),
+  ])
+  const chemistry = new Map<string, Record<string, string>>()
+  shown.forEach((h, i) => {
+    const resolved = heatResolved[i] ?? {}
+    const chem: Record<string, string> = {}
+    for (const k of CHEMISTRY_KEYS) {
+      const r = resolved[k]
+      if (r && r.subjectType === 'trace_unit' && (typeof r.value === 'number' || typeof r.value === 'string'))
+        chem[k] = String(r.value)
+    }
+    chemistry.set(h.unit.id, chem)
+  })
+  const coilStats = new Map<string, Completeness>()
+  coilInputs.forEach((c, i) => {
+    const st = stats[i]
+    if (st) coilStats.set(c.unitId, st)
+  })
 
   const today = new Date()
   const ymd = `${String(today.getFullYear()).slice(2)}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`

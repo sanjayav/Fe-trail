@@ -32,6 +32,7 @@ import {
   resolvePassportData,
   type CompletenessReport,
 } from '@/server/services/passport-issue'
+import type { AuditAction } from '@/domain/audit-actions'
 import { asPassportBody, type PassportBody } from '@/domain/passport-body'
 
 export type PassportRow = typeof passports.$inferSelect
@@ -184,7 +185,7 @@ async function transition(
   ctx: TenantCtx,
   p: PassportRow,
   to: PassportState,
-  action: string,
+  action: AuditAction,
   note: string | null,
 ): Promise<void> {
   await db.transaction(async (tx) => {
@@ -379,22 +380,37 @@ export async function listPassports(tenantId: string): Promise<PassportListItem[
     .orderBy(desc(passports.updatedAt))
 
   const ids = rows.map((r) => r.p.id)
-  const scanRows = ids.length
-    ? await db
-        .select({ passportId: passportScans.passportId, n: count() })
-        .from(passportScans)
-        .where(and(eq(passportScans.tenantId, tenantId), inArray(passportScans.passportId, ids)))
-        .groupBy(passportScans.passportId)
-    : []
+  const versionedIds = rows.filter((r) => r.p.currentVersion > 0).map((r) => r.p.id)
+  const [scanRows, latestRows] = await Promise.all([
+    ids.length
+      ? db
+          .select({ passportId: passportScans.passportId, n: count() })
+          .from(passportScans)
+          .where(and(eq(passportScans.tenantId, tenantId), inArray(passportScans.passportId, ids)))
+          .groupBy(passportScans.passportId)
+      : Promise.resolve([]),
+    // latest version per passport, one query
+    versionedIds.length
+      ? db
+          .selectDistinctOn([passportVersions.passportId], {
+            passportId: passportVersions.passportId,
+            body: passportVersions.body,
+          })
+          .from(passportVersions)
+          .where(and(eq(passportVersions.tenantId, tenantId), inArray(passportVersions.passportId, versionedIds)))
+          .orderBy(passportVersions.passportId, desc(passportVersions.version))
+      : Promise.resolve([]),
+  ])
   const scans = new Map(scanRows.map((s) => [s.passportId, Number(s.n)]))
+  const latestBody = new Map(latestRows.map((v) => [v.passportId, v.body]))
 
   // Completeness: published versions read from the signed body; others resolve live.
   const completeness = await Promise.all(
     rows.map(async ({ p }) => {
       try {
         if (p.currentVersion > 0) {
-          const v = await latestVersion(tenantId, p.id)
-          const body = v ? asPassportBody(v.body) : null
+          const raw = latestBody.get(p.id)
+          const body = raw ? asPassportBody(raw) : null
           if (body) return computeCompleteness(p.dataSetVersion, body.attributes).percent
         }
         return (await passportCompleteness(tenantId, p)).percent

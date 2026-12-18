@@ -11,6 +11,7 @@
 import { and, asc, desc, eq, gt, isNull, sql } from 'drizzle-orm'
 import { db, type Db } from '@/server/db/client'
 import { auditEvents, users } from '@/server/db/schema'
+import type { AuditAction } from '@/domain/audit-actions'
 import { canonicalize, sha256Hex } from '@/server/trust/sign'
 
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]
@@ -21,7 +22,8 @@ export const GENESIS_HASH = '0'.repeat(64)
 export interface AuditInput {
   tenantId: string | null
   actorUserId?: string | null
-  action: string
+  /** one of `AUDIT_ACTIONS`; add new actions there (with en + zh-CN labels) */
+  action: AuditAction
   entityType: string
   entityId?: string | null
   data?: Record<string, unknown> | null

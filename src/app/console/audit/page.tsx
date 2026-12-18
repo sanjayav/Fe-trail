@@ -23,6 +23,10 @@ import { can } from '@/server/auth/rbac'
 import { requireTenant } from '@/server/auth/session'
 import { auditFacets, listAuditEvents, verifyAuditChain } from '@/server/services/audit'
 import { APP_TIME_ZONE } from '@/lib/datetime'
+import { pick } from '@/lib/i18n-text'
+import { auditActionLabel, humaniseAuditAction } from '@/domain/audit-actions'
+import { ROLE_BY_KEY } from '@/domain/roles'
+import type { RoleKey } from '@/server/db/schema'
 
 export async function generateMetadata() {
   const t = await getTranslations('audit')
@@ -44,20 +48,29 @@ const DETAIL_KEYS = [
   'to',
 ] as const
 
-function summarise(data: Record<string, unknown> | null): string {
-  if (!data) return ''
-  for (const k of DETAIL_KEYS) {
-    const v = data[k]
-    if (typeof v === 'string' && v) return v
-    if (typeof v === 'number') return String(v)
+/** The first meaningful detail of an entry, by `DETAIL_KEYS` priority. */
+function summarise(data: Record<string, unknown> | null): { key: (typeof DETAIL_KEYS)[number]; value: string } | null {
+  if (!data) return null
+  for (const key of DETAIL_KEYS) {
+    const v = data[key]
+    if (typeof v === 'string' && v) return { key, value: v }
+    if (typeof v === 'number') return { key, value: String(v) }
   }
-  return ''
+  return null
+}
+
+function isRoleKey(v: string): v is RoleKey {
+  return Object.hasOwn(ROLE_BY_KEY, v)
 }
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<SP> }) {
   const ctx = await requireTenant()
-  const t = await getTranslations('audit')
-  const locale = await getLocale()
+  const [t, tc, tAdmin, locale] = await Promise.all([
+    getTranslations('audit'),
+    getTranslations('common'),
+    getTranslations('admin'),
+    getLocale(),
+  ])
 
   if (!can(ctx, 'audit.read')) {
     return (
@@ -80,8 +93,22 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   const fmt = new Intl.DateTimeFormat(locale, { timeZone: APP_TIME_ZONE, dateStyle: 'medium', timeStyle: 'short' })
   const fmtFull = new Intl.DateTimeFormat(locale, { timeZone: APP_TIME_ZONE, dateStyle: 'medium', timeStyle: 'medium' })
-  const actionLabel = (a: string) => (t.has(`actions.${a}`) ? t(`actions.${a}`) : a)
-  const entityLabel = (e: string) => (t.has(`entity.${e}`) ? t(`entity.${e}`) : e)
+  const actionLabel = (a: string) => auditActionLabel(t, a, { capitalise: true })
+  // Enum-like detail values render with their existing labels, never as raw keys.
+  const detailLabel = (d: NonNullable<ReturnType<typeof summarise>>): string => {
+    const v = d.value
+    if (d.key === 'role' && isRoleKey(v)) return pick(locale, ROLE_BY_KEY[v].label, ROLE_BY_KEY[v].labelZh)
+    if (d.key === 'to') {
+      if (tc.has(`status.${v}`)) return tc(`status.${v}`)
+      if (tAdmin.has(`plan.${v}`)) return tAdmin(`plan.${v}`)
+    }
+    return v
+  }
+  const entityLabel = (e: string) => {
+    if (t.has(`entity.${e}`)) return t(`entity.${e}`)
+    const text = humaniseAuditAction(e)
+    return text.charAt(0).toUpperCase() + text.slice(1)
+  }
   const last = rows[0] && !filtered ? rows[0] : null
   const selfHref = filtered
     ? `/console/audit?${new URLSearchParams({ ...(action ? { action } : {}), ...(entity ? { entity } : {}) }).toString()}`
@@ -231,7 +258,8 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
             <TBody>
               {rows.map((r) => {
                 const broken = !chain.ok && r.id >= chain.brokenAtId
-                const detail = summarise(r.data)
+                const summary = summarise(r.data)
+                const detail = summary ? detailLabel(summary) : ''
                 return (
                   <TR key={r.id} className={broken ? 'bg-danger-soft' : undefined}>
                     <TD className="whitespace-nowrap text-muted tabular-nums">

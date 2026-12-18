@@ -24,6 +24,7 @@ import {
 } from '@/server/services/process'
 import { assigneeOptions } from '@/server/services/tasks'
 import { productionOptions } from '@/server/services/production'
+import type { AuditAction } from '@/domain/audit-actions'
 
 const uuid = z.string().uuid()
 
@@ -42,7 +43,13 @@ function revalidate(productId: string) {
   revalidatePath(`/console/products/${productId}`)
 }
 
-async function audit(ctx: TenantCtx, action: string, productId: string, mapId: string, data: Record<string, unknown>) {
+async function audit(
+  ctx: TenantCtx,
+  action: AuditAction,
+  productId: string,
+  mapId: string,
+  data: Record<string, unknown>,
+) {
   await appendAudit({
     tenantId: ctx.tenantId,
     actorUserId: ctx.userId,

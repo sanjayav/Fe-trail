@@ -123,21 +123,56 @@ export type TraceUnitRow = typeof traceUnits.$inferSelect
 
 /** The trace unit and its ancestors, nearest first (coil → slab → heat). */
 export async function traceChain(tenantId: string, traceUnitId: string): Promise<TraceUnitRow[]> {
-  const chain: TraceUnitRow[] = []
-  const seen = new Set<string>()
-  let next: string | null = traceUnitId
-  while (next && !seen.has(next) && chain.length < 12) {
-    seen.add(next)
-    const [row] = await db
+  return (await traceChains(tenantId, [traceUnitId])).get(traceUnitId) ?? []
+}
+
+const MAX_CHAIN = 12
+
+/**
+ * `traceChain` for many trace units at once: one query per tree level instead
+ * of one per unit per level. `known` rows (already loaded for this tenant) are
+ * used without a round trip.
+ */
+export async function traceChains(
+  tenantId: string,
+  traceUnitIds: readonly string[],
+  known: Iterable<TraceUnitRow> = [],
+): Promise<Map<string, TraceUnitRow[]>> {
+  const byId = new Map<string, TraceUnitRow>()
+  for (const row of known) if (row.tenantId === tenantId) byId.set(row.id, row)
+  const absent = new Set<string>()
+  const starts = [...new Set(traceUnitIds)]
+
+  const walk = (start: string): { chain: TraceUnitRow[]; pending: string | null } => {
+    const chain: TraceUnitRow[] = []
+    const seen = new Set<string>()
+    let next: string | null = start
+    while (next && !seen.has(next) && chain.length < MAX_CHAIN) {
+      seen.add(next)
+      const row = byId.get(next)
+      if (!row) return { chain, pending: absent.has(next) ? null : next }
+      chain.push(row)
+      next = row.parentId
+    }
+    return { chain, pending: null }
+  }
+
+  for (let level = 0; level < MAX_CHAIN; level++) {
+    const pending = new Set<string>()
+    for (const start of starts) {
+      const { pending: id } = walk(start)
+      if (id) pending.add(id)
+    }
+    if (pending.size === 0) break
+    const rows = await db
       .select()
       .from(traceUnits)
-      .where(and(eq(traceUnits.tenantId, tenantId), eq(traceUnits.id, next)))
-      .limit(1)
-    if (!row) break
-    chain.push(row)
-    next = row.parentId
+      .where(and(eq(traceUnits.tenantId, tenantId), inArray(traceUnits.id, [...pending])))
+    for (const row of rows) byId.set(row.id, row)
+    for (const id of pending) if (!byId.has(id)) absent.add(id)
   }
-  return chain
+
+  return new Map(starts.map((start) => [start, walk(start).chain]))
 }
 
 // ─── resolveAttributes ───────────────────────────────────────────────────────
@@ -156,36 +191,61 @@ interface Subject {
  * → party.
  */
 export async function resolveAttributes(tenantId: string, input: ResolveInput): Promise<Record<string, ResolvedValue>> {
-  const subjects: Subject[] = []
-  if (input.passportId) subjects.push({ type: 'passport', id: input.passportId })
-  if (input.traceUnitId) {
-    const chain = await traceChain(tenantId, input.traceUnitId)
-    for (const tu of chain) subjects.push({ type: 'trace_unit', id: tu.id })
-    if (chain.length === 0) subjects.push({ type: 'trace_unit', id: input.traceUnitId })
-  }
-  subjects.push({ type: 'product', id: input.productId })
-  for (const s of input.siteIds ?? []) subjects.push({ type: 'site', id: s })
-  for (const p of input.partyIds ?? []) subjects.push({ type: 'party', id: p })
+  const [out] = await resolveAttributesMany(tenantId, [input])
+  return out ?? {}
+}
 
-  const rows = await currentRowsFor(tenantId, subjects)
-  const rank = new Map<string, number>()
-  subjects.forEach((s, i) => {
-    const k = `${s.type}:${s.id}`
-    if (!rank.has(k)) rank.set(k, i)
+/**
+ * `resolveAttributes` for many contexts with one data-point query. Pass
+ * `chains` (from `traceChains`) when the trace chains are already loaded.
+ */
+export async function resolveAttributesMany(
+  tenantId: string,
+  inputs: readonly ResolveInput[],
+  opts: { chains?: Map<string, TraceUnitRow[]> } = {},
+): Promise<Record<string, ResolvedValue>[]> {
+  if (inputs.length === 0) return []
+  const traceIds = inputs.map((i) => i.traceUnitId).filter((x): x is string => !!x)
+  const missing = traceIds.filter((id) => !opts.chains?.has(id))
+  const loaded = missing.length ? await traceChains(tenantId, missing) : new Map<string, TraceUnitRow[]>()
+  const chainOf = (id: string) => opts.chains?.get(id) ?? loaded.get(id) ?? []
+
+  const subjectLists = inputs.map((input) => {
+    const subjects: Subject[] = []
+    if (input.passportId) subjects.push({ type: 'passport', id: input.passportId })
+    if (input.traceUnitId) {
+      const chain = chainOf(input.traceUnitId)
+      for (const tu of chain) subjects.push({ type: 'trace_unit', id: tu.id })
+      if (chain.length === 0) subjects.push({ type: 'trace_unit', id: input.traceUnitId })
+    }
+    subjects.push({ type: 'product', id: input.productId })
+    for (const s of input.siteIds ?? []) subjects.push({ type: 'site', id: s })
+    for (const p of input.partyIds ?? []) subjects.push({ type: 'party', id: p })
+    return subjects
   })
 
-  // pick best (lowest rank) per attribute
-  const best = new Map<string, { r: number; row: JoinedRow }>()
-  for (const row of rows) {
-    const r = rank.get(`${row.dp.subjectType}:${row.dp.subjectId}`)
-    if (r === undefined) continue
-    const cur = best.get(row.dp.attributeKey)
-    if (!cur || r < cur.r) best.set(row.dp.attributeKey, { r, row })
-  }
+  const union = new Map<string, Subject>()
+  for (const list of subjectLists) for (const s of list) union.set(`${s.type}:${s.id}`, s)
+  const rows = await currentRowsFor(tenantId, [...union.values()])
 
-  const out: Record<string, ResolvedValue> = {}
-  for (const [key, { row }] of best) out[key] = toResolved(row)
-  return out
+  return subjectLists.map((subjects) => {
+    const rank = new Map<string, number>()
+    subjects.forEach((s, i) => {
+      const k = `${s.type}:${s.id}`
+      if (!rank.has(k)) rank.set(k, i)
+    })
+    // pick best (lowest rank) per attribute
+    const best = new Map<string, { r: number; row: JoinedRow }>()
+    for (const row of rows) {
+      const r = rank.get(`${row.dp.subjectType}:${row.dp.subjectId}`)
+      if (r === undefined) continue
+      const cur = best.get(row.dp.attributeKey)
+      if (!cur || r < cur.r) best.set(row.dp.attributeKey, { r, row })
+    }
+    const out: Record<string, ResolvedValue> = {}
+    for (const [key, { row }] of best) out[key] = toResolved(row)
+    return out
+  })
 }
 
 interface JoinedRow {
@@ -421,38 +481,84 @@ export async function productContextSubjects(
   tenantId: string,
   productId: string,
 ): Promise<{ siteIds: string[]; partyIds: string[] }> {
-  const [map] = await db
-    .select({ id: processMaps.id })
-    .from(processMaps)
-    .where(and(eq(processMaps.tenantId, tenantId), eq(processMaps.productId, productId)))
-    .orderBy(desc(processMaps.version))
-    .limit(1)
-  if (!map) return { siteIds: [], partyIds: [] }
-  const steps = await db
-    .select({ siteId: processSteps.siteId, ownerPartyId: processSteps.ownerPartyId })
-    .from(processSteps)
-    .where(and(eq(processSteps.tenantId, tenantId), eq(processSteps.mapId, map.id)))
-  const siteIds = [...new Set(steps.map((s) => s.siteId).filter((x): x is string => !!x))]
-  const partyIds = [...new Set(steps.map((s) => s.ownerPartyId).filter((x): x is string => !!x))]
-  return { siteIds, partyIds }
+  return (await productContextSubjectsMany(tenantId, [productId])).get(productId) ?? { siteIds: [], partyIds: [] }
 }
 
-/**
- * Attributes that come from catalogue / organisation / trace records rather
- * than data points (the passport issuer fills them the same way).
- */
-export async function derivedAttributeKeys(
+/** `productContextSubjects` for many products in two queries. */
+export async function productContextSubjectsMany(
   tenantId: string,
+  productIds: readonly string[],
+): Promise<Map<string, { siteIds: string[]; partyIds: string[] }>> {
+  const ids = [...new Set(productIds)]
+  const out = new Map<string, { siteIds: string[]; partyIds: string[] }>()
+  for (const id of ids) out.set(id, { siteIds: [], partyIds: [] })
+  if (ids.length === 0) return out
+  const maps = await db
+    .select({ id: processMaps.id, productId: processMaps.productId })
+    .from(processMaps)
+    .where(and(eq(processMaps.tenantId, tenantId), inArray(processMaps.productId, ids)))
+    .orderBy(desc(processMaps.version))
+  // latest version per product
+  const mapByProduct = new Map<string, string>()
+  for (const m of maps) if (!mapByProduct.has(m.productId)) mapByProduct.set(m.productId, m.id)
+  if (mapByProduct.size === 0) return out
+  const steps = await db
+    .select({ mapId: processSteps.mapId, siteId: processSteps.siteId, ownerPartyId: processSteps.ownerPartyId })
+    .from(processSteps)
+    .where(and(eq(processSteps.tenantId, tenantId), inArray(processSteps.mapId, [...mapByProduct.values()])))
+  for (const [productId, mapId] of mapByProduct) {
+    const own = steps.filter((st) => st.mapId === mapId)
+    out.set(productId, {
+      siteIds: [...new Set(own.map((st) => st.siteId).filter((x): x is string => !!x))],
+      partyIds: [...new Set(own.map((st) => st.ownerPartyId).filter((x): x is string => !!x))],
+    })
+  }
+  return out
+}
+
+interface DerivedSources {
+  products: Map<string, typeof products.$inferSelect>
+  tenant: typeof tenants.$inferSelect | undefined
+  sites: Map<string, { bpns: string | null }>
+}
+
+async function loadDerivedSources(
+  tenantId: string,
+  productIds: readonly string[],
+  siteIds: readonly string[],
+): Promise<DerivedSources> {
+  const pIds = [...new Set(productIds)]
+  const sIds = [...new Set(siteIds)]
+  const [productRows, [tenant], siteRows] = await Promise.all([
+    pIds.length
+      ? db
+          .select()
+          .from(products)
+          .where(and(eq(products.tenantId, tenantId), inArray(products.id, pIds)))
+      : Promise.resolve([]),
+    db.select().from(tenants).where(eq(tenants.id, tenantId)).limit(1),
+    sIds.length
+      ? db
+          .select({ id: sites.id, bpns: sites.bpns })
+          .from(sites)
+          .where(and(eq(sites.tenantId, tenantId), inArray(sites.id, sIds)))
+      : Promise.resolve([]),
+  ])
+  return {
+    products: new Map(productRows.map((p) => [p.id, p])),
+    tenant,
+    sites: new Map(siteRows.map((s) => [s.id, { bpns: s.bpns }])),
+  }
+}
+
+function derivedKeysFrom(
+  src: DerivedSources,
   productId: string,
   chain: TraceUnitRow[],
   hasPassport: boolean,
-): Promise<string[]> {
-  const [product] = await db
-    .select()
-    .from(products)
-    .where(and(eq(products.tenantId, tenantId), eq(products.id, productId)))
-    .limit(1)
-  const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tenantId)).limit(1)
+): string[] {
+  const product = src.products.get(productId)
+  const tenant = src.tenant
   const keys: string[] = []
   if (product) {
     keys.push('identity.model_id', 'product.form', 'origin.route')
@@ -469,35 +575,88 @@ export async function derivedAttributeKeys(
   if (hasPassport || chain.length > 0) keys.push('identity.upi')
   if (chain.some((t) => t.producedAt)) keys.push('origin.manufacturing_date')
   const siteId = chain.find((t) => t.siteId)?.siteId
-  if (siteId) {
-    const [site] = await db
-      .select({ bpns: sites.bpns, cbam: sites.cbamInstallationId })
-      .from(sites)
-      .where(and(eq(sites.tenantId, tenantId), eq(sites.id, siteId)))
-      .limit(1)
-    if (site?.bpns) keys.push('identity.facility_id')
-  }
+  if (siteId && src.sites.get(siteId)?.bpns) keys.push('identity.facility_id')
   return keys
+}
+
+/**
+ * Attributes that come from catalogue / organisation / trace records rather
+ * than data points (the passport issuer fills them the same way).
+ */
+export async function derivedAttributeKeys(
+  tenantId: string,
+  productId: string,
+  chain: TraceUnitRow[],
+  hasPassport: boolean,
+): Promise<string[]> {
+  const siteId = chain.find((t) => t.siteId)?.siteId
+  const src = await loadDerivedSources(tenantId, [productId], siteId ? [siteId] : [])
+  return derivedKeysFrom(src, productId, chain, hasPassport)
 }
 
 /** Data-set completeness for a product (optionally a trace unit / passport). */
 export async function completeness(tenantId: string, input: CompletenessInput): Promise<Completeness> {
-  const set = DATA_SETS[input.dataSetVersion]
-  const chain = input.traceUnitId ? await traceChain(tenantId, input.traceUnitId) : []
-  const ctxSubjects = await productContextSubjects(tenantId, input.productId)
-  const siteIds = [...ctxSubjects.siteIds]
-  for (const t of chain) if (t.siteId && !siteIds.includes(t.siteId)) siteIds.push(t.siteId)
+  const [out] = await completenessMany(tenantId, [input])
+  if (!out) throw new Error('completeness: no result')
+  return out
+}
 
-  const [resolved, derived] = await Promise.all([
-    resolveAttributes(tenantId, {
+/**
+ * `completeness` for many inputs with a fixed number of queries, whatever the
+ * input count. `known` trace-unit rows (already loaded) skip their lookups.
+ */
+export async function completenessMany(
+  tenantId: string,
+  inputs: readonly CompletenessInput[],
+  opts: { known?: Iterable<TraceUnitRow> } = {},
+): Promise<Completeness[]> {
+  if (inputs.length === 0) return []
+  const traceIds = inputs.map((i) => i.traceUnitId).filter((x): x is string => !!x)
+  const [chains, ctxByProduct] = await Promise.all([
+    traceChains(tenantId, traceIds, opts.known),
+    productContextSubjectsMany(
+      tenantId,
+      inputs.map((i) => i.productId),
+    ),
+  ])
+  const chainOf = (input: CompletenessInput) => (input.traceUnitId ? (chains.get(input.traceUnitId) ?? []) : [])
+
+  const resolveInputs: ResolveInput[] = inputs.map((input) => {
+    const ctxSubjects = ctxByProduct.get(input.productId) ?? { siteIds: [], partyIds: [] }
+    const siteIds = [...ctxSubjects.siteIds]
+    for (const t of chainOf(input)) if (t.siteId && !siteIds.includes(t.siteId)) siteIds.push(t.siteId)
+    return {
       passportId: input.passportId ?? null,
       traceUnitId: input.traceUnitId ?? null,
       productId: input.productId,
       siteIds,
       partyIds: ctxSubjects.partyIds,
-    }),
-    derivedAttributeKeys(tenantId, input.productId, chain, !!input.passportId),
+    }
+  })
+  const chainSiteIds = inputs.map((i) => chainOf(i).find((t) => t.siteId)?.siteId).filter((x): x is string => !!x)
+
+  const [resolvedAll, src] = await Promise.all([
+    resolveAttributesMany(tenantId, resolveInputs, { chains }),
+    loadDerivedSources(
+      tenantId,
+      inputs.map((i) => i.productId),
+      chainSiteIds,
+    ),
   ])
+
+  return inputs.map((input, idx) => {
+    const resolved = resolvedAll[idx] ?? {}
+    const derived = derivedKeysFrom(src, input.productId, chainOf(input), !!input.passportId)
+    return summarise(input.dataSetVersion, resolved, derived)
+  })
+}
+
+function summarise(
+  dataSetVersion: DataSetVersion,
+  resolved: Record<string, ResolvedValue>,
+  derived: string[],
+): Completeness {
+  const set = DATA_SETS[dataSetVersion]
   const derivedSet = new Set(derived)
 
   let filled = 0
